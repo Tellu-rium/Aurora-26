@@ -1,6 +1,5 @@
 import Hackathon from "../models/hackathon.model.js";
-import hackathonRouter from "../routes/hackathon.routes.js";
-
+import User from "../models/user.model.js";
 const TEAM_LIMIT = 4;
 
 const getDisplayName = (u) =>
@@ -568,25 +567,32 @@ export const removeMember = async (req, res) => {
 
 export const leaveTeam = async (req, res) => {
   const { email } = req.body;
-  if (!email.trim()) {
+
+  if (!email?.trim()) {
     return res.json({ success: false, message: "Email is required" });
   }
+
   try {
     const user = await User.findOne({ email: email.trim() });
-    if (!user) {
-      return res.json({ success: false, message: "User not found" });
-    }
+    if (!user) return res.json({ success: false, message: "User not found" });
 
-    if (!user.team) {
-      return res.json({ success: false, message: "User not in a team" });
+    let team = null;
+    if (user.team) {
+      team = await Hackathon.findById(user.team);
     }
-
-    const team = await Hackathon.findById(user.team);
 
     if (!team) {
-      user.team = null;
-      await user.save();
-      return res.json({ success: false, message: "Team not found" });
+      team = await Hackathon.findOne({
+        $or: [{ leader: user._id }, { members: user._id }],
+      });
+      if (team) {
+        user.team = team._id;
+        await user.save();
+      }
+    }
+
+    if (!team) {
+      return res.json({ success: false, message: "User not in a team" });
     }
 
     if (team.leader.toString() === user._id.toString()) {
@@ -596,8 +602,6 @@ export const leaveTeam = async (req, res) => {
       );
 
       await Hackathon.deleteOne({ _id: team._id });
-
-      //leave email
 
       return res.json({
         success: true,
@@ -612,6 +616,7 @@ export const leaveTeam = async (req, res) => {
 
     user.team = null;
     await user.save();
+
     return res.json({ success: true, message: "Team left successfully" });
   } catch (error) {
     return res.json({ success: false, error: error.message });
