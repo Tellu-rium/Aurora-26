@@ -74,14 +74,30 @@ const UserSchema = new Schema({
     isAdmin: {
         type: Boolean,
         default: false
-    }
-});
+    },
+    resetPasswordToken: String,
+    resetPasswordExpire: Date,
+
+    emailOtp: String,
+    emailOtpExpire: Date,
+    isEmailVerified: {
+    type: Boolean,
+    default: false
+    },
+    team: { 
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Hackathon",
+    default: null
+}});
 
 UserSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+  if (!this.isModified("password")) {
+    return;
+  }
 
   this.password = await bcrypt.hash(this.password, 10);
 });
+
 
 UserSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
