@@ -57,7 +57,9 @@ function Login(){
                             <button type="button" onClick={()=>{setShowPassIcon(!showPassIcon)}} className="absolute mt-2 mb-2 right-2 cursor-pointer">{showPassIcon?<Eye/>:<EyeClosed/>}</button>
                             <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.password==INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid password.</p>
                         </label>
-                        <div className="text-center pt-8 pb-2"><button type="submit" className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md hover:bg-[#0c4781] active:bg-[#3b7dbe]">Submit</button></div>
+                        <div className="text-center pt-8 pb-2">
+                            <button type="submit" disabled={validity.password!=VALID || validity.email!=VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70">Submit</button>
+                        </div>
                     </div>
                 </form>
             </div>
