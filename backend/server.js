@@ -6,6 +6,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 
 import userRoutes from "./routes/userRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -32,6 +33,7 @@ app.use(express.urlencoded({ extended: true }));
 
 /* -------------------- Routes -------------------- */
 app.use("/api/users", userRoutes);
+app.use("/api/payment", paymentRoutes);
 
 
 app.get("/", (req, res) => {
