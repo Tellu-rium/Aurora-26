@@ -1,15 +1,10 @@
-import express from "express";
-import { protect } from "../middlewares/authMiddleware.js";
-import {
-  checkout,
-  createPayUPayment,
-  payuSuccess
-} from "../controllers/paymentController.js";
+import express from 'express';
+// Note the curly braces for named exports and the mandatory .js extension
+import { initiatePayment, paymentCallback } from '../controllers/paymentController.js';
 
 const router = express.Router();
 
-router.post("/checkout", protect, checkout);
-router.post("/payu/create", protect, createPayUPayment);
-router.post("/payu/success", payuSuccess);
+router.post('/initiate', initiatePayment);
+router.post('/callback', paymentCallback);
 
 export default router;

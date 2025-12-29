@@ -1,58 +1,32 @@
-import dotenv from "dotenv";
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import paymentRoutes from './routes/paymentRoutes.js';
+
+// Load environment variables from .env
 dotenv.config();
 
-import express from "express";
-import cors from "cors";
-import mongoose from "mongoose";
-
-import userRoutes from "./routes/userRoutes.js";
-import paymentRoutes from "./routes/paymentRoutes.js";
-
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-/* -------------------- CORS -------------------- */
-const allowlist = ["http://localhost:3000"];
-
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      if (!origin) return callback(null, true); // allow Postman / server-to-server
-      if (allowlist.includes(origin)) {
-        return callback(null, true);
-      } else {
-        return callback(new Error("Not allowed by CORS"));
-      }
-    }
-  })
-);
-
-
+// 1. Middleware
+// CORS allows your frontend at port 3000 to talk to this backend at port 5000
+app.use(cors()); 
 app.use(express.json());
+// URLencoded is necessary to read the data PayU sends back in the callback
 app.use(express.urlencoded({ extended: true }));
 
-/* -------------------- Routes -------------------- */
-app.use("/api/users", userRoutes);
-app.use("/api/payment", paymentRoutes);
+// 2. Database Connection
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => console.log('✅ MongoDB Connected Successfully'))
+    .catch(err => console.error('❌ MongoDB Connection Error:', err));
 
+// 3. Routes
+app.use('/api/payments', paymentRoutes);
 
-app.get("/", (req, res) => {
-  res.send("Server running");
+// 4. Start Server
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`🚀 Server is running on port ${PORT}`);
+    console.log(`🔗 Ngrok should be tunneling to http://localhost:${PORT}`);
 });
-
-/* -------------------- MongoDB + Server start -------------------- */
-const startServer = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected");
-
-    app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error("MongoDB connection failed:", error);
-    process.exit(1);
-  }
-};
-
-startServer();

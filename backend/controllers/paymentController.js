@@ -1,91 +1,43 @@
-import { calculatePayment } from "../utils/paymentLogic.js";
-import crypto from "crypto";
-import Transaction from "../models/Transaction.js";
-import User from "../models/user.js";
+import crypto from 'node:crypto'; // Use 'node:' prefix for built-in modules
+import Payment from '../models/paymentModel.js'; // Extension .js is mandatory
+import User from '../models/user.js'; // Ensure the path is correct
+export const initiatePayment = async (req, res) => {
+    const { amount, firstname, email, phone, productinfo, userId, workshopKey } = req.body;
+    const txnid = 'TXN' + Date.now();
 
-export const checkout = async (req, res) => {
-  try {
-    const { events } = req.body;
-    const user = req.user;
+    // Save with the workshop key and user reference
+    await Payment.create({ txnid, amount, userId, workshopKey });
 
-    if (!events || events.length === 0) {
-      return res.status(400).json({ message: "No events selected" });
-    }
+    const hashString = `${process.env.PAYU_KEY}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${process.env.PAYU_SALT}`;
+    const hash = crypto.createHash('sha512').update(hashString).digest('hex');
 
-    const result = calculatePayment(events, user);
-
-    return res.status(200).json({
-      paymentRequired: result.paymentRequired,
-      amount: result.amount,
-      unlockEvents: result.unlockEvents
-    });
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Checkout failed" });
-  }
+    res.status(200).json({ hash, txnid, key: process.env.PAYU_KEY });
 };
+export const paymentCallback = async (req, res) => {
+    const { status, txnid, hash, email, firstname, amount, productinfo } = req.body;
 
-export const createPayUPayment = async (req, res) => {
-  const { amount, firstname, email, phone } = req.body;
+    // 1. Verify Reverse Hash
+    const reverseHashString = `${process.env.PAYU_SALT}|${status}|||||||||||${email}|${firstname}|${productinfo}|${amount}|${txnid}|${process.env.PAYU_KEY}`;
+    const generatedHash = crypto.createHash('sha512').update(reverseHashString).digest('hex');
 
-  const txnid = Date.now().toString();
+    if (generatedHash === hash) {
+        // 2. Update Payment record
+        const payment = await Payment.findOneAndUpdate(
+            { txnid }, 
+            { status, payuResponse: req.body }, 
+            { new: true }
+        );
 
-  const hashString = `${process.env.PAYU_KEY}|${txnid}|${amount}|Aurora Events|${firstname}|${email}|||||||||||${process.env.PAYU_SALT}`;
+        // 3. If Success, toggle the specific workshop boolean in User
+        if (status === 'success' && payment) {
+            await User.findByIdAndUpdate(payment.userId, {
+                [payment.workshopKey]: true // Uses the key (e.g. 'workshop1') to set to true
+            });
+            console.log(`✅ ${payment.workshopKey} activated for user ${payment.userId}`);
+        }
 
-  const hash = crypto
-    .createHash("sha512")
-    .update(hashString)
-    .digest("hex");
-
-  res.json({
-    key: process.env.PAYU_KEY,
-    txnid,
-    amount,
-    productinfo: "Aurora Events",
-    firstname,
-    email,
-    phone,
-    surl: "http://localhost:5000/api/payment/payu/success",
-    furl: "http://localhost:5000/api/payment/payu/fail",
-    hash
-  });
-};
-export const payuSuccess = async (req, res) => {
-    try {
-      const { txnid, amount, email, productinfo } = req.body;
-  
-      const user = await User.findOne({ email });
-      if (!user) return res.status(404).json({ message: "User not found" });
-  
-      let events = [];
-      if (productinfo === "Aurora Events") {
-        if (amount >= 500) events = ["workshop1","workshop2","workshop3","workshop4","workshop5","workshop6","speaker"];
-        if (amount >= 200 && amount < 500) events = ["speaker"];
-        if (amount >= 300 && amount < 500) events = ["ctf"];
-      }
-  
-      const transaction = await Transaction.create({
-        user: user._id,
-        txnid,
-        amount,
-        status: "SUCCESS",
-        events
-      });
-  
-      events.forEach(evt => user[evt] = true);
-      await user.save();
-  
-      // Return JSON for Postman testing
-      res.status(200).json({
-        message: "Payment successful",
-        transaction,
-        updatedUser: user
-      });
-  
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: "Payment success handling failed" });
+        res.redirect(status === 'success' ? '/frontend/success.html' : '/frontend/failure.html');
+    } else {
+        res.status(400).send("Hash verification failed.");
     }
-  };
-  
+}
