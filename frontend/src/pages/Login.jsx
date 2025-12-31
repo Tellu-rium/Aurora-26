@@ -42,14 +42,14 @@ function Login(){
 
     return (
         <>
-        <div className="flex items-center min-h-screen w-full bg-[url('src/assets/kitty.png')] bg-center bg-cover bg-fixed bg-black/65 bg-blend-darken flex-wrap">
-            <div className="lg:w-1/2 lg:h-screen lg:max-h-screen w-full md:h-[50vh] h-[32vh] md:min-h-60 min-h-50 relative">
+        <div className="flex min-h-screen w-full bg-[url('src/assets/kitty.png')] bg-center bg-cover bg-fixed bg-black/65 bg-blend-darken lg:flex-row flex-col">
+            <div className="lg:w-1/2 lg:h-screen lg:max-h-screen w-full md:h-[33vh] h-[25vh] md:min-h-60 min-h-50 relative">
                 <h1 className="lg:text-7xl md:text-6xl text-4xl absolute top-1/4 w-full">Welcome Back <br/>to Aurora</h1>
                 <p className="lg:text-lg md:text-[16px] sm:text-sm text-xs bottom-3 absolute w-full px-2 text-blue-200">
                     A week full of technology, innovation, workshops, hackathons, CTFs and inspiring speaker sessions.
                 </p>
             </div>
-            <div className="flex flex-col lg:h-screen lg:px-10 sm:px-6 px-4 grow w-1/2 backdrop-blur-sm min-h-60 bg-black/40">
+            <div className="flex flex-col lg:h-screen lg:px-10 sm:px-6 px-4 lg:w-1/2 w-full backdrop-blur-sm min-h-60 bg-black/40 grow">
                 <h2 className="text-blue-900 lg:text-8xl md:text-6xl text-5xl font-semibold lg:h-3/10 h-1/6 py-4 flex items-center justify-center">Login</h2>
                 <form action={handleSubmit} className="my-4">
                     <div className="grid h-80 w-full items-center grid-cols-1">
