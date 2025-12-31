@@ -6,18 +6,20 @@ function Register(){
     const [showPassIcon, setShowPassIcon] = useState(false); 
     const [showCPIcon, setShowCPIcon] = useState(false);
     const [validity, setValidity] = useState({
+        name: EMPTY,
         email: EMPTY,
         password: EMPTY,
         confirm: EMPTY
     })
     const [form, setForm] = useState({
+        name: "",
         email: "",
         password: "", 
         confirm: ""
     })
 
     function handleSubmit(formData){
-        if(validity.email==VALID && validity.password==VALID && validity.confirm==VALID){
+        if(validity.name==VALID && validity.email==VALID && validity.password==VALID && validity.confirm==VALID){
             alert("Submission Successful");
             console.log(formData)
         }
@@ -52,36 +54,70 @@ function Register(){
         setValidity({...validity, confirm:val})
     }
 
+    function checkName(e){
+        setForm({...form, name : e.target.value});
+        const val = e.target.value.length>0?VALID:EMPTY;
+        setValidity({...validity, name:val})
+    }
+
 
     return (
         <>
-        <div className="flex flex-col items-center min-h-screen w-full p-2 bg-linear-to-br from-blue-700 to-blue-400">
-            <h1 className="pb-5 pt-15">Aurora-26</h1>
-            <div className="w-full min-h-100 max-w-2xl p-6 pl-4 pr-4 m-2 mt-15 rounded-2xl bg-white/20 border-white border">
-                <h2 className="text-blue-900 text-4xl font-bold pb-2">REGISTER</h2>
+        <div className="flex items-center min-h-screen w-full bg-[url('src/assets/kitty.png')] bg-center bg-cover bg-fixed bg-black/65 bg-blend-darken flex-wrap">
+            <div className="lg:w-1/2 lg:h-screen lg:max-h-screen w-full min-h-50 md:h-[33vh] h-[25vh] md:min-h-60 relative">
+                <h1 className="lg:text-7xl md:text-6xl text-4xl absolute top-1/4 w-full">Welcome Back <br/>to Aurora</h1>
+                <p className="lg:text-lg md:text-[16px] sm:text-sm text-xs bottom-3 absolute w-full px-2 text-blue-200">
+                    A week full of technology, innovation, workshops, hackathons, CTFs and inspiring speaker sessions.
+                </p>
+            </div>
+            <div className="flex flex-col lg:h-screen lg:px-10 sm:px-6 px-4 grow w-1/2 backdrop-blur-sm rounded min-h-60 bg-black/40">
+                <h2 className="text-blue-900 lg:text-8xl md:text-6xl text-5xl font-semibold lg:h-1/5 h-1/6 py-4 flex items-center justify-center">Register</h2>
                 <form action={handleSubmit}>
-                    <div className="grid h-100 w-full items-center grid-cols-1 p-4">
-                        <label className="text-left text-white">Email:
-                            <input onChange={checkEmail} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type="text" placeholder="example@abcd.com" />
+                    <div className="grid w-full items-center grid-cols-1 p-4">
+                        <div className="text-left text-white mb-8">
+                            <p className="text-3xl">Name</p>
+                            <input onChange={checkName} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20" type="text" placeholder="Your Full Name" />
+                        </div>
+                        <div className="text-left text-white my-2">
+                            <p className="text-3xl">Email</p>
+                            <input onChange={checkEmail} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20 mb-1" type="text" placeholder="example@abcd.com" />
                             <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.email==INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid email.</p>
-                        </label>
-                        <label className="text-left text-white relative">Password:
-                            <input name="password" minLength={8} onChange={checkP} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type={showPassIcon?"text":"password"} placeholder="Enter atleast 8 characters" />
-                            <button type="button" onClick={()=>{setShowPassIcon(!showPassIcon)}} className="absolute mt-2 mb-2 right-2 cursor-pointer">{showPassIcon?<Eye/>:<EyeClosed/>}</button>
-                            <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.password==INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid password. Must be alphanumeric with atleast 1 special character.</p>
-                        </label>
-                        <label className="text-left text-white relative">Confirm Password:
-                            <input name="confirm" onChange={checkCP} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type={showCPIcon?"text":"password"} placeholder="Enter the same as above" />
-                            <button type="button" onClick={()=>{setShowCPIcon(!showCPIcon)}} className="absolute mt-2 mb-2 right-2 cursor-pointer">{showCPIcon?<Eye/>:<EyeClosed/>}</button>
-                            <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.confirm==INVALID?"visible":"invisible"}`}><Info size={20}/>Must be same as password.</p>
-                        </label>
-                        <div className="text-center pt-8 pb-2">
-                            <button type="submit" disabled={validity.password!=VALID || validity.confirm!=VALID || validity.email!=VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70">Submit</button>
+                        </div>
+                        <div className="text-left text-white my-2">
+                            <p className="text-3xl">Password</p>
+                            <div className="w-full relative">
+                                <input name="password" minLength={8} onChange={checkP} className="outline-0 h-13 w-full pl-4 rounded-xl bg-white/20" type={showPassIcon?"text":"password"} placeholder="Enter atleast 8 characters" />
+                                <button type="button" onClick={()=>{setShowPassIcon(!showPassIcon)}} className="absolute right-3 top-4 cursor-pointer">{showPassIcon?<Eye/>:<EyeClosed/>}</button>
+                            </div>
+                            <p className={`text-xs mt-1 text-yellow-300 flex items-center gap-1 ${validity.password==INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid password. Must be alphanumeric with atleast 1 special character.</p>
+                        </div>
+                        <div className="text-left text-white my-2">
+                            <p className="text-3xl">Confirm Password</p>
+                            <div className="w-full relative">
+                                <input name="confirm" onChange={checkCP} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20" type={showCPIcon?"text":"password"} placeholder="Enter the same as above" />
+                                <button type="button" onClick={()=>{setShowCPIcon(!showCPIcon)}} className="absolute right-3 top-4 cursor-pointer">{showCPIcon?<Eye/>:<EyeClosed/>}</button>
+                            </div>
+                            <p className={`text-xs mt-1 text-yellow-300 flex items-center gap-1 ${validity.confirm==INVALID?"visible":"invisible"}`}><Info size={20}/>Must be same as password.</p>
+                        </div>
+                        <div className="text-center lg:pt-6 lg:pb-2">
+                            <button 
+                                type="submit" 
+                                disabled={validity.name!=VALID || validity.password!=VALID || validity.confirm!=VALID || validity.email!=VALID} 
+                                className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-xl enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70 text-lg">
+                                    Submit
+                            </button>
                         </div>
                     </div>
                 </form>
+                <div className="flex items-center my-4">
+                    <div className="border-white border grow h-0"></div>
+                    <p className="mx-3 text-xl">OR</p>
+                    <div className="border-white border grow h-0"></div>
+                </div>
+                <p className="m-6 text-lg">Already have an account? 
+                    <a className="text-[#0052a3] hover:text-[#0065ca] font-extrabold cursor-pointer">Log In</a>
+                </p>
             </div>
-            <p className="m-3">Already have an account? <a className="text-[#0052a3] hover:text-[#0065ca] font-extrabold cursor-pointer">Log In</a></p>
         </div>
         </>
     )
