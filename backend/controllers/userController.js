@@ -9,10 +9,10 @@ const generateToken = (id) => {
 
 export const registerUser = async (req, res) => {
     try {
-        const { username, email, regNo, fullname, password, year, branch, phone } = req.body;
+        const { email, regNo, fullname, password, year, branch, phone } = req.body;
 
         // Basic validation
-        if (!username || !email || !regNo || !fullname || !password || !year || !branch || !phone) {
+        if (!email || !regNo || !fullname || !password || !year || !branch || !phone) {
             return res.status(400).json({ message: "All fields are required" });
         }
 
@@ -24,7 +24,6 @@ export const registerUser = async (req, res) => {
 
         // Create new user
         const user = await User.create({
-            username,
             email,
             regNo,
             fullname,
@@ -77,7 +76,7 @@ export const loginUser = async (req, res) => {
 const validEvents = [
     "workshop1", "workshop2", "workshop3",
     "workshop4", "workshop5", "workshop6",
-    "ctf", "speaker"
+    "hackathon", "ctf_only", "speaker"
 ];
 
 export const addEventByRegNo = async (req, res) => {
@@ -97,13 +96,53 @@ export const addEventByRegNo = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        user[event] = true;
+        // BUSINESS LOGIC: Validate payment and registration requirements
+        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6'];
 
-        await user.save();
+        // SPEAKER EVENT: Always FREE - no payment required
+        if (event === 'speaker') {
+            user.speaker = true;
+            await user.save();
+            return res.status(200).json({
+                message: `Successfully registered for speaker event (FREE)`,
+                user
+            });
+        }
 
-        res.status(200).json({
-            message: `Successfully registered for ${event}`,
-            user
+        // WORKSHOP REGISTRATION: FREE if user paid for bundle
+        if (workshopKeys.includes(event)) {
+            // Check if user paid for workshops bundle
+            if (!user.workshops_paid) {
+                return res.status(403).json({ 
+                    message: "You must purchase the workshops bundle first (₹2999 for all 6 workshops + CTF access)" 
+                });
+            }
+            
+            // User has paid - allow registration for specific workshop
+            user[event] = true;
+            await user.save();
+            return res.status(200).json({
+                message: `Successfully registered for ${event} (included in your bundle)`,
+                user
+            });
+        }
+
+        // CTF: Requires payment (standalone or via bundle)
+        if (event === 'ctf_only') {
+            // Check if already has CTF
+            if (user.ctf) {
+                return res.status(400).json({
+                    message: "You already have CTF access"
+                });
+            }
+            return res.status(403).json({ 
+                message: "CTF requires payment (₹399 per team or included in workshops bundle)" 
+            });
+        }
+
+        // All other events require payment through gateway
+        return res.status(403).json({ 
+            message: `${event} requires payment. Please complete payment first.` 
         });
 
     } catch (error) {

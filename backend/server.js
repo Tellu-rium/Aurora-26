@@ -1,25 +1,3 @@
-import express from "express";
-import connectDB from "./db/connect.js";
-import dotenv from "dotenv";
-import hackathonRouter from "./routes/hackathon.routes.js";
-
-const app = express();
-dotenv.config();
-const PORT = 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
-
-connectDB();
-
-app.get("/", (req, res) => {
-  res.send("Hello, World!");
-});
-
-app.use(express.json());
-
-app.use("/api/hackathon", hackathonRouter);
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -28,6 +6,8 @@ import cors from "cors";
 import mongoose from "mongoose";
 
 import userRoutes from "./routes/userRoutes.js";
+import hackathonRouter from "./routes/hackathon.routes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -54,6 +34,8 @@ app.use(express.urlencoded({ extended: true }));
 
 /* -------------------- Routes -------------------- */
 app.use("/api/users", userRoutes);
+app.use("/api/hackathon", hackathonRouter);
+app.use('/api/payments', paymentRoutes);
 
 
 app.get("/", (req, res) => {

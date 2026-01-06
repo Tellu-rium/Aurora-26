@@ -3,6 +3,7 @@ import { registerUser, loginUser, addEventByRegNo } from "../controllers/userCon
 import { getUsersByEvent, adminAddUserToEvent, adminRemoveUserFromEvent} from "../controllers/adminController.js";
 import { protect, adminOnly } from "../middlewares/authMiddleware.js";
 import { forgotPassword, resetPassword, sendEmailOtp, verifyEmailOtp } from "../controllers/mailController.js";
+import { checkUserEventStatus } from "../controllers/eventStatusController.js";
 
 const router = express.Router();
 
@@ -11,6 +12,7 @@ router.post("/register", registerUser);
 router.post("/login", loginUser);   
 // Protected routes
 router.post("/join", protect, addEventByRegNo);
+router.get("/event-status/:userId", protect, checkUserEventStatus); // Check user's event eligibility
 router.get("/event-users/:event", protect, adminOnly, getUsersByEvent); 
 router.get("/event-users", protect, adminOnly, getUsersByEvent); // also support query param
 router.post("/admin/add-event", protect, adminOnly, adminAddUserToEvent);

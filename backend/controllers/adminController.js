@@ -1,5 +1,11 @@
 import User from "../models/user.js";
 
+const validEvents = [
+  "workshop1", "workshop2", "workshop3",
+  "workshop4", "workshop5", "workshop6",
+  "hackathon", "ctf_only", "speaker"
+];
+
 export const getUsersByEvent = async (req, res) => {
   try {
     const event = req.params.event || req.query.event;

@@ -1,5 +1,5 @@
 import Hackathon from "../models/hackathon.model.js";
-import User from "../models/user.model.js";
+import User from "../models/user.js";
 const TEAM_LIMIT = 4;
 
 const getDisplayName = (u) =>
@@ -38,6 +38,14 @@ export const createTeam = async (req, res) => {
       return res.json({
         success: false,
         message: "You are already in a team.",
+      });
+    }
+
+    // BUSINESS LOGIC: User must pay for hackathon event before creating a team
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message: "You must register for the hackathon event (payment required) before creating a team.",
       });
     }
 
@@ -132,6 +140,14 @@ export const teamRequest = async (req, res) => {
       return res.json({ success: false, message: "You are already in a team" });
     }
 
+    // BUSINESS LOGIC: User must pay for hackathon event before joining a team
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message: "You must register for the hackathon event (payment required) before joining a team.",
+      });
+    }
+
     const team = await Hackathon.findById(teamId);
     if (!team) {
       return res.json({ success: false, message: "Team not found" });
@@ -189,6 +205,14 @@ export const joinTeam = async (req, res) => {
       return res
         .status(400)
         .json({ success: false, message: "User already in a team" });
+
+    // BUSINESS LOGIC: User must pay for hackathon event before joining a team
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message: "You must register for the hackathon event (payment required) before joining a team.",
+      });
+    }
 
     const team = await Hackathon.findById(teamId);
     if (!team)

@@ -4,11 +4,6 @@ import bcrypt from 'bcrypt';
 const { Schema } = mongoose;
 
 const UserSchema = new Schema({
-    username: {
-        type: String,
-        required: true,
-        unique: true
-    },
     email: {
         type: String,
         required: true,
@@ -63,7 +58,15 @@ const UserSchema = new Schema({
         type: Boolean,
         default: false
     },
+    workshops_paid: {
+        type: Boolean,
+        default: false
+    },
     speaker: {
+        type: Boolean,
+        default: false
+    },
+    hackathon: {
         type: Boolean,
         default: false
     },
