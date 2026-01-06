@@ -12,21 +12,8 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-/* -------------------- CORS -------------------- */
-const allowlist = ["http://localhost:3000"];
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      if (!origin) return callback(null, true); // allow Postman / server-to-server
-      if (allowlist.includes(origin)) {
-        return callback(null, true);
-      } else {
-        return callback(new Error("Not allowed by CORS"));
-      }
-    }
-  })
-);
+app.use(cors());
 
 
 app.use(express.json());
@@ -38,7 +25,7 @@ app.use("/api/hackathon", hackathonRouter);
 app.use('/api/payments', paymentRoutes);
 
 
-app.get("/", (req, res) => {
+app.get("/api", (req, res) => {
   res.send("Server running");
 });
 
