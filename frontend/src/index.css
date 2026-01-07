@@ -1,13 +1,14 @@
-@font-face {
-  font-family: "Centrion";
-  src: url("/fonts/Centrion-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
+/* In index.css */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@500&display=swap');
+
+/* Keyframes for animations used in components */
+@keyframes wave {
+  0% { transform: translateX(0) translateZ(0) scaleY(1); }
+  50% { transform: translateX(-25%) translateZ(0) scaleY(0.55); }
+  100% { transform: translateX(-50%) translateZ(0) scaleY(1); }
 }
 
-@font-face {
-  font-family: "Centrion";
-  src: url("/fonts/Centrion-High.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-250px * 7)); /* Adjust based on item width * count */ }
 }

@@ -6,13 +6,3 @@
 
   
 }
-@keyframes auroraShift {
-  0% { color: #00eaff; }
-  33% { color: #7b5cff; }
-  66% { color: #ff4bd8; }
-  100% { color: #00eaff; }
-}
-
-.aurora-shift {
-  animation: auroraShift 5s linear infinite;
-}

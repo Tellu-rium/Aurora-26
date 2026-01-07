@@ -1,127 +1,130 @@
+import React from 'react';
+import { useEffect, useRef } from 'react';
+import CountdownTimer from '../components/CountdownTimer';
+import Timeline from '../components/TimeLine';
+import PartnersCarousel from '../components/PartnersCarousel';
+import SponsorsCarousel from '../components/SponsorCarousel';
+import EventSwitcher from '../components/EventSwitcher';
+import PastGallery from '../components/PastGallery';
+const SPACE_BG='starsbg.jpg'
+// Placeholder avatar images
+const AVATAR = "https://i.pravatar.cc/150?img=";
+
+
 const Home = () => {
-    return (
-        <div >
-            {/* navbar here */}
+const bgRef = useRef(null);
+  useEffect(() => {
+    const handleScroll = () => {
+      if (bgRef.current) {
+        const scrollY = window.scrollY;
+        // The scale starts at 1 and increases very slowly (0.0002 per pixel)
+        // Adjust the 0.0002 number to make it zoom faster or slower
+        const scale = 1 + scrollY * 0.0002; 
+        
+        // We use direct DOM manipulation for performance (avoids React re-renders)
+        bgRef.current.style.transform = `scale(${scale})`;
+      }
+    };
 
-            <video class = "w-screen mx-auto object-cover fixed -z-10 my-0 inset-0 h-screen" autoPlay muted loop id="bg-video">
-            <source src="./AuroraBgClip.mp4"/>
-            </video>
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
+  return (
+   
+    <div className="min-h-screen  overflow-x-hidden relative font-['Inter']">
+      <div 
+        ref={bgRef}
+        className="fixed inset-0 z-0 pointer-events-none will-change-transform"
+        style={{
+          backgroundImage: `url(${SPACE_BG})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          transition: 'transform 0.1s linear' 
+        }}
+      />
+      
+      <div className="fixed inset-0 pointer-events-none"></div>
 
-            <div class="flex flex-col m-10 items-center justify-center mx-auto">
-                <span class=" aurora-shift font-bold font-[Centrion] flex text-6xl text-center">Aurora 2026</span>
-                <div class=" w-[320px] md:w-[700px] flex-wrap">
-                    <p class="flex font-medium text-white flex-wrap text-xl content-center m-10 mx-auto text-center">Get ready to embark on an unforgettable journey into the realms of technology with TechWeek: Aurora, brought to you by ISTE Manipal. This year, we're taking it to the next level with an incredible lineup of student workshops that cover a wide range of technical domains, from software to collaborating with esteemed student bodies from MIT.</p>
-
-                    <button class="block relative overflow-hidden group mx-auto bg-blue-600/20 p-4 border-2 border-blue-900 rounded-2xl text-white transition-transform duration-300 hover:-translate-y-1 "><span class="relative z-10">Register now!</span>
-
-
-                        <span
-                            class="absolute inset-0 -left-full w-1/3 bg-linear-to-r from-transparent via-white/40 to-transparent
-                                    group-hover:left-full transition-all duration-700 ease-out"
-                        ></span>
-                    </button>
-
-                    <p class=" mx-auto m-5 text-center "> timer here</p>
-
-                    {/* speaker section */}
-                    <div class="py-5">
-                        <h1 class=" font-bold font-['Stick_No_Bills'] text-white  text-center text-5xl">Speakers</h1>
-                        <div class="flex md:flex-row flex-col mx-auto justify-center ">
-
-                            <div class="rounded-md justify-between h-90 m-4 flex flex-col mx-auto w-80 border-2 shadow-2xl shadow-[#7b5cff]">
-                                <img class="content-center mx-auto m-3 " src="speakerImg" alt="speaker1 image"></img>
-                                <h1 class="mb-5 mx-auto text-center align-bottom text-white  text-3xl font-medium">Speaker1 name</h1>
-
-                            </div>
-
-                            <div class="rounded-md justify-between h-90 m-4 flex flex-col mx-auto w-80 border-2 shadow-2xl shadow-[#7b5cff]">
-                                <img class="content-center mx-auto m-3 " src="speakerImg" alt="speaker2 image"></img>
-                                <h1 class="mb-5 mx-auto text-center text-white  align-bottom  text-3xl font-medium">Speaker2 name</h1>
-
-                            </div>
-
-
-                        </div>
-                    </div>
-
-                    {/*partners section */}
-
-                    <div class="py-5">
-                        <h1 class="font-bold font-['Stick_No_Bills'] text-white  text-center text-5xl">Partners</h1>
-                        <div class="flex flex-col md:flex-row justify-evenly">
-                            <div class="rounded-md border-2 border-white shadow-2xl shadow-[#7b5cff]/50 px-7 m-4 w-fit h-[70px] mx-auto">
-                                <h1>Partner1</h1>
-                            </div>
-                            <div class="rounded-2xl border-2 border-white shadow-2xl shadow-[#7b5cff]/50 px-7 m-4 w-fit h-[70px] mx-auto">
-                                <h1>Partner1</h1>
-                            </div>
-                            <div class="rounded-2xl border-2 border-white shadow-2xl shadow-[#7b5cff]/50 px-7 m-4 w-fit h-[70px] mx-auto">
-                                <h1>Partner1</h1>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* timeline here */}
-
-
-                    {/* hackathon card */}
-                    <div class="py-5">
-                        <h1 class="font-bold font-['Stick_No_Bills'] text-white  text-center text-5xl">Hackathon</h1>
-
-                        <div class="mx-auto max-w-[500px]  h-60 bg-black/10 flex rounded-2xl items-center justify-center hover:bg-black hover:border-2 hover:border-white hover:text-white">
-                            <h3 class="text-2xl text-center ">Devsprint</h3>
-
-                        </div>
-                    </div>
-
-
-                    {/* Sponsors  */}
-
-
-
-                </div>
-                <div class="py-5">
-                    <h1 class="font-bold font-['Stick_No_Bills'] text-white  text-center text-5xl">Sponsors</h1>
-
-                    <div class="flex flex-wrap flex-col  md:flex-row md:p-3 gap-4  p-3 justify-center mx-auto">
-
-                        <div class="shadow-2xl bg-violet-800/40 shadow-[#5b45be] px-7 m-4 w-60 h-60  mx-auto hover:-translate-y-2.5 ease-in-out  duration-175">
-                            <h1>Sponsor3</h1>
-
-                        </div>
-                        <div class="shadow-2xl bg-violet-800/40 shadow-[#5b45be] px-7 m-4 w-60 h-60  mx-auto hover:-translate-y-2.5 ease-in-out  duration-175">
-                            <h1>Sponsor3</h1>
-
-                        </div>
-                        <div class="  shashadow-2xl bg-violet-800/40 shadow-[#5b45be]xl shadow-[#7b5cff]/20 px-7 m-4 w-60 h-60  mx-auto hover:-translate-y-2.5 ease-in-out  duration-175">
-                            <h1>Sponsor3</h1>
-
-                        </div>
-                        <div class="  shadow-2xl bg-violet-800/40 shadow-[#5b45be] px-7 m-4 w-60 h-60  mx-auto hover:-translate-y-2.5 ease-in-out  duration-175">
-                            <h1>Sponsor3</h1>
-
-                        </div>
-
-
-                    </div>
-                </div>
-
-
-                {/* Media partner */}
-
-                <div class="py-5">
-                        <h1 class="font-bold font-['Stick_No_Bills'] text-white  text-center text-5xl">Media partner</h1>
-
-                        <div class="mx-auto max-w-[500px] w-70  h-60 bg-black/10 flex flex-col p-3 text-center rounded-2xl items-center justify-center hover:bg-black hover:border-2 hover:border-white">
-                            <h3 class="text-2xl font-medium text-white  text-center ">MIT POST</h3>
-                            <p class = "text-white">The MIT Post joins Aurora 2025 as our Official Media Partner, bringing the event to life with exclusive coverage!</p>
-                        </div>
-                    </div>
-            </div>
+    
+      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+        
+      
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-screen opacity-30 pointer-events-none">
+             <div className="absolute bottom-0 left-0 w-full h-full bg-linear-to-t from-blue-600 via-blue-900 to-transparent rounded-[100%] animate-[wave_15s_linear_infinite_alternate] origin-bottom transform-gpu blur-3xl"></div>
         </div>
 
+       
+        <h1 className="font-['Instrument_Serif'] text-8xl md:text-[10rem] text-transparent bg-clip-text bg-linear-to-b from-white to-blue-200 leading-none relative z-20 drop-shadow-[0_0_25px_rgba(59,130,246,0.5)]">
+          Aurora'26
+        </h1>
+        
+       
+        <p className="font-medium text-xl md:text-3xl text-blue-100 mt-6 mb-12 relative z-20 tracking-wide">
+          Learn. Build. Compete.
+        </p>
 
-    )
-}
-export default Home
+        
+        <button className="
+          group relative z-20 px-12 py-4 rounded-full
+          text-white font-bold text-xl md:text-2xl
+          bg-linear-to-b from-blue-600 via-blue-800 to-blue-950
+          shadow-[0_0_30px_rgba(37,99,235,0.6)]
+          border-t border-blue-400/50
+          hover:shadow-[0_0_50px_rgba(98,93,81,0.8)]
+          hover:border-2
+          hover:border-[rgba(119,116,108,0.8)]
+         
+          hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
+          transition-all duration-100 ease-in-out mb-16
+        ">
+          Join us
+        </button>
+
+        
+        <div className="flex flex-col items-center relative z-20">
+          <div className="flex -space-x-4 mb-4">
+            {[1, 12, 3, 24, 5].map((num, i) => (
+              <img key={i} src={`${AVATAR}${num}`} alt="Student" className="w-12 h-12 rounded-full border-2 border-blue-900 relative z-10 hover:z-20 hover:scale-110 transition" />
+            ))}
+          </div>
+          <div className="flex text-blue-400 gap-1 mb-2">
+            {'★★★★★'.split('').map((star, i) => (<span key={i}>{star}</span>))}
+          </div>
+          <p className="text-blue-200 font-medium">Loved by 200+ Students across MIT!</p>
+        </div>
+      </section>
+
+      
+      <CountdownTimer />
+
+      
+      <section className="py-20 px-4 relative z-10 max-w-4xl mx-auto text-center">
+         <h2 className="font-['Instrument_Serif'] text-5xl md:text-6xl text-white mb-8">About Aurora</h2>
+         <p className="text-blue-100 text-lg md:text-xl leading-relaxed font-medium opacity-90">
+            Aurora is the annual technical fest that brings together the brightest minds to innovate, collaborate, and showcase their skills. It's a celebration of technology, creativity, and the spirit of engineering. Join us for a week of thrilling hackathons, insightful speaker sessions, and hands-on workshops designed to push the boundaries of what's possible.
+         </p>
+      </section>
+
+      
+      <EventSwitcher />
+
+     
+      <PartnersCarousel />
+
+     
+      <Timeline />
+
+     
+      <PastGallery />
+
+     
+      <SponsorsCarousel />
+
+     
+      <div className="h-40 relative z-10"></div>
+    </div>
+  );
+};
+
+export default Home;
