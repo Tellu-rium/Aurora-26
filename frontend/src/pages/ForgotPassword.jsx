@@ -3,6 +3,7 @@ import { useState } from "react";
 
 const EMPTY = 0, VALID = 1, INVALID = 2;
 const FORGOT_REQ = 0, OTP_VERIFICATION = 1, RESET_PASS = 2;
+const pageName = ["Forgot Password", "Verify Email", "Set New Password"];
 
 function ForgotPassMain(){
     const [currPage, setPage] = useState(FORGOT_REQ);
@@ -13,14 +14,21 @@ function ForgotPassMain(){
 
     return (
         <>
-            <div className="flex flex-col items-center min-h-screen w-full p-2 bg-linear-to-br from-blue-700 to-blue-400">
-                <h1 className="pt-20 pb-18">Aurora-26</h1>
-                <div className="w-full min-h-80 max-w-2xl m-2 p-6 pl-4 pr-4 mt-8 rounded-2xl bg-white/20 border-white border relative">
-                    <ArrowLeft onClick={()=>{if(currPage!==FORGOT_REQ) setPage(FORGOT_REQ)}} className={`absolute top-3 left-3 cursor-pointer ${currPage===FORGOT_REQ?"invisible":"visible"}`}/>
-                    <h2 className="text-blue-900 text-4xl font-bold pt-4">Forgot Password</h2>
+            <div className="flex flex-col items-center min-h-screen w-full p-2 bg-[url('src/assets/kitty.png')] bg-center bg-cover justify-center bg-black/50 bg-blend-darken">
+                <div className="w-full min-h-80 h-150 max-w-2xl p-6 px-4 rounded-2xl bg-black/20 backdrop-blur-sm border-white border">
+                    <div className="flex items-center justify-between">
+                        <ArrowLeft size={35} onClick={()=>{if(currPage!==FORGOT_REQ) setPage(FORGOT_REQ)}} className={`rounded-full hover:bg-white/20 p-1 hover:cursor-pointer cursor-pointer ${currPage===FORGOT_REQ?"invisible":"visible"}`}/>
+                        <h2 className="text-blue-900 text-5xl font-bold">{pageName[currPage]}</h2>
+                        <ArrowLeft size={35} className="invisible p-1"/>
+                    </div>
                     <PAGE setPage={setPage} email={email} setEmail={setEmail}/>
+                    <div className={`flex items-center sm:my-6 my-4 px-4 ${currPage==RESET_PASS?"hidden":"block"}`}>
+                        <div className="border-white border grow h-0"></div>
+                        <p className="mx-3 text-xl">OR</p>
+                        <div className="border-white border grow h-0"></div>
+                    </div>
+                    <p className={`m-3 sm:mb-0 ${currPage===RESET_PASS?"hidden":"block"}`}>Don't have an account? <a className="text-[#0052a3] hover:text-[#0065ca] font-extrabold cursor-pointer">Register</a></p>
                 </div>        
-                <p className={`m-3 ${currPage===FORGOT_REQ?"visible":"invisible"}`}>Don't have an account? <a className="text-[#0052a3] hover:text-[#0065ca] font-extrabold cursor-pointer">Register</a></p>
             </div>
         </>
     )
@@ -47,12 +55,13 @@ function ForgotPassReq(props = {setPage, email, setEmail}){
         <>
             <div>
                 <form action={isRegisteredUser}>
-                    <div className="grid h-75 w-full items-center grid-cols-1 p-4">
-                        <label className="text-left text-white pt-11 pb-4">Enter Email:
-                            <input onChange={checkEmail} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type="text" placeholder="example@abcd.com" />
+                    <div className="flex flex-col sm:h-90 h-85 w-full justify-around sm:p-4 py-8">
+                        <div className="text-left text-white pt-4 pb-4">
+                            <p className="text-2xl">Enter Email:</p>
+                            <input onChange={checkEmail} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20" type="text" placeholder="example@abcd.com" />
                             <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity===INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid email.</p>
-                        </label>
-                        <div className="text-center pt-8 pb-3"><button type="submit" disabled={validity!==VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70">Send OTP</button></div>
+                        </div>
+                        <div className="text-center pt-3 pb-3"><button type="submit" disabled={validity!==VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-xl enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70 text-lg">Send OTP</button></div>
                     </div>
                 </form>
                 <div className="flex justify-center items-center">
@@ -100,14 +109,16 @@ function OTPVerification(props = {setPage, email, setEmail}){
         <>
             <div>
                 <form action={handleSubmit}>
-                    <div className="grid h-75 w-full items-center grid-cols-1 p-4">
-                        <h2 className="text-xl">Enter OTP</h2>
-                        <div className="mt-4 mb-4 text-white flex justify-between gap-2">
+                    <div className="grid h-90 w-full items-center grid-cols-1 sm:px-4 px-2 py-2 mt-2">
+                        <h2 className="text-2xl">Enter OTP</h2>
+                        <div className="mt-4 mb-4 text-white flex justify-between p-2 sm:gap-6 gap-2">
                             {[...Array(6)].map((value, index)=>(
-                                <input key={index} id={`otpbox-${index}`} onKeyDown={(e) => {handleKeyDown(e, index)}} className="outline-0 border-0 border-b border-white focus:border-b-4 w-full h-10 caret-transparent text-center text-4xl" type="text" maxLength={1} pattern="[0-9]*" inputMode="numeric"/>
+                                <input key={index} id={`otpbox-${index}`} onKeyDown={(e) => {handleKeyDown(e, index)}} className="outline-0 w-full sm:h-20 h-15 bg-amber-50/20 focus:bg-amber-50/40 rounded-xl caret-transparent text-center sm:text-4xl text-2xl" type="text" maxLength={1} pattern="[0-9]*" inputMode="numeric"/>
                             ))}
                         </div>
-                        <div className="text-center pt-8 pb-2"><button type="submit" disabled={OTP.join("").length<6} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70">Submit</button></div>
+                        {/*otp boxes to be made into actual boxes not underlines*/}
+                        <div className="text-center pt-5 pb-2"><button type="submit" disabled={OTP.join("").length<6} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-xl enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70 text-lg">Submit</button></div>
+                        <div className="w-full text-left text-[15px]">Didn't get an OTP? <a className="text-[#0052a3] hover:text-[#0065ca] font-extrabold cursor-pointer">Resend</a></div>
                     </div>
                 </form>
             </div>
@@ -151,22 +162,26 @@ function ResetPass(props = {setPage, email, setEmail}){
 
     return(
         <>
-            <div>
-                <form action={handleSubmit}>
-                    <div className="grid h-75 w-full items-center grid-cols-1 p-4">
-                        <label className="text-left text-white relative">New Password:
-                            <input name="password" minLength={8} onChange={checkP} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type={showPass?"text":"password"} placeholder="Enter atleast 8 characters" />
-                            <button type="button" onClick={()=>{setShowPass(!showPass)}} className="absolute mt-2 mb-2 right-2 cursor-pointer">{showPass?<Eye/>:<EyeClosed/>}</button>
-                            <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.password===INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid password. Must be alphanumeric with atleast 1 special character.</p>
-                        </label>
-                        <label className="text-left text-white relative">Confirm Password:
-                            <input name="confirm" minLength={8} onChange={checkCP} className="tbox outline-0 border border-white w-full h-10 pl-2 rounded-md" type={showCP?"text":"password"} placeholder="Enter the same as above" />
-                            <button type="button" onClick={()=>{setShowCP(!showCP)}} className="absolute mt-2 mb-2 right-2 cursor-pointer">{showCP?<Eye/>:<EyeClosed/>}</button>
-                            <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.confirm===INVALID?"visible":"invisible"}`}><Info size={20}/>Must be same as password.</p>
-                        </label>
-                        <div className="text-center pt-4 pb-2">
-                            <button type="submit" disabled={validity.password!=VALID || validity.confirm!=VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-md enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70">Submit</button>
+            <div className="grid sm:h-9/10 h-8/10 w-full items-center grid-cols-1">
+                <form action={handleSubmit} className="flex flex-col h-full justify-center gap-10">
+                    <div className="text-left text-white">
+                        <p className="text-3xl">New Password:</p>
+                        <div className="relative">
+                            <input name="password" minLength={8} onChange={checkP} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20" type={showPass?"text":"password"} placeholder="Enter atleast 8 characters" />
+                            <button type="button" onClick={()=>{setShowPass(!showPass)}} className="absolute right-3 top-4 cursor-pointer">{showPass?<Eye/>:<EyeClosed/>}</button>
                         </div>
+                        <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.password===INVALID?"visible":"invisible"}`}><Info size={20}/>Invalid password. Must be alphanumeric with atleast 1 special character.</p>
+                    </div>
+                    <div className="text-left text-white">
+                        <p className="text-3xl">Confirm Password:</p>
+                        <div className="relative">
+                            <input name="confirm" minLength={8} onChange={checkCP} className="outline-0 w-full h-13 pl-4 rounded-xl bg-white/20" type={showCP?"text":"password"} placeholder="Enter the same as above" />
+                            <button type="button" onClick={()=>{setShowCP(!showCP)}} className="absolute right-3 top-4 cursor-pointer">{showCP?<Eye/>:<EyeClosed/>}</button>
+                        </div>
+                        <p className={`text-xs text-yellow-300 flex items-center gap-1 ${validity.confirm===INVALID?"visible":"invisible"}`}><Info size={20}/>Must be same as password.</p>
+                    </div>
+                    <div className="text-center mt-4">
+                        <button type="submit" disabled={validity.password!=VALID || validity.confirm!=VALID} className="text-white w-full cursor-pointer bg-[#0059b3] p-2.5 rounded-xl enabled:hover:bg-[#0c4781] enabled:active:bg-[#3b7dbe] disabled:opacity-70 text-lg">Submit</button>
                     </div>
                 </form>
             </div>
