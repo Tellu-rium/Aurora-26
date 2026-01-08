@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraPay - Workshop Checkout</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f7f6; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        button { background-color: #6772e5; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #5469d4; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Register for Workshop 2</h2>
+        <p>User: Mohammad Arsh</p>
+        <p>Amount: <strong>₹10.00</strong></p>
+        <button onclick="makePayment()">Pay & Unlock Now</button>
+    </div>
+
+    <script>
+        async function makePayment() {
+            try {
+                // 1. Get Hash & TXNID from Backend
+                // We send userId and workshopKey so the backend knows what to unlock later
+                const response = await fetch('http://localhost:5000/api/payments/initiate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: "10.00",
+                        firstname: "Mohammad Arsh",
+                        email: "arsh@example.com",
+                        phone: "9876543210",
+                        productinfo: "Workshop 2 Registration",
+                        userId: "693e1f63b8bc3687260d2c67", // ID from your screenshot
+                        workshopKey: "workshop2"             // The field to set to 'true'
+                    })
+                });
+
+                if (!response.ok) throw new Error('Backend failed to initiate');
+                
+                const data = await response.json();
+
+                // 2. Create a hidden form to redirect to PayU
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = 'https://test.payu.in/_payment'; // Test environment URL
+
+                const fields = {
+                    key: data.key,
+                    txnid: data.txnid,
+                    amount: "10.00",
+                    firstname: "Mohammad Arsh",
+                    email: "arsh@example.com",
+                    phone: "9876543210",
+                    productinfo: "Workshop 2 Registration",
+                    // Use your ngrok URL for the callback
+                    surl: "https://thymic-vernetta-semasiologically.ngrok-free.dev/api/payments/callback",
+                    furl: "https://thymic-vernetta-semasiologically.ngrok-free.dev/api/payments/callback",
+                    hash: data.hash
+                };
+
+                for (const key in fields) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = fields[key];
+                    form.appendChild(input);
+                }
+
+                document.body.appendChild(form);
+                form.submit(); // Send user to PayU
+
+            } catch (error) {
+                console.error("Payment Error:", error);
+                alert("Payment failed to start: " + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -30,13 +30,62 @@
 // export default App;
 
 import './App.css'
-function App() {
+import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
+import Header from './components/Header';
+import Footer from './components/Footer';
+
+// Import pages
+import Home from './pages/Home';
+import AboutUs from './pages/policies/About';
+import ContactUs from './pages/policies/Contact';
+import TermsAndConditions from './pages/policies/Termsandconditions';
+import RefundPolicy from './pages/policies/Refund';
+
+// Layout component with Header and Footer
+const Layout = () => {
   return (
-  <>
-    <div className='flex items-center justify-center min-h-screen w-full'>
-      <h1 className='text-9xl text-yellow-500'>Aurora-26</h1>
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-grow">
+        <Outlet />
+      </main>
+      <Footer />
     </div>
-  </>
-  )
+  );
+};
+
+// Router configuration
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        path: "/",
+        element: <Home />
+      },
+      {
+        path: "/about",
+        element: <AboutUs />
+      },
+      {
+        path: "/contact",
+        element: <ContactUs />
+      },
+      {
+        path: "/terms",
+        element: <TermsAndConditions />
+      },
+      {
+        path: "/refund",
+        element: <RefundPolicy />
+      }
+    ]
+  }
+]);
+
+function App() {
+  return <RouterProvider router={router} />;
 }
+
 export default App
