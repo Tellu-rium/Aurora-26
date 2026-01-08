@@ -1,14 +1,11 @@
 import HackthonTeamPage from "./pages/HackathonTeamPage"
 import SpeakerPage from "./pages/SpeakerPage"
 
-function App() {
+export default function App() {
 
   return (
   <>
-    <SpeakerPage/>
-    {/* <HackthonTeamPage/> */}
+    <HackthonTeamPage/>
   </>
   )
 }
-
-export default App
