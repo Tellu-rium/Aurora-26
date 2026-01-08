@@ -30,30 +30,35 @@ const Workshops = ()=> {
             img:'https://picsum.photos/300/200',
         title: 'Web Dev workshop',
         description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa, iusto optio cupiditate reprehenderit' ,
-        date:'1st Feb 2025' 
+        date:'28th Jan 2025' 
 
         },
         {
             img:'https://picsum.photos/300/200',
         title: 'ML workshop',
         description: 'Lorem ipsum dolor sit amet consectetur  veniam tempora quos in corrupti modi sunt neque illum similique velit tempore?',
-        date:'1st Feb 2025' 
+        date:'27th Jan 2025' 
 
         },
         {
             img:'https://picsum.photos/300/200',
         title: 'Cybersec',
         description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa, iusto optio voluptatibus nostrum similique velit tempore?',
-        date:'1st Feb 2025' 
+        date:'28th Jan 2025' 
 
         },
         {
         img:'https://picsum.photos/300/200',
         title: 'Design workshop',
         description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa, iusto optio voluptatibus nostrum  similique velit tempore?',
-        date:'1st Feb 2025' 
+        date:'29th Jan 2025' 
 
-        }
+        },
+        {
+        img:'https://picsum.photos/300/200',
+        title: 'OpenCV workshop',
+        description: 'veniam tempora quos in corrupti modi sunt neque illum similique velit tempore?',
+        date:'2nd Feb 2025' }
       ]
     return (
         <div>
@@ -69,7 +74,7 @@ const Workshops = ()=> {
       />
 
         <div className="flex flex-col justify-center content-center my-8">
-            <h1 className="text-white text-center font-['Instrument_Serif'] text-6xl z-20">Workshops</h1>
+            <h1 className="text-white text-center font-['Instrument_Serif'] text-6xl  my-2 mb-10 z-20">Workshops</h1>
             <div class="Inner container " className="grid 
                       grid-cols-1 
                       sm:grid-cols-2 
@@ -90,10 +95,19 @@ const Workshops = ()=> {
                                         text-gray-400 
                                         rounded-2xl
                                         w-full ">
-                            <div className="flex justify-center my-2 "><img className="rounded-xl border-[#2c374f] border"  src={workshop.img}/></div>
+                            <div className="flex   justify-center  "><img className="w-full rounded-xl border-[#2c374f] border"  src={workshop.img}/></div>
                             <div  className="font-['Instrument_Serif'] text-2xl text-center text-white my-2">{workshop.title}</div>
                             <div className="text-center font-medium mb-3">{workshop.description}</div>
-                            <div className="text-gray-400 ml-3">{workshop.date}</div>
+                            <div className="text-gray-400 font-bold mt-auto">{workshop.date}</div>
+                            <button className="bg-linear-to-b from-blue-600 via-blue-800 to-blue-950
+          shadow-[0_0_30px_rgba(37,99,235,0.6)]
+          border-t border-blue-400/50
+          hover:shadow-[0_0_50px_rgba(98,93,81,0.8)]
+          hover:border-2
+          hover:border-[rgba(119,116,108,0.8)]
+         
+          hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
+          transition-all duration-100 ease-in-out w-40 mx-auto rounded-3xl text-white mt-2 py-2" >Register</button>
                         </div>
                     ))
                 }

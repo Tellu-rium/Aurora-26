@@ -7,7 +7,7 @@ const EventSwitcher = () => {
 
   const tabs = [
     { id: 'workshops', label: 'Workshops' },
-    { id: 'speakers', label: 'Speaker Sessions' },
+    { id: 'speakers', label: 'Speaker Session' },
     { id: 'hackathon', label: 'Hackathons' },
     { id: 'ctf', label: 'CTF' },
   ];
@@ -20,7 +20,7 @@ const EventSwitcher = () => {
       image: PLACEHOLDER_IMG, 
     },
     speakers: {
-      title: "Speaker Sessions",
+      title: "Speaker Session",
       description: "Listen to industry leaders and visionaries share their insights on the future of technology, design, and innovation.",
       image: PLACEHOLDER_IMG,
     },
