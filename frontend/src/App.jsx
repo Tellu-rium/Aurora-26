@@ -1,3 +1,4 @@
+import HackthonTeamPage from "./pages/HackathonTeamPage"
 import SpeakerPage from "./pages/SpeakerPage"
 
 function App() {
@@ -5,6 +6,7 @@ function App() {
   return (
   <>
     <SpeakerPage/>
+    {/* <HackthonTeamPage/> */}
   </>
   )
 }
