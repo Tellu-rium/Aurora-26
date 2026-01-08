@@ -2,24 +2,50 @@ import { FaInstagram, FaLinkedinIn } from "react-icons/fa";
 
 
 function Footer() {
-  return (
-    <footer className="footer text-white py-8 px-6">
-      <div className="footer-contact text-shadow-amber-50 space-y-1 text-center">
-        <h4 className="font-semibold text-lg mb-2 text-shadow-amber-50">Contact</h4>
-        <p>Email : xyz@gmail.com</p>
-        <p>Phone : +91-9845780894 | +91-8809795723</p>
-      </div>
 
-      <div className="footer-social text-center flex justify-center gap-4 mt-4">
-        <a href=""><i className="fa-brands fa-instagram text-shadow-amber-50 text-2xl hover:text-pink-500 transition"><FaInstagram /></i></a>
-        <a href=""><i className="fa-brands fa-linkedin text-shadow-amber-50 text-2xl hover:text-blue-600 transition"><FaLinkedinIn /></i></a>
-      </div>
+	const footerLinks = ["Home", "CTF", "About Us", "Hackathon", "Speaker", "Workshops"];
 
-      <div className="footer-info text-center text-shadow-amber-50 text-sm mt-4">
-        <p>Copyright © 2026 All rights reserved | Made by ISTE Manipal</p>
-      </div>
-    </footer>
-  );
+	return(
+		<footer className="min-w-full bg-black text-gray-300 px-6 py-14 flex flex-col justify-center mx-auto content-center">
+			<div className="max-w-8xl mx-auto grid gap-12 md:grid-cols-3 sm:grid-cols-2 grid-cols-1">
+				<div className="space-y-4">
+					<h2 className="text-white text-4xl font-serif">Aurora</h2>
+					<p className="text-gray-400 leading-relaxed max-w-sm">
+						Broaden your horizons and sharpen your skills with exciting workshops and other events
+					</p>
+				</div>
+
+				<div>
+					<h3 className="text-white text-xl font-semibold mb-4">Quick Links</h3>
+					
+					<nav className="grid grid-cols-2 gap-x-10 gap-y-2">
+						{footerLinks.map((link) => {
+							return (
+								<a href="#" className="hover:text-white transition" key={link}>{link}</a>
+							)
+						})}
+					</nav>
+				</div>
+
+				<div className="space-y-3">
+					<h3 className="text-white text-xl font-semibold">Get in Touch</h3>
+
+					<p>Manipal, Udupi, Karnataka, IN</p>
+					<p>info@email.com</p>
+					<p>+91 1234567890</p>
+
+					<div className="flex gap-4 pt-3">
+						<a href="https://www.instagram.com/iste_manipal/?hl=en" className="text-3xl hover:text-pink-500 transition" target="_blank">
+							<FaInstagram />
+						</a>
+						<a href="https://www.linkedin.com/company/iste-manipal/posts/?feedView=all" className="text-3xl hover:text-blue-500 transition" target="_blank">
+							<FaLinkedinIn />
+						</a>
+					</div>
+				</div>
+			</div>
+		</footer>
+	)
 }
 
 export default Footer;
