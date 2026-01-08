@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from "react";
+import { Routes, Route } from "react-router-dom";
 import { useCtfNavigation } from "../utils/useCtfNavigation";
 import { useCtf } from "../utils/CtfContext";
 import astronautImg from "../assets/astronaut.png";
+import CtfRegisterPage from "./CtfRegisterPage";
+import CtfPaymentPage from "./CtfPaymentPage";
+import CtfChallenges from "../components/CtfChallenges";
+import CtfProtectedRoute from "../components/CtfProtectedRoute";
 
-const CtfPage = () => {
+const CtfHomeContent = () => {
   const [view, setView] = useState('intro'); // 'intro', 'details'
   const { decideCtfNavigation } = useCtfNavigation();
   const { isRegistered, isPaid } = useCtf();
@@ -119,10 +124,6 @@ const CtfPage = () => {
   if (view === 'details') {
     return (
       <div className="relative w-full h-screen overflow-hidden text-white font-sans selection:bg-cyan-500/30">
-
-        {/* Background Effects */}
-
-
         {/* Main Content Container */}
         <div className="relative z-10 w-full h-full flex flex-col pt-32 items-center px-4 md:px-12">
 
@@ -221,6 +222,28 @@ const CtfPage = () => {
   }
 
   return null;
+};
+
+const CtfPage = () => {
+  return (
+    <Routes>
+      {/* Home (Intro & Details) */}
+      <Route index element={<CtfHomeContent />} />
+
+      {/* Protected Section Routes */}
+      <Route element={<CtfProtectedRoute requiredRole="authenticated" />}>
+        <Route path="register" element={<CtfRegisterPage />} />
+      </Route>
+
+      <Route element={<CtfProtectedRoute requiredRole="registered" />}>
+        <Route path="payment" element={<CtfPaymentPage />} />
+      </Route>
+
+      <Route element={<CtfProtectedRoute requiredRole="paid" />}>
+        <Route path="challenges" element={<CtfChallenges />} />
+      </Route>
+    </Routes>
+  );
 };
 
 export default CtfPage;

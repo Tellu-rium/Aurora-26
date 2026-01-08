@@ -1,60 +1,33 @@
 import './App.css'
-import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
-import Header from './components/Header';
-import Footer from './components/Footer';
-
-// Import pages
-import Home from './pages/Home';
-import AboutUs from './pages/policies/About';
-import ContactUs from './pages/policies/Contact';
-import TermsAndConditions from './pages/policies/Termsandconditions';
-import RefundPolicy from './pages/policies/Refund';
-
-// Layout component with Header and Footer
-const Layout = () => {
-  return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <main className="flex-grow">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
-};
-
-// Router configuration
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Layout />,
-    children: [
-      {
-        path: "/",
-        element: <Home />
-      },
-      {
-        path: "/about",
-        element: <AboutUs />
-      },
-      {
-        path: "/contact",
-        element: <ContactUs />
-      },
-      {
-        path: "/terms",
-        element: <TermsAndConditions />
-      },
-      {
-        path: "/refund",
-        element: <RefundPolicy />
-      }
-    ]
-  }
-]);
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import CtfPage from './pages/CtfPage'
+import { AuthProvider } from './utils/AuthContext'
+import { CtfProvider } from './utils/CtfContext'
 
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <BrowserRouter>
+      {/* Global Background */}
+      <div className="fixed inset-0 w-full h-full bg-black -z-50">
+        <div className="absolute inset-0 stars-bg opacity-40"></div>
+      </div>
+
+      <AuthProvider>
+        <CtfProvider>
+          <Routes>
+            {/* Main CTF Entry Point - Handles all /ctf/* subroutes */}
+            <Route path="/ctf/*" element={<CtfPage />} />
+
+            {/* Fallbacks */}
+            <Route path="/login" element={<div className="text-white">External Login Page Placeholder</div>} />
+
+            {/* Catch all redirect to ctf root */}
+            <Route path="*" element={<Navigate to="/ctf" replace />} />
+          </Routes>
+        </CtfProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  )
 }
 
 export default App
