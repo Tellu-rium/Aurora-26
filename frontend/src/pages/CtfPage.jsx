@@ -1,17 +1,46 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
-import { useCtfNavigation } from "../utils/useCtfNavigation";
+import { useNavigate, Routes, Route } from "react-router-dom";
+import { useAuth } from "../utils/AuthContext";
 import { useCtf } from "../utils/CtfContext";
 import astronautImg from "../assets/astronaut.png";
 import CtfRegisterPage from "./CtfRegisterPage";
 import CtfPaymentPage from "./CtfPaymentPage";
-import CtfChallenges from "../components/CtfChallenges";
-import CtfProtectedRoute from "../components/CtfProtectedRoute";
+import CtfConfirmation from "../components/CtfConfirmation";
+
 
 const CtfHomeContent = () => {
   const [view, setView] = useState('intro'); // 'intro', 'details'
-  const { decideCtfNavigation } = useCtfNavigation();
+  const navigate = useNavigate();
   const { isRegistered, isPaid } = useCtf();
+  const { isAuthenticated, loading: authLoading } = useAuth();
+
+  const handleCtfNavigation = () => {
+    console.log("CtfPage: Navigation triggered", {
+      isAuthenticated,
+      isRegistered,
+      isPaid,
+      authLoading
+    });
+
+    if (authLoading) {
+      console.log("CtfPage: Loading...");
+      return;
+    }
+
+    if (!isAuthenticated) {
+      console.log("CtfPage: Redirecting to login");
+      navigate("/login");
+    } else if (!isRegistered) {
+      console.log("CtfPage: Redirecting to register");
+      navigate("/ctf/register");
+    } else if (!isPaid) {
+      console.log("CtfPage: Redirecting to payment");
+      navigate("/ctf/payment");
+    } else {
+      console.log("CtfPage: Access granted -> confirmation");
+      navigate("/ctf/confirmation");
+    }
+  };
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -46,7 +75,7 @@ const CtfHomeContent = () => {
   };
 
   const handleProceed = () => {
-    decideCtfNavigation();
+    handleCtfNavigation();
   };
 
   // Intro View (Radar)
@@ -59,7 +88,7 @@ const CtfHomeContent = () => {
         {/* Top Right Register Button */}
         <div className="absolute top-6 right-8">
           <button
-            onClick={decideCtfNavigation}
+            onClick={handleCtfNavigation}
             disabled={isRegistered}
             className={`group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)] ${isRegistered ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
           >
@@ -230,18 +259,10 @@ const CtfPage = () => {
       {/* Home (Intro & Details) */}
       <Route index element={<CtfHomeContent />} />
 
-      {/* Protected Section Routes */}
-      <Route element={<CtfProtectedRoute requiredRole="authenticated" />}>
-        <Route path="register" element={<CtfRegisterPage />} />
-      </Route>
-
-      <Route element={<CtfProtectedRoute requiredRole="registered" />}>
-        <Route path="payment" element={<CtfPaymentPage />} />
-      </Route>
-
-      <Route element={<CtfProtectedRoute requiredRole="paid" />}>
-        <Route path="challenges" element={<CtfChallenges />} />
-      </Route>
+      {/* Public/Direct Routes (Backend handles protection via data availability) */}
+      <Route path="register" element={<CtfRegisterPage />} />
+      <Route path="payment" element={<CtfPaymentPage />} />
+      <Route path="confirmation" element={<CtfConfirmation />} />
     </Routes>
   );
 };
