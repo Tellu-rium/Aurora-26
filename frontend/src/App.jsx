@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import './App.css'
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Header from './components/Header';
@@ -55,6 +56,17 @@ const router = createBrowserRouter([
 
 function App() {
   return <RouterProvider router={router} />;
-}
+=======
+import HackthonTeamPage from "./pages/HackathonTeamPage"
+import SpeakerPage from "./pages/SpeakerPage"
+import HackathonForm from './components/HackathonForm'
 
-export default App
+export default function App() {
+
+    return (
+    <>
+        <HackathonForm mode={"create"}/>
+    </>
+    )
+>>>>>>> ca68ebcc5c0e8cd0496d1f0e0f6328ed4603d129
+}
