@@ -1,11 +1,12 @@
 import { RiMenuFill, RiCloseFill } from 'react-icons/ri'
 import { useState } from 'react'
+import {Link} from 'react-router-dom'
 
 function Navbar() {  
     const [isOpen, setIsOpen] = useState(false);
 
     const navLinkBase = "px-4 py-2 rounded-xl text-white transition-all duration-300 ease-in-out hover:bg-white/15 hover:backdrop-blur-md hover:shadow-lg hover:shadow-white/10 hover:ring-1 hover:ring-white/20";
-    const mobileNavLink = navLinkBase + " hover:-translate-y-1.5 mx-auto";
+    const mobileNavLink = navLinkBase + " hover:-translate-y-1.5 mx-auto w-full text-center";
     const buttonStyle = `
     group relative z-20
     px-6 py-3
@@ -31,13 +32,20 @@ function Navbar() {
     `;
 
 
-    const navLinks = ["Home", "Speakers", "Sponsors", "CTF", "Hackathon", "Workshops"];
+    const navLinks = [
+        {label: "Home", path: "/"},
+        {label: "Speakers", path: "/speakers"},
+        {label: "Sponsors", path: "/sponsors"},
+        {label: "CTF", path: "/ctf"},
+        {label: "Hackathon", path: "/hackathon"},
+        {label: "Workshops", path: "/workshops"}
+    ];
 
     return (
         <>
         {/* main navBAR*/}
-        <nav className="fixed top-0 left-0 w-full bg-[rgba(176,182,255,0.13)] backdrop-blur-md border border-[rgba(176,182,255,0.34)] shadow-lg">
-            <div className="mx-auto flex items-center justify-between px-4 py-3">
+        <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-3rem)] bg-[rgba(176,182,255,0.13)] backdrop-blur-md rounded-2xl border border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.45)] hover:shadow-[0_18px_50px_rgba(0,0,0,0.6)] transition-shadow duration-300 z-50">
+            <div className="max-w-full mx-auto flex items-center justify-between px-6 py-4">
                 {/* Logo */}
                 <div className="flex items-center gap-3">
                     <img src="#" alt="" className="h-9 w-auto"/>
@@ -47,9 +55,7 @@ function Navbar() {
                 {/* navbar links */}
                 <div className="hidden lg:flex items-center gap-3 text-m font-medium text-white">
                     {navLinks.map((link) => {
-                        return(
-                            <a href="#" key={link} className={navLinkBase}>{link}</a>
-                        )   
+                        return <Link key={link.label} to={link.path} className={navLinkBase}>{link.label}</Link>
                     })}
                 </div>
 
@@ -88,11 +94,9 @@ function Navbar() {
             </div>
 
             {/* sidebar links */}
-            <nav className="flex flex-col justify-center align-center text-m px-6 py-6 gap-4 text-white">
+            <nav className="flex flex-col items-stretch text-m px-6 py-6 gap-4 text-white">
                 {navLinks.map((link) => {
-                    return(
-                        <a href="#" key={link} className={mobileNavLink}>{link}</a>
-                    )
+                    return <Link key={link.label} to={link.path} className={mobileNavLink} onClick={() => setIsOpen(false)}>{link.label}</Link>
                 })}
                 <hr className='border-white/10'/>
                 <div className='mt-5 flex justify-center hover:-translate-y-1.5 transition'>
