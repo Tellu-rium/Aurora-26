@@ -59,17 +59,7 @@ const CtfConfirmation = () => {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto mt-4">
-                        <a
-                            href="#" // Placeholder for external CTF link
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group relative px-8 py-3 rounded-full bg-cyan-600/20 border border-cyan-500 text-cyan-100 font-bold tracking-wide hover:bg-cyan-500/30 hover:shadow-[0_0_30px_rgba(34,211,238,0.4)] transition-all duration-300 flex items-center justify-center gap-2"
-                        >
-                            <span>Launch CTF Platform</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 group-hover:translate-x-1 transition-transform">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                            </svg>
-                        </a>
+
 
                         <button
                             onClick={handleBack}
