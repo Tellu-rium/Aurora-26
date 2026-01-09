@@ -6,7 +6,7 @@ export default function App() {
 
     return (
     <>
-        <HackathonForm mode={"join"}/>
+        <HackathonForm mode={"create"}/>
     </>
     )
 }

@@ -10,6 +10,7 @@ const HackathonPage = (props) => {
         // visibility: "",
         description: ""
     });
+    
     const [teamList, setTeamList] = useState([]);
 
 
