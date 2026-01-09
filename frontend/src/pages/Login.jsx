@@ -1,26 +1,28 @@
-import { Eye, EyeClosed, Info } from "lucide-react";
+import { Eye, EyeClosed, Info, Loader2 } from "lucide-react"; 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom"; 
-import { login } from "..frontend/src/api/auth.js";
+import { login } from "../api/auth.js";
 
 const EMPTY = 0, VALID = 1, INVALID = 2;
 
 function Login() {
     const navigate = useNavigate();
     const [showPassIcon, setShowPassIcon] = useState(false);
+    const [isLoading, setIsLoading] = useState(false); 
     
     const [validity, setValidity] = useState({ email: EMPTY, password: EMPTY });
     const [form, setForm] = useState({ email: "", password: "" });
 
     function checkEmail(e) {
         setForm({ ...form, email: e.target.value });
-        const validEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(e.target.value);
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const validEmail = emailRegex.test(e.target.value);
         setValidity(v => ({ ...v, email: e.target.value.length === 0 ? EMPTY : validEmail ? VALID : INVALID }));
     }
 
     function checkP(e) {
         setForm({ ...form, password: e.target.value });
-        const validP = e.target.value.length >= 8; 
+        const validP = e.target.value.length >= 1; 
         setValidity(v => ({ ...v, password: e.target.value.length === 0 ? EMPTY : validP ? VALID : INVALID }));
     }
 
@@ -28,15 +30,21 @@ function Login() {
         e.preventDefault(); 
         
         if (validity.email === VALID && validity.password === VALID) {
+            setIsLoading(true);
             try {
-                await login(form.email, form.password);
+                const response = await login(form.email, form.password);
+                if (response.token) {
+                    localStorage.setItem("authToken", response.token);
+                }
 
                 alert("Login Successful");
-                navigate("/dashboard"); 
+                navigate("/"); 
 
             } catch (error) {
                 console.error(error);
                 alert(error.message || "Invalid Credentials");
+            } finally {
+                setIsLoading(false);
             }
         } else {
             alert("Please enter valid details.");
@@ -50,7 +58,7 @@ function Login() {
                 <p className="mt-4 text-blue-200">A week full of technology, innovation, and workshops.</p>
             </div>
 
-            <div className="flex flex-col lg:h-screen lg:px-10 px-4 lg:w-1/2 w-full bg-black/80 grow justify-center">
+            <div className="flex flex-col lg:h-screen lg:px-10 px-4 lg:w-1/2 w-full backdrop-blur-sm bg-black/40 grow justify-center">
                 <h2 className="text-blue-500 text-6xl font-semibold text-center mb-8">Login</h2>
                 <form onSubmit={handleSubmit} className="w-full">
                     <div className="mb-6">
@@ -67,10 +75,24 @@ function Login() {
                                 {showPassIcon ? <Eye /> : <EyeClosed />}
                             </button>
                         </div>
+                        
+                        <div className="flex justify-end mt-2">
+                            <Link 
+                                to="/forgotpassword" 
+                                className="text-blue-400 hover:text-blue-300 text-sm font-semibold transition"
+                            >
+                                Forgot Password?
+                            </Link>
+                        </div>
                     </div>
 
-                    <button type="submit" disabled={validity.password !== VALID || validity.email !== VALID} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white p-3 rounded-xl text-lg font-bold transition">
-                        Submit
+                    <button 
+                        type="submit" 
+                        disabled={validity.password !== VALID || validity.email !== VALID || isLoading} 
+                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white p-3 rounded-xl text-lg font-bold transition flex justify-center items-center gap-2"
+                    >
+                        {isLoading && <Loader2 className="animate-spin" />}
+                        {isLoading ? "Logging in..." : "Submit"}
                     </button>
                 </form>
 
