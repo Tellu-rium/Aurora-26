@@ -4,9 +4,9 @@ import HackathonForm from './components/HackathonForm'
 
 export default function App() {
 
-  return (
-  <>
-    <HackathonForm />
-  </>
-  )
+    return (
+    <>
+        <HackathonForm mode={"join"}/>
+    </>
+    )
 }
