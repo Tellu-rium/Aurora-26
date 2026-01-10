@@ -1,13 +1,23 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
+import {createTeam} from "../api/hackathon"
+import { register,isLoggedIn } from "../api/auth";
+
 const HackathonPage = (props) => {
 
     const {mode} = props;
 
+    const [formData,setFormData]=useState(null);
+
+    useEffect(()=>{
+        if(formData===null) return;
+        console.log(createTeam(formData));
+    },[formData]);
+
     // for creating a team
-    const [formValue, setFormValue] = useState({
+    const [createTeamData, setCreateTeamData] = useState({
         teamName: "",
         email: "",
-        // visibility: "",
+        visibility: "public",
         description: ""
     });
     
@@ -26,16 +36,19 @@ const HackathonPage = (props) => {
     // USER TEAM DATA AFTER CREATING A TEAM
     const handleInputChange = (event) => {
         const {name, value} = event.target;
-        setFormValue((prev) => ({...prev, [name]:value}));
+        setCreateTeamData((prev) => ({...prev, [name]:value}));
     }
 
     const handleFormSubmit = (event) => {
         event.preventDefault();
-        if(!formValue.description.trim() || !formValue.email.trim() || !formValue.teamName.trim()) return;
-        const duplicate = teamList.find((currTeam) => formValue.teamName.trim() === currTeam.teamName.trim());
+        if(!createTeamData.description.trim() || !createTeamData.email.trim() || !createTeamData.teamName.trim()) return;
+        const duplicate = teamList.find((currTeam) => createTeamData.teamName.trim() === currTeam.teamName.trim());
         if(duplicate) return;
-        setFormValue({teamName: "", email: "", description: ""});
-        setTeamList([...teamList, formValue]);
+        setTeamList([...teamList, createTeamData]);
+        const data=createTeamData;
+        setCreateTeamData({teamName: "", email: "", description: "",visibility: "public"});
+        setFormData(data);
+        console.log(data);
     }
 
 
@@ -52,7 +65,10 @@ const HackathonPage = (props) => {
         const duplicate = joinTeamData.find((current) => userData.userId === current.userId);
         if(duplicate) return;
         setUserData({userId: "", teamId: ""});
-        setJoinTeamData([...joinTeamData, userData]);
+        const data=[...joinTeamData,userData];
+        setFormData(data);
+        setJoinTeamData(data);
+        setFormData(data);
     }
 
     return(
@@ -66,19 +82,19 @@ const HackathonPage = (props) => {
                             
                         <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">Team Name : </label>
-                            <input type="text" autoComplete="off" placeholder="Enter team name" name="teamName" value={formValue.teamName} onChange={handleInputChange}
+                            <input type="text" autoComplete="off" placeholder="Enter team name" name="teamName" value={createTeamData.teamName} onChange={handleInputChange}
                                    className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
                             
                         <div className="flex flex-col gap-1`">
                             <label className="text-sm text-gray-600">Email Id : </label>
-                            <input type="email" autoComplete="off" placeholder="Enter email address" name="email" value={formValue.email} onChange={handleInputChange}
+                            <input type="email" autoComplete="off" placeholder="Enter email address" name="email" value={createTeamData.email} onChange={handleInputChange}
                                    className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
 
                         <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">Description: </label>
-                            <input type="text" autoComplete="off" placeholder="Enter team description" name="description" value={formValue.description} onChange={handleInputChange}
+                            <input type="text" autoComplete="off" placeholder="Enter team description" name="description" value={createTeamData.description} onChange={handleInputChange}
                                    className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
                         <button type="submit" className="mt-4 bg-gray-900 text-white py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition">Submit</button>
