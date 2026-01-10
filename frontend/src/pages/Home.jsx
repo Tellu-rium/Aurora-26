@@ -9,6 +9,7 @@ import PastGallery from '../components/PastGallery';
 const SPACE_BG='starsbg.jpg'
 // Placeholder avatar images
 const AVATAR = "https://i.pravatar.cc/150?img=";
+import Footer from '../components/Footer';
 
 
 const Home = () => {
@@ -32,7 +33,7 @@ const bgRef = useRef(null);
 
   return (
    
-    <div className="min-h-screen  overflow-x-hidden relative font-['Inter']">
+    <div className="overflow-x-hidden relative font-['Inter']">
       <div 
         ref={bgRef}
         className="fixed inset-0 z-0 pointer-events-none will-change-transform"
@@ -122,7 +123,6 @@ const bgRef = useRef(null);
       <SponsorsCarousel />
 
      
-      <div className="h-40 relative z-10"></div>
     </div>
   );
 };

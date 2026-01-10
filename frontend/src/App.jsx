@@ -2,6 +2,7 @@ import './App.css'
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
+import Navbar from './components/Navbar.jsx';
 
 // Import pages
 import Home from './pages/Home';
@@ -14,7 +15,7 @@ import RefundPolicy from './pages/policies/Refund';
 const Layout = () => {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Navbar />
       <main className="flex-grow">
         <Outlet />
       </main>
