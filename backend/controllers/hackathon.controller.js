@@ -42,12 +42,12 @@ export const createTeam = async (req, res) => {
     }
 
     // BUSINESS LOGIC: User must pay for hackathon event before creating a team
-    if (!user.hackathon) {
-      return res.status(403).json({
-        success: false,
-        message: "You must register for the hackathon event (payment required) before creating a team.",
-      });
-    }
+    // if (!user.hackathon) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: "You must register for the hackathon event (payment required) before creating a team.",
+    //   });
+    // }
 
     const existingTeam = await Hackathon.findOne({ teamName: teamName.trim() });
     if (existingTeam) {
