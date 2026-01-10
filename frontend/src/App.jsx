@@ -31,7 +31,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />
+        element: <Workshops />  //temporarily chnaged to workshop itll be home here
       },
       {
         path: "/about",
@@ -53,6 +53,8 @@ const router = createBrowserRouter([
   }
 ]);
 
+
+import Workshops from './pages/Workshops'
 function App() {
   return <RouterProvider router={router} />;
 }
