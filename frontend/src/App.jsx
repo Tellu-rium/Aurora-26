@@ -31,8 +31,9 @@
 
 import './App.css'
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
-import Header from './components/Header';
-import Footer from './components/Footer';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import Navbar from './components/Navbar.jsx';
 
 // Import pages
 import Home from './pages/Home';
@@ -45,7 +46,7 @@ import RefundPolicy from './pages/policies/Refund';
 const Layout = () => {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Navbar />
       <main className="flex-grow">
         <Outlet />
       </main>
@@ -62,7 +63,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />
+        element: <Home />  //temporarily chnaged to workshop itll be home here
       },
       {
         path: "/about",
@@ -84,6 +85,8 @@ const router = createBrowserRouter([
   }
 ]);
 
+
+import Workshops from './pages/Workshops'
 function App() {
   return <RouterProvider router={router} />;
 }
