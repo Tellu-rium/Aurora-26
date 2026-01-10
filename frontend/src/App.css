@@ -1,9 +1,13 @@
 @import "tailwindcss";
+@layer base {
+  /* body {
+    @apply bg-linear-to-r from-[#124559] to-[#01161E] p-4 text-white; 
+  } */
 
+  
 #root {
   width: 100%;
-  margin: 0;
-  padding: 0;
+  min-height: 100vh;
 }
 
 
@@ -41,4 +45,5 @@
 
 .read-the-docs {
   color: #888;
-} */
+}
+}
