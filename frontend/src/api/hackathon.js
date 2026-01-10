@@ -68,10 +68,10 @@ export async function joinTeam(teamId, email) {
  * @returns {Promise}
  */
 export async function leaveTeam(teamId, email) {
-  return callAPI('/api/hackathon/leave-team', {
-    method: 'POST',
-    body: JSON.stringify({ teamId, email }),
-  });
+    return callAPI('/api/hackathon/leave-team', {
+        method: 'POST',
+        body: JSON.stringify({ teamId, email }),
+    });
 }
 
 // ==================== TEAM LEADER FUNCTIONS ====================
