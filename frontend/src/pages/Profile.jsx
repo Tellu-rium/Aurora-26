@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,12 +22,54 @@ import {
   Trophy,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { mockUser, mockWorkshops, mockSpeakers } from "@/data/mockData";
+import { useAuth } from "../utils/AuthContext";
+import { logoutAndNotify, getUserByToken } from "../api/auth.js";
+import { mockWorkshops, mockSpeakers } from "@/data/mockData";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const [user] = useState(mockUser);
+  const { user: ctxUser, loading, isAuthenticated } = useAuth();
+  const [user, setUser] = useState(null);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (ctxUser) {
+        if (mounted) setUser(ctxUser);
+        return;
+      }
+
+      // If not in context yet but token exists, try fetching
+      try {
+        const token = localStorage.getItem('authToken');
+        if (token) {
+          const res = await getUserByToken(token);
+          if (mounted && res.user) setUser(res.user);
+          console.log("Fetched user by token for profile", res.user);
+        }
+      } catch (e) {
+        // ignore
+      }
+    };
+    load();
+    return () => { mounted = false };
+  }, [ctxUser]);
+
+  useEffect(() => {
+    // If not authenticated after loading, redirect to login
+    if (!loading && !isAuthenticated) {
+      navigate('/login');
+    }
+  }, [loading, isAuthenticated, navigate]);
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-sm text-zinc-400">Loading profile...</div>
+      </div>
+    );
+  }
 
   const registeredWorkshops = (
     user.paymentStatus?.workshops ? user.workshops : []
@@ -64,20 +106,17 @@ export default function Profile() {
             </div>
             <div>
               <h1 className="text-lg font-semibold text-white">
-                {user.fullName}
+                {user.fullname}
               </h1>
               <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1">
-                <span className="font-mono text-indigo-400">
-                  @{user.username}
-                </span>
-                <span>{user.collegeId}</span>
+                <span>{user.regNo}</span>
               </div>
             </div>
           </div>
 
           {/* Logout */}
           <button
-            onClick={() => navigate("/")}
+            onClick={() => { logoutAndNotify(); navigate('/'); }}
             className="px-5 py-2 rounded-lg border border-red-500/60
 text-xs text-red-400
 hover:bg-red-500/10 hover:border-red-400
@@ -108,7 +147,7 @@ transition flex items-center gap-2"
                 <div className="flex gap-4">
                   <Hash className="h-3 w-3 text-zinc-500 mt-1" />
                   <div>
-                    <p className="text-xs text-zinc-200">{user.collegeId}</p>
+                    <p className="text-xs text-zinc-200">{user.regNo}</p>
                     <p className="text-[10px] text-zinc-600">Student ID</p>
                   </div>
                 </div>

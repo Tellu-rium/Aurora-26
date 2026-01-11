@@ -1,9 +1,12 @@
 import { RiMenuFill, RiCloseFill } from 'react-icons/ri'
 import { useState } from 'react'
-import {Link} from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { User } from 'lucide-react'
+import { useAuth } from '../utils/AuthContext'
 
 function Navbar() {  
     const [isOpen, setIsOpen] = useState(false);
+    const { isAuthenticated } = useAuth();
 
     const navLinkBase = "px-4 py-2 rounded-xl text-white transition-all duration-300 ease-in-out hover:bg-white/15 hover:backdrop-blur-md hover:shadow-lg hover:shadow-white/10 hover:ring-1 hover:ring-white/20";
     const mobileNavLink = navLinkBase + " hover:-translate-y-1.5 mx-auto w-full text-center";
@@ -61,7 +64,13 @@ function Navbar() {
 
                 {/* Profile and login/signup links */}
                 <div className="hidden lg:flex items-center gap-6 text-sm">
-                    <a href="#" className={buttonStyle}>Register/Login</a>
+                    {isAuthenticated ? (
+                        <Link to="/profile" className="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition">
+                            <User size={20} />
+                        </Link>
+                    ) : (
+                        <Link to="/register" className={buttonStyle}>Register/Login</Link>
+                    )}
                 </div>
 
                 {/* hamburger */}
@@ -100,7 +109,13 @@ function Navbar() {
                 })}
                 <hr className='border-white/10'/>
                 <div className='mt-5 flex justify-center hover:-translate-y-1.5 transition'>
-                    <a href="#" className={buttonStyle} onClick={() => setIsOpen(!isOpen)}>Register/Login</a>
+                    {isAuthenticated ? (
+                        <Link to="/profile" className="p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition" onClick={() => setIsOpen(false)}>
+                            <User size={24} />
+                        </Link>
+                    ) : (
+                        <Link to="/register" className={buttonStyle} onClick={() => setIsOpen(false)}>Register/Login</Link>
+                    )}
                 </div>
             </nav>
         </div>

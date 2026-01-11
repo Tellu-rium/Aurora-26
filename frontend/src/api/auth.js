@@ -1,4 +1,4 @@
-import callAPI from './config';
+import callAPI from './config.js';
 
 /**
  * Authentication Functions
@@ -53,8 +53,36 @@ export async function login(email, password) {
   if (response.token) {
     localStorage.setItem('authToken', response.token);
     localStorage.setItem('user', JSON.stringify(response.user || response));
+    // Notify app about auth change so contexts can refresh immediately
+    try {
+      window.dispatchEvent(new Event('authChange'));
+    } catch (e) {
+      // ignore in non-browser environments
+    }
   }
   
+  return response;
+}
+
+/**
+ * Fetch user details by sending an auth token to the backend.
+ * Accepts a token string; if omitted, will use the stored `authToken`.
+ * On success, stores the returned user in localStorage under `user`.
+ */
+export async function getUserByToken(token) {
+  const authToken = token || localStorage.getItem('authToken');
+  if (!authToken) throw new Error('No auth token provided');
+
+  const response = await callAPI('/api/users/me-by-token', {
+    method: 'POST',
+    body: JSON.stringify({ token: authToken }),
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (response.user) {
+    localStorage.setItem('user', JSON.stringify(response.user));
+  }
+
   return response;
 }
 
@@ -67,6 +95,15 @@ export async function login(email, password) {
 export function logout() {
   localStorage.removeItem('authToken');
   localStorage.removeItem('user');
+}
+
+// Clear storage and notify app about auth change
+export function logoutAndNotify() {
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('user');
+  try {
+    window.dispatchEvent(new Event('authChange'));
+  } catch (e) {}
 }
 
 // ==================== USER INFO ====================
