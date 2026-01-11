@@ -1,0 +1,795 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  approveRequest,
+  checkLeader,
+  createTeam,
+  getPublicTeams,
+  getUserTeamByEmail,
+  joinTeam,
+  leaveTeam,
+  rejectRequest,
+  removeMember,
+  sendJoinRequest,
+  toggleVisibility,
+  updateDescription,
+} from "../api/hackathon.js";
+
+import { getCurrentUser, login, logout } from "../api/auth.js";
+
+// ---------- UI helpers ----------
+function Badge({ children }) {
+  return (
+    <span
+      style={{
+        fontSize: 12,
+        padding: "4px 8px",
+        borderRadius: 999,
+        border: "1px solid rgba(255,255,255,0.15)",
+        opacity: 0.9,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Card({ title, children, right }) {
+  return (
+    <div
+      style={{
+        background: "rgba(255,255,255,0.04)",
+        border: "1px solid rgba(255,255,255,0.12)",
+        borderRadius: 16,
+        padding: 16,
+        boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <h3 style={{ margin: 0, fontSize: 18 }}>{title}</h3>
+        <div style={{ marginLeft: "auto" }}>{right}</div>
+      </div>
+      <div style={{ marginTop: 12 }}>{children}</div>
+    </div>
+  );
+}
+
+export default function HackathonPage() {
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+
+  const [publicTeams, setPublicTeams] = useState([]);
+  const [myTeam, setMyTeam] = useState(null);
+
+  const [leaderInfo, setLeaderInfo] = useState(null);
+  const [leaderTeamMongoId, setLeaderTeamMongoId] = useState("");
+
+  const [createForm, setCreateForm] = useState({
+    teamName: "",
+    visibility: "public",
+    description: "",
+  });
+
+  const [leaderTools, setLeaderTools] = useState({
+    visibility: "public",
+    description: "",
+    approveUserId: "",
+    rejectUserId: "",
+    removeUserId: "",
+  });
+
+  // ✅ user state (so UI updates after login)
+  const [user, setUser] = useState(() => getCurrentUser());
+  const email = user?.email || "";
+
+  // ✅ login form
+  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
+
+  const clearAlerts = () => {
+    setErr("");
+    setMsg("");
+  };
+
+  const refresh = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const [teamsRes, teamRes] = await Promise.allSettled([
+        getPublicTeams(),
+        email ? getUserTeamByEmail(email) : Promise.resolve(null),
+      ]);
+
+      if (teamsRes.status === "fulfilled") {
+        setPublicTeams(teamsRes.value?.teams || []);
+      }
+
+      if (teamRes.status === "fulfilled") {
+        if (teamRes.value?.success) setMyTeam(teamRes.value.team);
+        else setMyTeam(null);
+      } else {
+        setMyTeam(null);
+      }
+    } catch (e) {
+      setErr(e.message || "Failed to load");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email]); // ✅ refresh again when user logs in/out
+
+  // ✅ LOGIN handler
+  const onLogin = async (e) => {
+    e.preventDefault();
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await login(loginForm.email, loginForm.password);
+      // login() already stores token + user in localStorage
+      const freshUser = getCurrentUser();
+      setUser(freshUser);
+
+      setMsg("Logged in successfully");
+      setLoginForm({ email: "", password: "" });
+      await refresh();
+    } catch (e2) {
+      setErr(e2.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ LOGOUT handler
+  const onLogout = async () => {
+    clearAlerts();
+    logout();
+    setUser(null);
+    setMyTeam(null);
+    setLeaderInfo(null);
+    setLeaderTeamMongoId("");
+    setMsg("Logged out");
+    await refresh();
+  };
+
+  const onCreateTeam = async (e) => {
+    e.preventDefault();
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await createTeam({
+        teamName: createForm.teamName,
+        email,
+        visibility: createForm.visibility,
+        description: createForm.description,
+      });
+      setMsg(res.message || "Team created");
+      setCreateForm({ teamName: "", visibility: "public", description: "" });
+      await refresh();
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onJoinTeam = async (teamMongoId) => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await joinTeam(teamMongoId, email);
+      setMsg(res.message || "Joined team");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onRequestJoin = async (teamMongoId) => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!user?._id) {
+        throw new Error(
+          "User ID missing in localStorage. Ensure login stores user._id"
+        );
+      }
+      const res = await sendJoinRequest(teamMongoId, user._id);
+      setMsg(res.message || "Request sent");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onLeaveTeam = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await leaveTeam(email);
+      setMsg(res.message || "Left team");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onCheckLeader = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await checkLeader(email);
+      setLeaderInfo(res);
+      if (res?.isLeader && myTeam?.id) setLeaderTeamMongoId(myTeam.id);
+      setMsg("Leader status fetched");
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onToggleVisibility = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!leaderTeamMongoId)
+        throw new Error("No team Mongo _id found. Load My Team first.");
+      const res = await toggleVisibility({
+        teamId: leaderTeamMongoId,
+        leaderEmail: email,
+        visibility: leaderTools.visibility,
+      });
+      setMsg(res.message || "Visibility updated");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onUpdateDescription = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!leaderTeamMongoId)
+        throw new Error("No team Mongo _id found. Load My Team first.");
+      const res = await updateDescription({
+        teamId: leaderTeamMongoId,
+        leaderEmail: email,
+        description: leaderTools.description,
+      });
+      setMsg(res.message || "Description updated");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onApprove = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!leaderTeamMongoId) throw new Error("No team Mongo _id found.");
+      const res = await approveRequest({
+        teamId: leaderTeamMongoId,
+        userId: leaderTools.approveUserId,
+        leaderEmail: email,
+      });
+      setMsg(res.message || "Approved");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onReject = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!leaderTeamMongoId) throw new Error("No team Mongo _id found.");
+      const res = await rejectRequest({
+        teamId: leaderTeamMongoId,
+        userId: leaderTools.rejectUserId,
+        leaderEmail: email,
+      });
+      setMsg(res.message || "Rejected");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onRemove = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      if (!leaderTeamMongoId) throw new Error("No team Mongo _id found.");
+      const res = await removeMember({
+        teamId: leaderTeamMongoId,
+        userId: leaderTools.removeUserId,
+        leaderEmail: email,
+      });
+      setMsg(res.message || "Removed member");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        color: "white",
+        background:
+          "radial-gradient(1200px 800px at 20% 0%, rgba(0,255,150,0.10), transparent 60%), #0b0f17",
+        padding: 24,
+      }}
+    >
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+        <header style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <h1 style={{ margin: 0, fontSize: 30 }}>Hackathon Teams</h1>
+          <div style={{ marginLeft: "auto", opacity: 0.8 }}>
+            {email ? <Badge>{email}</Badge> : <Badge>Not logged in</Badge>}
+          </div>
+        </header>
+
+        {/* ✅ LOGIN / LOGOUT CARD */}
+        <div style={{ marginTop: 16 }}>
+          <Card
+            title="Login"
+            right={
+              email ? (
+                <button
+                  onClick={onLogout}
+                  disabled={loading}
+                  style={btnDanger()}
+                >
+                  Logout
+                </button>
+              ) : null
+            }
+          >
+            {email ? (
+              <div style={{ opacity: 0.8 }}>
+                You are logged in as <b>{email}</b>.
+              </div>
+            ) : (
+              <form onSubmit={onLogin} style={{ display: "grid", gap: 10 }}>
+                <input
+                  value={loginForm.email}
+                  onChange={(e) =>
+                    setLoginForm((s) => ({ ...s, email: e.target.value }))
+                  }
+                  placeholder="Email"
+                  style={input()}
+                />
+                <input
+                  value={loginForm.password}
+                  onChange={(e) =>
+                    setLoginForm((s) => ({ ...s, password: e.target.value }))
+                  }
+                  placeholder="Password"
+                  type="password"
+                  style={input()}
+                />
+                <button disabled={loading} style={btnPrimary()}>
+                  {loading ? "Logging in..." : "Login"}
+                </button>
+                <small style={{ opacity: 0.7 }}>
+                  Login is required to create/join teams because your API uses
+                  stored user email/token.
+                </small>
+              </form>
+            )}
+          </Card>
+        </div>
+
+        <p style={{ opacity: 0.75, marginTop: 16 }}>
+          Create a team, join a public team, or request to join. (Backend
+          enforces payment via <code>user.hackathon</code>.)
+        </p>
+
+        {(err || msg) && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: 12,
+              borderRadius: 12,
+              border: "1px solid rgba(255,255,255,0.12)",
+              background: err
+                ? "rgba(255,80,80,0.12)"
+                : "rgba(80,255,160,0.12)",
+            }}
+          >
+            <b>{err ? "Error: " : "Success: "}</b>
+            {err || msg}
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 20,
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 16,
+          }}
+        >
+          <Card
+            title="My Team"
+            right={
+              <button onClick={refresh} disabled={loading} style={btn()}>
+                {loading ? "Loading..." : "Refresh"}
+              </button>
+            }
+          >
+            {!email ? (
+              <div style={{ opacity: 0.75 }}>Login to view your team.</div>
+            ) : !myTeam ? (
+              <div style={{ opacity: 0.75 }}>
+                You are not part of any team yet.
+              </div>
+            ) : (
+              <div style={{ display: "grid", gap: 10 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <Badge>{myTeam.teamName}</Badge>
+                  <Badge>{myTeam.teamId}</Badge>
+                  <Badge>{myTeam.visibility}</Badge>
+                  <Badge>
+                    {myTeam.isRegistered ? "Registered" : "Not Registered"}
+                  </Badge>
+                </div>
+                <div style={{ opacity: 0.85 }}>
+                  <b>Description:</b> {myTeam.description || "—"}
+                </div>
+                <div style={{ opacity: 0.85 }}>
+                  <b>Leader:</b>{" "}
+                  {myTeam.leader?.fullname ||
+                    myTeam.leader?.username ||
+                    myTeam.leader?.email}
+                </div>
+
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button
+                    onClick={onLeaveTeam}
+                    disabled={loading}
+                    style={btnDanger()}
+                  >
+                    Leave Team
+                  </button>
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card title="Create Team">
+            <form onSubmit={onCreateTeam} style={{ display: "grid", gap: 10 }}>
+              <input
+                value={createForm.teamName}
+                onChange={(e) =>
+                  setCreateForm((s) => ({ ...s, teamName: e.target.value }))
+                }
+                placeholder="Team name"
+                style={input()}
+              />
+              <select
+                value={createForm.visibility}
+                onChange={(e) =>
+                  setCreateForm((s) => ({ ...s, visibility: e.target.value }))
+                }
+                style={input()}
+              >
+                <option value="public">public</option>
+                <option value="private">private</option>
+              </select>
+              <textarea
+                value={createForm.description}
+                onChange={(e) =>
+                  setCreateForm((s) => ({ ...s, description: e.target.value }))
+                }
+                placeholder="Team description (optional)"
+                style={{ ...input(), minHeight: 90 }}
+              />
+
+              <button disabled={loading || !email} style={btnPrimary()}>
+                Create Team
+              </button>
+
+              <small style={{ opacity: 0.7 }}>
+                Backend blocks if not paid/registered (
+                <code>user.hackathon</code> must be true).
+              </small>
+            </form>
+          </Card>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <Card title="Public Teams">
+            {publicTeams.length === 0 ? (
+              <div style={{ opacity: 0.75 }}>No public teams yet.</div>
+            ) : (
+              <div style={{ display: "grid", gap: 12 }}>
+                {publicTeams.map((t) => (
+                  <div
+                    key={t._id}
+                    style={{
+                      padding: 14,
+                      borderRadius: 14,
+                      border: "1px solid rgba(255,255,255,0.10)",
+                      background: "rgba(0,0,0,0.18)",
+                      display: "grid",
+                      gap: 6,
+                    }}
+                  >
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <Badge>{t.teamName}</Badge>
+                      <Badge>{t.teamId}</Badge>
+                      <Badge>{t.visibility}</Badge>
+                      <Badge>{(t.members?.length || 0) + "/4 members"}</Badge>
+                    </div>
+
+                    <div style={{ opacity: 0.85 }}>
+                      <b>Leader:</b>{" "}
+                      {t.leader?.fullname ||
+                        t.leader?.fullName ||
+                        t.leader?.username ||
+                        t.leader?.email ||
+                        "—"}
+                    </div>
+
+                    <div style={{ opacity: 0.85 }}>
+                      <b>Description:</b> {t.description || "—"}
+                    </div>
+
+                    <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
+                      <button
+                        onClick={() => onJoinTeam(t._id)}
+                        disabled={loading || !email}
+                        style={btnPrimary()}
+                      >
+                        Join (public)
+                      </button>
+                      <button
+                        onClick={() => onRequestJoin(t._id)}
+                        disabled={loading || !email}
+                        style={btn()}
+                      >
+                        Request Join
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <Card
+            title="Leader Tools (optional)"
+            right={
+              <button
+                onClick={onCheckLeader}
+                disabled={loading || !email}
+                style={btn()}
+              >
+                Check Leader Status
+              </button>
+            }
+          >
+            {!leaderInfo ? (
+              <div style={{ opacity: 0.75 }}>
+                Click “Check Leader Status” to see if you lead a team.
+              </div>
+            ) : (
+              <div style={{ display: "grid", gap: 12 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <Badge>
+                    {leaderInfo.isLeader ? "Leader" : "Not a Leader"}
+                  </Badge>
+                  {leaderInfo.teamName && <Badge>{leaderInfo.teamName}</Badge>}
+                  {leaderInfo.teamId && <Badge>{leaderInfo.teamId}</Badge>}
+                </div>
+
+                {leaderInfo.isLeader && (
+                  <>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 10,
+                      }}
+                    >
+                      <div>
+                        <label style={label()}>Visibility</label>
+                        <select
+                          value={leaderTools.visibility}
+                          onChange={(e) =>
+                            setLeaderTools((s) => ({
+                              ...s,
+                              visibility: e.target.value,
+                            }))
+                          }
+                          style={input()}
+                        >
+                          <option value="public">public</option>
+                          <option value="private">private</option>
+                        </select>
+                        <button
+                          onClick={onToggleVisibility}
+                          disabled={loading}
+                          style={{ ...btnPrimary(), marginTop: 8 }}
+                        >
+                          Update Visibility
+                        </button>
+                      </div>
+
+                      <div>
+                        <label style={label()}>Description</label>
+                        <input
+                          value={leaderTools.description}
+                          onChange={(e) =>
+                            setLeaderTools((s) => ({
+                              ...s,
+                              description: e.target.value,
+                            }))
+                          }
+                          placeholder="New description"
+                          style={input()}
+                        />
+                        <button
+                          onClick={onUpdateDescription}
+                          disabled={loading}
+                          style={{ ...btnPrimary(), marginTop: 8 }}
+                        >
+                          Update Description
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr 1fr",
+                        gap: 10,
+                      }}
+                    >
+                      <div>
+                        <label style={label()}>Approve userId</label>
+                        <input
+                          value={leaderTools.approveUserId}
+                          onChange={(e) =>
+                            setLeaderTools((s) => ({
+                              ...s,
+                              approveUserId: e.target.value,
+                            }))
+                          }
+                          placeholder="Mongo user _id"
+                          style={input()}
+                        />
+                        <button
+                          onClick={onApprove}
+                          disabled={loading}
+                          style={{ ...btn(), marginTop: 8 }}
+                        >
+                          Approve
+                        </button>
+                      </div>
+
+                      <div>
+                        <label style={label()}>Reject userId</label>
+                        <input
+                          value={leaderTools.rejectUserId}
+                          onChange={(e) =>
+                            setLeaderTools((s) => ({
+                              ...s,
+                              rejectUserId: e.target.value,
+                            }))
+                          }
+                          placeholder="Mongo user _id"
+                          style={input()}
+                        />
+                        <button
+                          onClick={onReject}
+                          disabled={loading}
+                          style={{ ...btn(), marginTop: 8 }}
+                        >
+                          Reject
+                        </button>
+                      </div>
+
+                      <div>
+                        <label style={label()}>Remove userId</label>
+                        <input
+                          value={leaderTools.removeUserId}
+                          onChange={(e) =>
+                            setLeaderTools((s) => ({
+                              ...s,
+                              removeUserId: e.target.value,
+                            }))
+                          }
+                          placeholder="Mongo user _id"
+                          style={input()}
+                        />
+                        <button
+                          onClick={onRemove}
+                          disabled={loading}
+                          style={{ ...btnDanger(), marginTop: 8 }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- tiny inline styles ---------- */
+
+function input() {
+  return {
+    width: "100%",
+    padding: "10px 12px",
+    borderRadius: 12,
+    border: "1px solid rgba(255,255,255,0.14)",
+    background: "rgba(0,0,0,0.25)",
+    color: "white",
+    outline: "none",
+  };
+}
+
+function label() {
+  return { display: "block", marginBottom: 6, opacity: 0.8, fontSize: 12 };
+}
+
+function btn() {
+  return {
+    padding: "10px 12px",
+    borderRadius: 12,
+    border: "1px solid rgba(255,255,255,0.18)",
+    background: "rgba(255,255,255,0.06)",
+    color: "white",
+    cursor: "pointer",
+  };
+}
+
+function btnPrimary() {
+  return {
+    ...btn(),
+    border: "1px solid rgba(0,255,150,0.35)",
+    background: "rgba(0,255,150,0.12)",
+  };
+}
+
+function btnDanger() {
+  return {
+    ...btn(),
+    border: "1px solid rgba(255,80,80,0.35)",
+    background: "rgba(255,80,80,0.12)",
+  };
+}
