@@ -4,14 +4,14 @@ import { register,isLoggedIn } from "../api/auth";
 
 const HackathonPage = (props) => {
 
-    const {mode} = props;
+    const {mode, setIsFormSubmitted} = props;
 
     const [formData,setFormData]=useState(null);
 
-    useEffect(()=>{
-        if(formData===null) return;
-        console.log(createTeam(formData));
-    },[formData]);
+    // useEffect(()=>{
+    //     if(formData===null) return;
+    //     console.log(createTeam(formData));
+    // },[formData]);
 
     // for creating a team
     const [createTeamData, setCreateTeamData] = useState({
@@ -21,7 +21,7 @@ const HackathonPage = (props) => {
         description: ""
     });
     
-    const [teamList, setTeamList] = useState([]);
+    // const [teamList, setTeamList] = useState([]);
 
 
     // for joining a team
@@ -30,7 +30,7 @@ const HackathonPage = (props) => {
         userId: ""
     });
 
-    const [joinTeamData, setJoinTeamData] = useState([]);
+    // const [joinTeamData, setJoinTeamData] = useState([]);
 
 
     // USER TEAM DATA AFTER CREATING A TEAM
@@ -42,13 +42,15 @@ const HackathonPage = (props) => {
     const handleFormSubmit = (event) => {
         event.preventDefault();
         if(!createTeamData.description.trim() || !createTeamData.email.trim() || !createTeamData.teamName.trim()) return;
-        const duplicate = teamList.find((currTeam) => createTeamData.teamName.trim() === currTeam.teamName.trim());
-        if(duplicate) return;
-        setTeamList([...teamList, createTeamData]);
-        const data=createTeamData;
+        // const duplicate = teamList.find((currTeam) => createTeamData.teamName.trim() === currTeam.teamName.trim());
+        // if(duplicate) return;
+        // setTeamList([...teamList, createTeamData]);
+        const data = createTeamData;
         setCreateTeamData({teamName: "", email: "", description: "",visibility: "public"});
         setFormData(data);
         console.log(data);
+
+        setIsFormSubmitted((prev) => !prev);
     }
 
 
@@ -62,19 +64,21 @@ const HackathonPage = (props) => {
         const {userId, teamId} = userData;
         event.preventDefault();
         if(!userId || !teamId) return;
-        const duplicate = joinTeamData.find((current) => userData.userId === current.userId);
-        if(duplicate) return;
+        // const duplicate = joinTeamData.find((current) => userData.userId === current.userId);
+        // if(duplicate) return;
         setUserData({userId: "", teamId: ""});
-        const data=[...joinTeamData,userData];
+        const data = [...joinTeamData,userData];
         setFormData(data);
         setJoinTeamData(data);
         setFormData(data);
+
+        // setIsFormSubmitted((prev) => !prev);
     }
 
     return(
         <>
             {mode === "create" ? (
-                <section className="flex justify-center w-[100vw] mt-10">
+                <section className="flex justify-center w-screen mt-10">
                     <form className="w-full max-w-lg bg-white border-gray-200 rounded-lg px-8 py-10 flex flex-col gap-6 shadow-sm" onSubmit={handleFormSubmit}>  
                         <h2 className="text-xl font-semibold text-gray-800 text-center">
                             Create a Team
