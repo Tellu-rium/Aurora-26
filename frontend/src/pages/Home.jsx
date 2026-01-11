@@ -1,7 +1,7 @@
 import React from 'react';
 import { useEffect, useRef } from 'react';
 import CountdownTimer from '../components/CountdownTimer';
-import Timeline from '../components/TimeLine';
+import Timeline from "../components/Timeline";
 import PartnersCarousel from '../components/PartnersCarousel';
 import SponsorsCarousel from '../components/SponsorCarousel';
 import EventSwitcher from '../components/EventSwitcher';
