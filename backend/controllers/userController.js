@@ -191,3 +191,32 @@ export const getUsersByEvent = async (req, res) => {
   }
 };
 
+// Accepts a JWT token (in body `token` or Authorization header) and returns user details
+export const getUserByToken = async (req, res) => {
+    try {
+        const token = req.body?.token || (req.headers.authorization && req.headers.authorization.split(' ')[1]);
+
+        if (!token) {
+            return res.status(400).json({ message: 'Token required in body.token or Authorization header' });
+        }
+
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            return res.status(401).json({ message: 'Invalid or expired token' });
+        }
+
+        const userId = decoded?.id;
+        if (!userId) return res.status(400).json({ message: 'Invalid token payload' });
+
+        const user = await User.findById(userId).select('-password -__v');
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        return res.status(200).json({ message: 'User fetched', user });
+    } catch (err) {
+        console.error('getUserByToken error:', err);
+        return res.status(500).json({ message: 'Server error' });
+    }
+};
+
