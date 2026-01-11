@@ -35,6 +35,10 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import Profile from './pages/Profile.jsx';
+import CTF from './pages/CtfPage';
+import CtfRegisterPage from './pages/CtfRegisterPage';
+import CtfPaymentPage from './pages/CtfPaymentPage';
+import CtfConfirmation from './components/CtfConfirmation';
 
 // Import pages
 import Home from './pages/Home';
@@ -46,6 +50,10 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPass from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+
+// Import contexts
+import { AuthProvider } from './utils/AuthContext';
+import { CtfProvider } from './utils/CtfContext';
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -107,13 +115,33 @@ const router = createBrowserRouter([
   {
     path: "/reset-password/:token", 
     element: <ResetPassword />
+  },
+  {
+    path: "/ctf",
+    element: <CTF /> 
+  },
+  {
+    path: "/ctf/register",
+    element: <CtfRegisterPage />
+  },
+  {
+    path: "/ctf/payment",
+    element: <CtfPaymentPage />
+  },
+  {
+    path: "/ctf/confirmation",
+    element: <CtfConfirmation />
   }
 ]);
 
-
-import Workshops from './pages/Workshops'
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <CtfProvider>
+        <RouterProvider router={router} />
+      </CtfProvider>
+    </AuthProvider>
+  );
 }
 
 export default App
