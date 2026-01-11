@@ -1,7 +1,40 @@
+// import { Toaster } from "@/components/ui/toaster";
+// import { Toaster as Sonner } from "@/components/ui/sonner";
+// import { TooltipProvider } from "@/components/ui/tooltip";
+// import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+// import { BrowserRouter, Routes, Route } from "react-router-dom";
+// import Profile from "./pages/Profile.jsx";
+// import AdminLogin from "./pages/AdminLogin.jsx";
+// import AdminDashboard from "./pages/AdminDashboard.jsx";
+
+// const queryClient = new QueryClient();
+
+// const App = () => (
+//   <QueryClientProvider client={queryClient}>
+//     <TooltipProvider>
+//       <Toaster />
+//       <Sonner />
+//       <BrowserRouter>
+//         <Routes>
+//           <Route path="/" element={<div className="flex items-center justify-center min-h-screen text-2xl">Welcome to Aurora-26</div>} />
+//           <Route path="/profile" element={<Profile />} />
+//           <Route path="/admin" element={<AdminLogin />} />
+//           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+//           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+//           <Route path="*" element={<div className="flex items-center justify-center min-h-screen text-2xl text-red-500">404 - Page Not Found</div>} />
+//         </Routes>
+//       </BrowserRouter>
+//     </TooltipProvider>
+//   </QueryClientProvider>
+// );
+// export default App;
+
 import './App.css'
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
-import Header from './components/Header';
-import Footer from './components/Footer';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import Navbar from './components/Navbar.jsx';
+import Profile from './pages/Profile.jsx';
 
 // Import pages
 import Home from './pages/Home';
@@ -18,8 +51,8 @@ import ResetPassword from './pages/ResetPassword';
 const Layout = () => {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
-      <main className="flex-grow">
+      <Navbar />
+      <main className="flex-grow pt-20">
         <Outlet />
       </main>
       <Footer />
@@ -35,7 +68,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />
+        element: <Home />  //temporarily chnaged to workshop itll be home here
       },
       {
         path: "/about",
@@ -52,6 +85,10 @@ const router = createBrowserRouter([
       {
         path: "/refund",
         element: <RefundPolicy />
+      },
+      {
+        path: "/profile",
+        element: <Profile />
       }
     ]
   },
@@ -73,6 +110,8 @@ const router = createBrowserRouter([
   }
 ]);
 
+
+import Workshops from './pages/Workshops'
 function App() {
   return <RouterProvider router={router} />;
 }
