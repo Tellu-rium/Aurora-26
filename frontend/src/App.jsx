@@ -38,6 +38,7 @@ import CTF from "./pages/CtfPage";
 import CtfRegisterPage from "./pages/CtfRegisterPage";
 import CtfPaymentPage from "./pages/CtfPaymentPage";
 import CtfConfirmation from "./components/CtfConfirmation";
+import HackathonPage from "./pages/hackathonPage.jsx";
 
 // Import pages
 import Home from "./pages/Home";
@@ -97,6 +98,10 @@ const router = createBrowserRouter([
         path: "/profile",
         element: <Profile />,
       },
+      {
+        path: "/hackathon",
+        element: <HackathonPage />,
+      },
     ],
   },
   {
@@ -142,3 +147,5 @@ function App() {
     </AuthProvider>
   );
 }
+
+export default App;
