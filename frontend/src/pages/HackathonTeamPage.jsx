@@ -1,21 +1,71 @@
-import {useState, useEffect} from "react";
-import HackathonForm from "../components/HackathonForm"
+import { useState } from "react";
+import HackathonForm from "../components/HackathonForm";
 
-export default function HackthonTeamPage()
-{
-    const [option,setOption]=useState(null);
+export default function HackathonTeamPage() {
+  const [option, setOption] = useState(null);
 
-    return (<div className="flex min-h-screen w-full items-center justify-center bg-zinc-800">
-        {
-            option===null ?
-            <div className="flex p-2 rounded-xl flex-col text-white border gap-2">
-                <button onClick={e=>setOption("create")} className="bg-green-500 px-3 py-2 rounded-xl">
-                    Create a team
-                </button>
-                <button onClick={e=>setOption("join")} className="bg-orange-500 px-3 py-2 rounded-xl">
-                    Join a team
-                </button>
-            </div> : <HackathonForm mode={option}/>
-        }
-    </div>);
+  return (
+    <div className="relative min-h-screen w-full bg-black text-white overflow-hidden">
+      
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#0f172a,#000)] opacity-90" />
+
+      <div className="relative z-10 flex flex-col items-center justify-center px-4 py-20">
+        
+        {/* Heading */}
+        <h1 className="text-4xl md:text-5xl font-bold mb-3 text-center">
+          Team Management
+        </h1>
+        <p className="text-gray-400 text-center max-w-xl mb-12">
+          Create or join a team to participate in the Aurora Hackathon.
+        </p>
+
+        {/* Action cards */}
+        {option === null ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+            
+            {/* Create Team */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 hover:border-blue-500/60 transition">
+              <h3 className="text-xl font-semibold mb-2">Create a Team</h3>
+              <p className="text-sm text-gray-400 mb-6">
+                Start a new team and invite others to collaborate with you.
+              </p>
+              <button
+                onClick={() => setOption("create")}
+                className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2 font-medium transition"
+              >
+                Create Team
+              </button>
+            </div>
+
+            {/* Join Team */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 hover:border-indigo-500/60 transition">
+              <h3 className="text-xl font-semibold mb-2">Join a Team</h3>
+              <p className="text-sm text-gray-400 mb-6">
+                Enter a team ID and request to join an existing team.
+              </p>
+              <button
+                onClick={() => setOption("join")}
+                className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-2 font-medium transition"
+              >
+                Join Team
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Back button */}
+            <button
+              onClick={() => setOption(null)}
+              className="mb-6 text-sm text-gray-400 hover:text-white transition"
+            >
+              ← Back to Team Options
+            </button>
+
+            {/* Existing form */}
+            <HackathonForm mode={option} />
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
