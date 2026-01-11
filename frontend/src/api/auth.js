@@ -124,7 +124,7 @@ export async function forgotPassword(email) {
  */
 export async function resetPassword(resetToken, newPassword) {
   return callAPI(`/api/users/reset-password/${resetToken}`, {
-    method: 'PUT',
+    method: 'POST',
     body: JSON.stringify({ password: newPassword }),
   });
 }
