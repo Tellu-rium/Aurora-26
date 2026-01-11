@@ -15,6 +15,7 @@ import {
 } from "../api/hackathon.js";
 
 import { getCurrentUser, login, logout } from "../api/auth.js";
+import { registerForEvent } from "../api/events.js";
 
 // ---------- UI helpers ----------
 function Badge({ children }) {
@@ -57,6 +58,7 @@ export default function HackathonPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
+  const [hackathonAccess, setHackathonAccess] = useState(false);
 
   const [publicTeams, setPublicTeams] = useState([]);
   const [myTeam, setMyTeam] = useState(null);
@@ -100,7 +102,10 @@ export default function HackathonPage() {
       ]);
 
       if (teamsRes.status === "fulfilled") {
+        console.log("Public teams fetched:", teamsRes.value);
         setPublicTeams(teamsRes.value?.teams || []);
+      } else {
+        console.error("Failed to fetch public teams:", teamsRes.reason);
       }
 
       if (teamRes.status === "fulfilled") {
@@ -108,6 +113,11 @@ export default function HackathonPage() {
         else setMyTeam(null);
       } else {
         setMyTeam(null);
+      }
+
+      // Check if user has hackathon access
+      if (user) {
+        setHackathonAccess(user.hackathon || false);
       }
     } catch (e) {
       setErr(e.message || "Failed to load");
@@ -132,6 +142,9 @@ export default function HackathonPage() {
       const freshUser = getCurrentUser();
       setUser(freshUser);
 
+      // Check hackathon access
+      setHackathonAccess(freshUser?.hackathon || false);
+
       setMsg("Logged in successfully");
       setLoginForm({ email: "", password: "" });
       await refresh();
@@ -150,8 +163,30 @@ export default function HackathonPage() {
     setMyTeam(null);
     setLeaderInfo(null);
     setLeaderTeamMongoId("");
+    setHackathonAccess(false);
     setMsg("Logged out");
     await refresh();
+  };
+
+  const onRegisterForHackathon = async () => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const res = await registerForEvent(user.regNo, "hackathon");
+      setMsg(res.message || "Registered for hackathon");
+      // Update user state
+      const freshUser = getCurrentUser();
+      if (res.user) {
+        localStorage.setItem("user", JSON.stringify(res.user));
+        setUser(res.user);
+        setHackathonAccess(res.user.hackathon || false);
+      }
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onCreateTeam = async (e) => {
@@ -371,6 +406,21 @@ export default function HackathonPage() {
             {email ? (
               <div style={{ opacity: 0.8 }}>
                 You are logged in as <b>{email}</b>.
+                {!hackathonAccess && (
+                  <div style={{ color: "#ff5050", marginTop: 8 }}>
+                    ⚠️ You need to register for the hackathon event to create or
+                    join teams.
+                    <div style={{ marginTop: 8 }}>
+                      <button
+                        onClick={onRegisterForHackathon}
+                        disabled={loading}
+                        style={btnPrimary()}
+                      >
+                        {loading ? "Registering..." : "Register for Hackathon"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <form onSubmit={onLogin} style={{ display: "grid", gap: 10 }}>
@@ -446,6 +496,12 @@ export default function HackathonPage() {
             ) : !myTeam ? (
               <div style={{ opacity: 0.75 }}>
                 You are not part of any team yet.
+                {!hackathonAccess && (
+                  <div style={{ color: "#ff5050", marginTop: 8 }}>
+                    ⚠️ You need to register for the hackathon event to create or
+                    join teams.
+                  </div>
+                )}
               </div>
             ) : (
               <div style={{ display: "grid", gap: 10 }}>
@@ -481,43 +537,73 @@ export default function HackathonPage() {
           </Card>
 
           <Card title="Create Team">
-            <form onSubmit={onCreateTeam} style={{ display: "grid", gap: 10 }}>
-              <input
-                value={createForm.teamName}
-                onChange={(e) =>
-                  setCreateForm((s) => ({ ...s, teamName: e.target.value }))
-                }
-                placeholder="Team name"
-                style={input()}
-              />
-              <select
-                value={createForm.visibility}
-                onChange={(e) =>
-                  setCreateForm((s) => ({ ...s, visibility: e.target.value }))
-                }
-                style={input()}
+            {!email ? (
+              <div style={{ opacity: 0.75 }}>Login to create a team.</div>
+            ) : !hackathonAccess ? (
+              <div style={{ opacity: 0.75 }}>
+                <div style={{ color: "#ff5050", marginBottom: 12 }}>
+                  ⚠️ You need to register for the hackathon event to create
+                  teams.
+                </div>
+                <p>
+                  To participate in the hackathon and create teams, you need to:
+                </p>
+                <ol style={{ paddingLeft: 20 }}>
+                  <li>Complete the hackathon registration process</li>
+                  <li>Make the required payment</li>
+                  <li>Return to this page to create your team</li>
+                </ol>
+              </div>
+            ) : myTeam ? (
+              <div style={{ opacity: 0.75 }}>
+                You are already part of a team. Leave your current team to
+                create a new one.
+              </div>
+            ) : (
+              <form
+                onSubmit={onCreateTeam}
+                style={{ display: "grid", gap: 10 }}
               >
-                <option value="public">public</option>
-                <option value="private">private</option>
-              </select>
-              <textarea
-                value={createForm.description}
-                onChange={(e) =>
-                  setCreateForm((s) => ({ ...s, description: e.target.value }))
-                }
-                placeholder="Team description (optional)"
-                style={{ ...input(), minHeight: 90 }}
-              />
-
-              <button disabled={loading || !email} style={btnPrimary()}>
-                Create Team
-              </button>
-
-              <small style={{ opacity: 0.7 }}>
-                Backend blocks if not paid/registered (
-                <code>user.hackathon</code> must be true).
-              </small>
-            </form>
+                <input
+                  value={createForm.teamName}
+                  onChange={(e) =>
+                    setCreateForm((s) => ({ ...s, teamName: e.target.value }))
+                  }
+                  placeholder="Team name"
+                  style={input()}
+                />
+                <select
+                  value={createForm.visibility}
+                  onChange={(e) =>
+                    setCreateForm((s) => ({ ...s, visibility: e.target.value }))
+                  }
+                  style={input()}
+                >
+                  <option value="public">public</option>
+                  <option value="private">private</option>
+                </select>
+                <textarea
+                  value={createForm.description}
+                  onChange={(e) =>
+                    setCreateForm((s) => ({
+                      ...s,
+                      description: e.target.value,
+                    }))
+                  }
+                  placeholder="Team description (optional)"
+                  style={{ ...input(), minHeight: 90 }}
+                />
+                <button
+                  disabled={loading || !email || !createForm.teamName.trim()}
+                  style={btnPrimary()}
+                >
+                  {loading ? "Creating..." : "Create Team"}
+                </button>
+                <small style={{ opacity: 0.7 }}>
+                  Create your hackathon team. Team name is required.
+                </small>
+              </form>
+            )}
           </Card>
         </div>
 
@@ -559,22 +645,17 @@ export default function HackathonPage() {
                       <b>Description:</b> {t.description || "—"}
                     </div>
 
-                    <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
-                      <button
-                        onClick={() => onJoinTeam(t._id)}
-                        disabled={loading || !email}
-                        style={btnPrimary()}
-                      >
-                        Join (public)
-                      </button>
-                      <button
-                        onClick={() => onRequestJoin(t._id)}
-                        disabled={loading || !email}
-                        style={btn()}
-                      >
-                        Request Join
-                      </button>
-                    </div>
+                    {!myTeam && (
+                      <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
+                        <button
+                          onClick={() => onJoinTeam(t._id)}
+                          disabled={loading || !email || !hackathonAccess}
+                          style={btnPrimary()}
+                        >
+                          Join Team
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -595,9 +676,11 @@ export default function HackathonPage() {
               </button>
             }
           >
-            {!leaderInfo ? (
+            {!email ? (
+              <div style={{ opacity: 0.75 }}>Login to access leader tools.</div>
+            ) : !leaderInfo ? (
               <div style={{ opacity: 0.75 }}>
-                Click “Check Leader Status” to see if you lead a team.
+                Click "Check Leader Status" to see if you lead a team.
               </div>
             ) : (
               <div style={{ display: "grid", gap: 12 }}>
