@@ -42,6 +42,10 @@ import AboutUs from './pages/policies/About';
 import ContactUs from './pages/policies/Contact';
 import TermsAndConditions from './pages/policies/Termsandconditions';
 import RefundPolicy from './pages/policies/Refund';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPass from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -87,6 +91,22 @@ const router = createBrowserRouter([
         element: <Profile />
       }
     ]
+  },
+  {
+    path: "/login",
+    element: <Login />
+  },
+  {
+    path: "/register",
+    element: <Register />
+  },
+  {
+    path: "/forgotpassword",
+    element: <ForgotPass />
+  },
+  {
+    path: "/reset-password/:token", 
+    element: <ResetPassword />
   }
 ]);
 
