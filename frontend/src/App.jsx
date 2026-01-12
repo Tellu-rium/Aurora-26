@@ -54,6 +54,7 @@ import ResetPassword from "./pages/ResetPassword";
 // Import contexts
 import { AuthProvider } from "./utils/AuthContext";
 import { CtfProvider } from "./utils/CtfContext";
+import Workshops from "./pages/Workshop";
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -135,6 +136,10 @@ const router = createBrowserRouter([
   {
     path: "/ctf/confirmation",
     element: <CtfConfirmation />,
+  },
+  {
+    path: "/workshops",
+    element: <Workshops />,
   },
 ]);
 
