@@ -5,9 +5,10 @@ import TeamDashboard from "./TeamDashboard";
 export default function HackathonTeamPage() {
 	const [option, setOption] = useState(null);
 	const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+	
 
 	if(isFormSubmitted){
-		return <TeamDashboard />
+		return <TeamDashboard mode={option}/>
 	}
 
 	return (

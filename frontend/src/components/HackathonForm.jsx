@@ -4,6 +4,8 @@ import { register,isLoggedIn } from "../api/auth";
 
 const HackathonPage = (props) => {
 
+    const [requestSent, setRequestSent] = useState(false);
+
     const {mode, setIsFormSubmitted} = props;
 
     const [formData,setFormData]=useState(null);
@@ -67,10 +69,12 @@ const HackathonPage = (props) => {
         // const duplicate = joinTeamData.find((current) => userData.userId === current.userId);
         // if(duplicate) return;
         setUserData({userId: "", teamId: ""});
-        const data = [...joinTeamData,userData];
-        setFormData(data);
-        setJoinTeamData(data);
-        setFormData(data);
+        // const data = [...joinTeamData,userData];
+        // setFormData(data);
+        // setJoinTeamData(data);
+        // setFormData(data);
+        setRequestSent(true);
+        setTimeout(() => setRequestSent(false), 5000);
 
         // setIsFormSubmitted((prev) => !prev);
     }
@@ -123,7 +127,14 @@ const HackathonPage = (props) => {
                                    className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
 
+                        {requestSent && (
+                            <p className="text-green-600 text-sm text-center font-medium">
+                                ✅ Request has been sent successfully!
+                            </p>
+                        )}
+
                         <button type="submit" className="mt-4 bg-gray-900 text-white py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition cursor-pointer">Send Request</button>
+                        
                     </form>
                 </section>
             )}
