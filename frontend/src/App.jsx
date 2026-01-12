@@ -50,10 +50,16 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPass from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import HackthonTeamPage from "./pages/HackathonTeamPage";
+import SpeakerPage from "./pages/SpeakerPage";
 
 // Import contexts
 import { AuthProvider } from "./utils/AuthContext";
 import { CtfProvider } from "./utils/CtfContext";
+import HackathonTeamPage from "./pages/HackathonTeamPage";
+import { Speaker } from "lucide-react";
+import TeamDashboard from "./components/TeamDashboard";
+import HackathonForm from "./components/HackathonForm";
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -100,8 +106,18 @@ const router = createBrowserRouter([
       },
       {
         path: "/hackathon",
-        element: <HackathonPage />,
+        element: <HackathonTeamPage/>,
+        // children : [
+        //     {
+        //         path : "/team_dashboard",
+        //         element : <TeamDashboard/>
+        //     }
+        // ]
       },
+      {
+        path : "/speakers",
+        element : <SpeakerPage/>
+      }
     ],
   },
   {
@@ -146,6 +162,13 @@ function App() {
       </CtfProvider>
     </AuthProvider>
   );
+// =======
+//     return (
+//     <>
+//         <HackthonTeamPage />
+//     </>
+//     )
+// >>>>>>> a97b439 (testing)
 }
 
 export default App;
