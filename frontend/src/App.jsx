@@ -54,8 +54,41 @@ const router = createBrowserRouter([
 ]);
 
 
+import Login from './pages/Login';
 import Workshops from './pages/Workshops'
 function App() {
+  const router = createBrowserRouter([
+    {
+      path: "/",
+      element: <Layout />,
+      children: [
+        {
+          path: "/",
+          element: <Workshops />  //temporarily chnaged to workshop itll be home here
+        },
+        {
+          path: "/about",
+          element: <AboutUs />
+        },
+        {
+          path: "/contact",
+          element: <ContactUs />
+        },
+        {
+          path: "/terms",
+          element: <TermsAndConditions />
+        },
+        {
+          path: "/refund",
+          element: <RefundPolicy />
+        }
+      ]
+    },
+    {
+      path: "/login",
+      element: <Login />
+    }
+  ]);
   return <RouterProvider router={router} />;
 }
 

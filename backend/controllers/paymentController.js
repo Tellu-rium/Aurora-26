@@ -23,8 +23,8 @@ export const paymentCallback = async (req, res) => {
     if (generatedHash === hash) {
         // 2. Update Payment record
         const payment = await Payment.findOneAndUpdate(
-            { txnid }, 
-            { status, payuResponse: req.body }, 
+            { txnid },
+            { status, payuResponse: req.body },
             { new: true }
         );
 
@@ -37,6 +37,11 @@ export const paymentCallback = async (req, res) => {
                 updateFields.workshops_paid = true;  // Can register for any workshop
                 updateFields.ctf = true;             // CTF included
                 console.log(`✅ Workshops bundle purchased - CTF included`);
+            }
+            // INDIVIDUAL WORKSHOPS
+            else if (payment.workshopKey.startsWith('workshop') && payment.workshopKey !== 'workshops_bundle') {
+                updateFields[payment.workshopKey] = true;
+                console.log(`✅ ${payment.workshopKey} purchased`);
             }
             // CTF ONLY: Grant only CTF access
             else if (payment.workshopKey === 'ctf_only') {
