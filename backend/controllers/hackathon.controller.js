@@ -1,9 +1,18 @@
 import Hackathon from "../models/hackathon.model.js";
 import User from "../models/user.js";
+import mongoose from "mongoose";
 const TEAM_LIMIT = 4;
 
 const getDisplayName = (u) =>
   u?.fullname || u?.fullName || u?.username || "Participant";
+
+// Helper function to find team by either _id or teamId
+const findTeamByIdOrTeamId = async (identifier) => {
+  if (mongoose.Types.ObjectId.isValid(identifier)) {
+    return await Hackathon.findById(identifier);
+  }
+  return await Hackathon.findOne({ teamId: identifier.trim() });
+};
 
 const generateTeamId = () =>
   `TEAM-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -149,7 +158,7 @@ export const teamRequest = async (req, res) => {
       });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) {
       return res.json({ success: false, message: "Team not found" });
     }
@@ -202,10 +211,19 @@ export const joinTeam = async (req, res) => {
         .status(404)
         .json({ success: false, message: "User not found" });
 
-    if (user.team)
-      return res
-        .status(400)
-        .json({ success: false, message: "User already in a team" });
+    // Check if user has a team reference that actually exists
+    if (user.team) {
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res
+          .status(400)
+          .json({ success: false, message: "User already in a team" });
+      } else {
+        // Team reference is stale, clear it
+        user.team = null;
+        await user.save();
+      }
+    }
 
     // BUSINESS LOGIC: User must pay for hackathon event before joining a team
     if (!user.hackathon) {
@@ -216,7 +234,78 @@ export const joinTeam = async (req, res) => {
       });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
+    if (!team)
+      return res
+        .status(404)
+        .json({ success: false, message: "Team not found" });
+
+    if (team.members.length >= TEAM_LIMIT) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Team is already full" });
+    }
+
+    // avoid duplicate members
+    const alreadyMember = team.members.some(
+      (id) => id.toString() === user._id.toString()
+    );
+    if (alreadyMember)
+      return res
+        .status(400)
+        .json({ success: false, message: "User already in this team" });
+
+    team.members.push(user._id);
+    await team.save();
+
+    user.team = team._id;
+    await user.save();
+
+    return res.json({ success: true, message: "Joined team successfully" });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const joinTeamById = async (req, res) => {
+  const { teamId, email } = req.body;
+  if (!teamId || !email) {
+    return res
+      .status(400)
+      .json({ success: false, message: "teamId and email are required" });
+  }
+
+  try {
+    const user = await User.findOne({ email: email.trim() });
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+
+    // Check if user has a team reference that actually exists
+    if (user.team) {
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res
+          .status(400)
+          .json({ success: false, message: "User already in a team" });
+      } else {
+        // Team reference is stale, clear it
+        user.team = null;
+        await user.save();
+      }
+    }
+
+    // BUSINESS LOGIC: User must pay for hackathon event before joining a team
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "You must register for the hackathon event (payment required) before joining a team.",
+      });
+    }
+
+    const team = await Hackathon.findOne({ teamId: teamId.trim() });
     if (!team)
       return res
         .status(404)
@@ -357,7 +446,7 @@ export const toggleVisibility = async (req, res) => {
     if (!leader)
       return res.json({ success: false, message: "Leader not found" });
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) return res.json({ success: false, message: "Team not found" });
 
     if (team.leader.toString() !== leader._id.toString()) {
@@ -392,7 +481,7 @@ export const approveRequest = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });
@@ -422,8 +511,16 @@ export const approveRequest = async (req, res) => {
     if (!user) {
       return res.json({ success: false, message: "User not found" });
     }
+    // Check if user has a team reference that actually exists
     if (user.team) {
-      return res.json({ success: false, message: "User already in a team" });
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res.json({ success: false, message: "User already in a team" });
+      } else {
+        // Team reference is stale, clear it
+        user.team = null;
+        await user.save();
+      }
     }
 
     await Hackathon.updateOne(
@@ -453,7 +550,7 @@ export const updateDescription = async (req, res) => {
     if (!leader) {
       return res.json({ success: false, message: "Leader not found" });
     }
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) {
       return res.json({ success: false, message: "Team not found" });
     }
@@ -489,7 +586,7 @@ export const rejectRequest = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });
@@ -546,7 +643,7 @@ export const removeMember = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });

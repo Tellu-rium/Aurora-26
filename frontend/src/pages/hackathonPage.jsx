@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import {
   approveRequest,
   checkLeader,
@@ -6,6 +6,7 @@ import {
   getPublicTeams,
   getUserTeamByEmail,
   joinTeam,
+  joinTeamById,
   leaveTeam,
   rejectRequest,
   removeMember,
@@ -78,6 +79,10 @@ export default function HackathonPage() {
     approveUserId: "",
     rejectUserId: "",
     removeUserId: "",
+  });
+
+  const [joinTeamByIdForm, setJoinTeamByIdForm] = useState({
+    teamId: "",
   });
 
   // ✅ user state (so UI updates after login)
@@ -216,6 +221,23 @@ export default function HackathonPage() {
     try {
       const res = await joinTeam(teamMongoId, email);
       setMsg(res.message || "Joined team");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onJoinTeamById = async (e) => {
+    e.preventDefault();
+    clearAlerts();
+    setLoading(true);
+    try {
+      // Use the correct API function that handles team IDs properly
+      const res = await joinTeam(joinTeamByIdForm.teamId.trim(), email);
+      setMsg(res.message || "Joined team");
+      setJoinTeamByIdForm({ teamId: "" });
       await refresh();
     } catch (e) {
       setErr(e.message);
@@ -659,6 +681,62 @@ export default function HackathonPage() {
                   </div>
                 ))}
               </div>
+            )}
+          </Card>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <Card title="Join Team by ID">
+            {!email ? (
+              <div style={{ opacity: 0.75 }}>Login to join a team.</div>
+            ) : !hackathonAccess ? (
+              <div style={{ opacity: 0.75 }}>
+                <div style={{ color: "#ff5050", marginBottom: 12 }}>
+                  ⚠️ You need to register for the hackathon event to join teams.
+                </div>
+                <p>
+                  To participate in the hackathon and join teams, you need to:
+                </p>
+                <ol style={{ paddingLeft: 20 }}>
+                  <li>Complete the hackathon registration process</li>
+                  <li>Make the required payment</li>
+                  <li>Return to this page to join a team</li>
+                </ol>
+              </div>
+            ) : myTeam ? (
+              <div style={{ opacity: 0.75 }}>
+                You are already part of a team. Leave your current team to join
+                another.
+              </div>
+            ) : (
+              <form
+                onSubmit={onJoinTeamById}
+                style={{ display: "grid", gap: 10 }}
+              >
+                <input
+                  value={joinTeamByIdForm.teamId}
+                  onChange={(e) =>
+                    setJoinTeamByIdForm((s) => ({
+                      ...s,
+                      teamId: e.target.value,
+                    }))
+                  }
+                  placeholder="Enter team ID (e.g. TEAM-ABC123)"
+                  style={input()}
+                />
+                <button
+                  disabled={
+                    loading || !email || !joinTeamByIdForm.teamId.trim()
+                  }
+                  style={btnPrimary()}
+                >
+                  {loading ? "Joining..." : "Join Team"}
+                </button>
+                <small style={{ opacity: 0.7 }}>
+                  Enter a team ID to join an existing team directly. The team
+                  must be public.
+                </small>
+              </form>
             )}
           </Card>
         </div>

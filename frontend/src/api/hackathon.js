@@ -1,4 +1,4 @@
-// import callAPI from './config';
+﻿// import callAPI from './config';
 
 // /**
 //  * Hackathon Team Functions
@@ -201,6 +201,13 @@ export async function joinTeam(teamId, email) {
   });
 }
 
+export async function joinTeamById(teamId, email) {
+  return callAPI("/api/hackathon/join-team-by-id", {
+    method: "POST",
+    body: JSON.stringify({ teamId, email }),
+  });
+}
+
 // Your backend: POST /api/hackathon/leave  (expects { email })
 export async function leaveTeam(email) {
   return callAPI("/api/hackathon/leave", {
@@ -254,3 +261,4 @@ export async function removeMember({ teamId, userId, leaderEmail }) {
     body: JSON.stringify({ teamId, userId, leaderEmail }),
   });
 }
+
