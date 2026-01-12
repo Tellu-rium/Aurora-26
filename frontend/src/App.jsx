@@ -31,7 +31,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Workshops />  //temporarily chnaged to workshop itll be home here
+        element: <Home />  //temporarily chnaged to workshop it'll be home here
       },
       {
         path: "/about",
