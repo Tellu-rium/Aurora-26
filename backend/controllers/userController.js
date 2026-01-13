@@ -64,7 +64,20 @@ export const loginUser = async (req, res) => {
 
         return res.json({
             message: "Login successful",
-            token: generateToken(user._id)
+            token: generateToken(user._id),
+            user: {
+                _id: user._id,
+                email: user.email,
+                regNo: user.regNo,
+                fullname: user.fullname,
+                year: user.year,
+                branch: user.branch,
+                phone: user.phone,
+                workshops_paid: user.workshops_paid,
+                isAdmin: user.isAdmin,
+                speaker: user.speaker,
+                ctf: user.ctf,
+            }
         });
 
     } catch (error) {
@@ -76,6 +89,7 @@ export const loginUser = async (req, res) => {
 const validEvents = [
     "workshop1", "workshop2", "workshop3",
     "workshop4", "workshop5", "workshop6",
+    "workshop7", "workshop8",
     "hackathon", "ctf_only", "speaker"
 ];
 
@@ -97,7 +111,7 @@ export const addEventByRegNo = async (req, res) => {
         }
 
         // BUSINESS LOGIC: Validate payment and registration requirements
-        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6'];
+        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6', 'workshop7', 'workshop8'];
 
         // SPEAKER EVENT: Always FREE - no payment required
         if (event === 'speaker') {

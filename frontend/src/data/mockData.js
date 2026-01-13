@@ -56,6 +56,26 @@ export const mockWorkshops = [
     registrations: 45,
     description: 'Learn to protect digital assets',
   },
+  {
+    id: 'ws-005',
+    title: 'Cybersecurity Basics',
+    date: '20-01-2026',
+    time: '3:00 PM',
+    speaker: 'Prayatshu Misra',
+    capacity: 45,
+    registrations: 45,
+    description: 'Learn to protect digital assets',
+  },
+  {
+    id: 'ws-006',
+    title: 'Cybersecurity Basics',
+    date: '20-01-2026',
+    time: '3:00 PM',
+    speaker: 'Prayatshu Misra',
+    capacity: 45,
+    registrations: 45,
+    description: 'Learn to protect digital assets',
+  },
 ];
 
 // Mock events

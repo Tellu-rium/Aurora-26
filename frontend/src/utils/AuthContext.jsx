@@ -28,6 +28,12 @@ export const AuthProvider = ({ children }) => {
                 });
                 if (mounted) {
                     setUser(data.user || null);
+                    // keep localStorage.user in sync when we fetch user by token
+                    if (data.user) {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                    } else {
+                        localStorage.removeItem('user');
+                    }
                     setIsAuthenticated(true);
                 }
             } catch (error) {

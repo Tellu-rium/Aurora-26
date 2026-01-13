@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 const CountdownTimer = () => {
   // Set target date 
-  const targetDate = new Date("2026-01-25T00:00:00").getTime();
+  const targetDate = new Date("2026-01-19T00:00:00").getTime();
   
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 

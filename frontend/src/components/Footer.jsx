@@ -7,7 +7,7 @@ function Footer() {
     { name: "CTF", path: "/ctf" },
     { name: "About Us", path: "/#about" }, // Will navigate to home and look for id="about"
     { name: "Hackathon", path: "/hackathon" },
-    { name: "Speaker", path: "/speaker" },
+    { name: "Speaker", path: "/speakers" },
     { name: "Workshops", path: "/workshops" },
   ];
 

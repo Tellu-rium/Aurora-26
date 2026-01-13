@@ -37,8 +37,9 @@ function Navbar() {
 
     const navLinks = [
         {label: "Home", path: "/"},
-        {label: "Speaker", path: "/speakers"},
         {label: "Sponsors", path: "/sponsors"},
+        {label: "Speaker", path: "/speakers"},
+        
         {label: "CTF", path: "/ctf"},
         {label: "Hackathon", path: "/hackathon"},
         {label: "Workshops", path: "/workshops"}

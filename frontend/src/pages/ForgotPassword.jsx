@@ -47,7 +47,7 @@ function ForgotPassword() {
                     <ArrowLeft size={24} />
                 </Link>
 
-                <h2 className="text-white text-3xl font-['Instrument'] font-bold mt-4 mb-2">Forgot Password</h2>
+                <h2 className="text-white text-3xl font-['Instrument-serif'] font-bold mt-4 mb-2">Forgot Password</h2>
 
                 {!isSent ? (
                     /* STATE 1: Request Form */

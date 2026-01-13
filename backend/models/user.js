@@ -58,9 +58,17 @@ const UserSchema = new Schema({
         type: Boolean,
         default: false
     },
-    workshops_paid: {
+    workshop7: {
         type: Boolean,
         default: false
+    },
+    workshop8: {
+        type: Boolean,
+        default: false
+    },
+    workshops_paid: {
+        type: Boolean,
+        default: true
     },
     speaker: {
         type: Boolean,

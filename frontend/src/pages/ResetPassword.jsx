@@ -51,7 +51,7 @@ function ResetPassword() {
 
     return (
         <div className="flex flex-col items-center min-h-screen w-full bg-gradient-to-br from-blue-700 to-blue-400 p-4">
-            <h1 className="pt-20 pb-10 text-white text-4xl font-bold">Aurora-26</h1>
+            <h1 className="pt-20 pb-10 text-white text-4xl font-bold-instrumental-serif">Aurora-26</h1>
             
             <div className="w-full max-w-lg bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl p-8 shadow-xl">
                 <h2 className="text-white text-3xl font-bold mb-6">Set New Password</h2>

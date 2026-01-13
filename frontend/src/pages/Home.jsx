@@ -130,7 +130,7 @@ const bgRef = useRef(null);
       
       <EventSwitcher />
 
-     
+     <SponsorsCarousel />
       <PartnersCarousel />
       <MediaBlogPartners />
 
@@ -140,8 +140,7 @@ const bgRef = useRef(null);
      
       <PastGallery />
 
-     
-      <SponsorsCarousel />
+  
 
      
     </div>

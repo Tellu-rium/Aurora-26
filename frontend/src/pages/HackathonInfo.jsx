@@ -322,7 +322,7 @@ function TimelineCard({ item, index }) {
 
       <div
         className={`
-          w-full md:w-[45%] p-6 bg-white/10 backdrop-blur-md border-gray-500/30 border rounded-xl shadow-lg
+          w-full md:w-[47%] m-1 p-6 bg-white/10 backdrop-blur-md border-gray-500/30 border rounded-xl shadow-lg
           transition-all duration-700 ease-out
           ${isLeft ? "md:mr-auto" : "md:ml-auto"}
           ${visible
@@ -431,6 +431,9 @@ function PrizePodium() {
         "
         style={{ minHeight: "480px" }}
       >
+        <div className="absolute font-['Instrument_Serif'] top-4 left-1/2 -translate-x-1/2 text-5xl font-bold text-white">
+          Prize Pool
+        </div>
         <div className="flex w-full h-full gap-6">
           {/* 🥈 Second */}
           <Podium

@@ -83,7 +83,7 @@ const CtfHomeContent = () => {
     return (
       <>
       <Navbar />
-      <div className="relative w-full h-screen overflow-hidden text-center flex flex-col justify-center items-center text-cyan-400 font-mono tracking-wider">
+      <div className="relative pt-20 w-full min-h-screen overflow-x-hidden text-center flex flex-col justify-center items-center text-cyan-400 font-mono tracking-wider">
         {/* --- SPACE BACKGROUND LAYER START --- */}
             <div
                 ref={bgRef}
@@ -160,7 +160,7 @@ const CtfHomeContent = () => {
     return (
       <>
       <Navbar />
-      <div className="relative w-full h-screen overflow-hidden text-white font-sans selection:bg-cyan-500/30">
+      <div className="relative w-full min-h-screen overflow-x-hidden text-white item-center font-sans selection:bg-cyan-500/30">
       {/* --- SPINNING BLOBS --- */}
             <div
                 ref={bgRef}
@@ -173,36 +173,36 @@ const CtfHomeContent = () => {
                 }}
             />
             <div
-                    className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
-                    w-[2000px] h-fit
-                    pointer-events-none
-                    z-0
-                    animate-[slide-down_1.1s_ease-out_forwards]"
-                >
-                <div
-                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
-                        bg-blue-400
-                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
-                        opacity-80
-                        shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
-                        animate-[spin-slow_40s_linear_infinite]"
-                />
-                <div
-                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
-                        bg-blue-600
-                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
-                        opacity-80 rotate-30
-                        shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
-                        animate-[spin-mid_28s_linear_infinite]"
-                />
-                <div
-                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
-                        bg-blue-800
-                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
-                        opacity-80 rotate-[-20deg]
-                        shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
-                        animate-[spin-fast_18s_linear_infinite]"
-                />
+          className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
+               w-[2000px] h-fit
+               pointer-events-none
+               z-0
+               animate-[slide-down_1.1s_ease-out_forwards]"
+        >
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-400
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80
+                   shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
+                   animate-[spin-slow_40s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-600
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-30
+                   shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
+                   animate-[spin-mid_28s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-800
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-[-20deg]
+                   shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
+                   animate-[spin-fast_18s_linear_infinite]"
+          />
                 </div>
         {/* Main Content Container */}
         <div className="relative z-10 w-full h-full flex flex-col pt-32 items-center px-4 md:px-12">

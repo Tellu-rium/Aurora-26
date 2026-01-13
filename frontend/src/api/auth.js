@@ -52,7 +52,16 @@ export async function login(email, password) {
   // Save token and user info to browser storage
   if (response.token) {
     localStorage.setItem('authToken', response.token);
-    localStorage.setItem('user', JSON.stringify(response.user || response));
+    if (response.user) {
+      localStorage.setItem('user', JSON.stringify(response.user));
+    } else {
+      // If backend didn't include user payload, fetch it using token
+      try {
+        await getUserByToken(response.token);
+      } catch (e) {
+        // ignore fetch errors here; AuthProvider will handle missing user
+      }
+    }
     // Notify app about auth change so contexts can refresh immediately
     try {
       window.dispatchEvent(new Event('authChange'));

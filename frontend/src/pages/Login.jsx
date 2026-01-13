@@ -71,7 +71,7 @@ function Login() {
 
     {/* Decorative Aurora Glow (Optional visual flair) */}
     <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-600/20 rounded-full blur-[120px] pointer-events-none"></div>
-    <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+    
 
     {/* LEFT SIDE: Welcome Text */}
     <div className="lg:w-1/2 lg:h-screen w-full h-[30vh] mt-[100px] md:mt-10 sm:mt-[100px] relative z-10 flex flex-col justify-center px-8 lg:px-20">
