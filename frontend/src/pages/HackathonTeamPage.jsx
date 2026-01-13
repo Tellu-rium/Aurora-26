@@ -4,6 +4,7 @@ import { getUserByToken, login } from "@/api/auth";
 import TeamDashboard from "@/components/TeamDashboard";
 import { useAuth } from "@/utils/AuthContext";
 import { getUserTeamByEmail } from "@/api/hackathon";
+import { CloudCog } from "lucide-react";
 
 export default function HackathonTeamPage() {
 	const [option, setOption] = useState(null);
@@ -37,6 +38,7 @@ export default function HackathonTeamPage() {
 						setUser(res.user);
 					console.log("Fetched user by token for",res.user);
 					const teamRes=await getUserTeamByEmail(res.user.email);
+					console.log(teamRes);
 					setTeam(teamRes.team);
 				}
 			}
@@ -49,7 +51,7 @@ export default function HackathonTeamPage() {
 		return ()=>{mounted=false;};
     },[ctxUser]);
 
-	if(team) return <TeamDashboard team={team}/>
+	if(team) return <TeamDashboard team={team} user={user}/>
 
 	return (
 		<div className="relative min-h-screen w-full bg-black overflow-hidden">

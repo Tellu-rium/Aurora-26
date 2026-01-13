@@ -372,6 +372,10 @@ export const getUserTeam = async (req, res) => {
           path: "members",
           select: "fullname username email",
         },
+        {
+          path: "joinRequests",
+          select: "fullname username email",
+        },
       ],
     });
     if (!user) return res.json({ success: false, message: "user not found" });
@@ -391,7 +395,16 @@ export const getUserTeam = async (req, res) => {
         visibility: user.team.visibility,
         isRegistered: user.team.isRegistered,
         leader: user.team.leader,
-        members: user.team.members.map((m) => getDisplayName(m)),
+        members: (user.team.members || []).map((m) => ({
+          _id: m._id,
+          name: getDisplayName(m),
+          email: m.email,
+        })),
+        joinRequests: (user.team.joinRequests || []).map((j) => ({
+          _id: j._id,
+          name: getDisplayName(j),
+          email: j.email,
+        })),
       },
     });
   } catch (error) {
@@ -524,7 +537,7 @@ export const approveRequest = async (req, res) => {
     }
 
     await Hackathon.updateOne(
-      { _id: teamId },
+      { _id: team._id },
       { $pull: { joinRequests: userId }, $addToSet: { members: userId } }
     );
 
