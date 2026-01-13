@@ -42,3 +42,41 @@
 .read-the-docs {
   color: #888;
 }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-mid {
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-fast {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes letter-blur {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-letter-blur {
+  animation: letter-blur 0.55s ease-out forwards;
+}
+
+@keyframes slide-down {
+  from {
+    transform: translateY(-300px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

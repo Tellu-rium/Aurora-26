@@ -10,6 +10,7 @@ const SPACE_BG='starsbg.jpg'
 // Placeholder avatar images
 const AVATAR = "https://i.pravatar.cc/150?img=";
 import Footer from '../components/Footer';
+import MediaBlogPartners from '@/components/MediaBlogPartners';
 
 
 const Home = () => {
@@ -56,7 +57,7 @@ const bgRef = useRef(null);
         </div>
 
        
-        <h1 className="font-['Instrument_Serif'] text-8xl md:text-[10rem] text-transparent bg-clip-text bg-linear-to-b from-white to-blue-200 leading-none relative z-20 drop-shadow-[0_0_25px_rgba(59,130,246,0.5)]">
+        <h1 className="font-['Instrument_Serif'] text-8xl md:text-[10rem] text-white bg-clip-text bg-linear-to-b from-white to-blue-200 leading-none relative z-20 drop-shadow-[0_0_25px_rgba(59,130,246,0.5)]">
           Aurora'26
         </h1>
         
@@ -112,6 +113,7 @@ const bgRef = useRef(null);
 
      
       <PartnersCarousel />
+      <MediaBlogPartners />
 
      
       <Timeline />

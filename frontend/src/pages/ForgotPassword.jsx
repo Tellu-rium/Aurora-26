@@ -36,16 +36,18 @@ function ForgotPassword() {
     }
 
     return (
-        <div className="flex flex-col items-center min-h-screen w-full bg-gradient-to-br from-blue-700 to-blue-400 p-4">
-            <h1 className="pt-20 pb-10 text-white text-4xl font-bold">Aurora-26</h1>
+        <div className="flex flex-col items-center min-h-screen  bg-[url('starsbg.jpg')]  h-screen w-full bg-cover bg-center p-4">
+                <h1 className="pt-20 pb-10 text-white text-4xl z-20 font-['Instrument'] font-bold">Aurora-26</h1>
+              <div className="absolute inset-0 bg-black/50" />
             
-            <div className="w-full max-w-lg bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl p-8 relative shadow-xl">
+            <div className="w-full shadow-[10px_10px_15px_rgba(103,99,255,0.45)] max-w-lg bg-white/10 backdrop-blur-md border border-white/30 rounded-2xl p-8 relative ">
+            
                 {/* Back Button */}
                 <Link to="/login" className="absolute top-4 left-4 text-white hover:text-blue-200">
                     <ArrowLeft size={24} />
                 </Link>
 
-                <h2 className="text-white text-3xl font-bold mt-4 mb-2">Forgot Password</h2>
+                <h2 className="text-white text-3xl font-['Instrument'] font-bold mt-4 mb-2">Forgot Password</h2>
 
                 {!isSent ? (
                     /* STATE 1: Request Form */

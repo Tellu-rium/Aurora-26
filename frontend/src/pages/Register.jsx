@@ -2,6 +2,7 @@ import { Eye, EyeClosed, Info } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../api/auth.js";
+import Footer from "@/components/Footer.jsx";
 
 const EMPTY = 0, VALID = 1, INVALID = 2;
 
@@ -102,59 +103,237 @@ function Register() {
     }
 
     return (
-        <div className="flex items-center min-h-screen w-full bg-gray-900 lg:flex-row flex-col">
-            <div className="lg:w-1/2 lg:h-screen w-full h-[25vh] relative bg-blue-900 text-white flex flex-col justify-center px-10">
-                <h1 className="text-6xl font-bold">Welcome Back <br />to Aurora</h1>
-                <p className="mt-4 text-blue-200">A week full of technology, innovation, and workshops.</p>
+        <>
+  <div className="min-h-screen w-full relative flex lg:flex-row flex-col text-white overflow-hidden pb-10">
+
+    {/* FULL SCREEN STARS BG IMAGE */}
+    <div
+      className="absolute inset-0 bg-cover bg-center"
+      style={{
+        backgroundImage:
+          `url(/starsbg.jpg)`,
+      }}
+    />
+
+    {/* DARK OVERLAY ON BG (to make text readable) */}
+    <div className="absolute inset-0 bg-black/40" />
+
+    {/* LEFT PANEL */}
+    <div className="lg:w-1/2 lg:h-screen w-full h-[45vh] md:h-[35vh] relative flex flex-col justify-center px-8 md:px-10">
+      {/* subtle overlay for left panel contrast */}
+      <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+
+      <div className="relative z-10">
+        <p className="text-blue-200 tracking-widest  uppercase text-sm mb-2">
+          Aurora • Registration Portal
+        </p>
+
+        <h1 className="text-4xl md:text-6xl font-extrabold font-['Instrument_Serif'] leading-tight">
+          Welcome Back <br /> to <span className="text-blue-300">Aurora</span>
+        </h1>
+
+        <p className="mt-4 text-blue-100/80 max-w-lg">
+          A week full of technology, innovation, and workshops.
+        </p>
+      </div>
+    </div>
+
+    {/* RIGHT PANEL */}
+    <div className="lg:w-1/2 w-full lg:h-full flex items-center justify-center px-4 md:px-10 py-3 relative">
+      {/* glass card */}
+      <div
+        className="
+           z-10
+          w-full max-w-2xl
+            mt-20
+        //   overflow-hidden
+           bg-white/10 backdrop-blur-md border border-white/40    shadow-[10px_10px_15px_rgba(103,99,255,0.45)] rounded-3xl p-8 lg:p-10 
+        "
+      >
+        {/* shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent pointer-events-none" />
+        {/* inner border */}
+        <div className="absolute inset-0 rounded-3xl shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] pointer-events-none" />
+
+        <div className="relative  z-10 p-5 lg:p-5">
+          <h2 className="text-blue-400 text-4xl md:text-5xl font-['Instrument_Serif'] font-semibold text-center mb-8">
+            Register
+          </h2>
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-1 gap-4">
+
+            {/* Full Name */}
+            <div className="md:col-span-2">
+              <input
+                name="fullname"
+                onChange={handleChange}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type="text"
+                placeholder="Full Name"
+              />
             </div>
 
-            <div className="flex flex-col grow lg:h-screen lg:px-10 px-4 lg:w-1/2 w-full backdrop-blur-sm bg-black/40 justify-center">
-                <h2 className="text-blue-500 text-5xl font-semibold text-center my-6">Register</h2>
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    
-                    <div className="col-span-2">
-                        <input name="fullname" onChange={handleChange} className="w-full p-3 rounded bg-white/10 text-white outline-none" type="text" placeholder="Full Name" />
-                    </div>
-                    <div>
-                        <input name="regNo" onChange={checkRegNo} className="w-full p-3 rounded bg-white/10 text-white outline-none" type="text" placeholder="Registration Number" />
-                        {validity.regNo === INVALID && <p className="text-yellow-400 text-xs flex items-center gap-1 mt-1"><Info size={14}/> Digits only</p>}
-                    </div>
-
-                    <div>
-                        <input name="phone" onChange={checkPhone} className="w-full p-3 rounded bg-white/10 text-white outline-none" type="text" placeholder="Phone Number" />
-                        {validity.phone === INVALID && <p className="text-yellow-400 text-xs flex items-center gap-1 mt-1"><Info size={14}/> Must be 10 digits</p>}
-                    </div>
-
-                    <input name="year" onChange={handleChange} className="p-3 rounded bg-white/10 text-white outline-none" type="number" placeholder="Year (e.g. 2026)" />
-                    <input name="branch" onChange={handleChange} className="p-3 rounded bg-white/10 text-white outline-none" type="text" placeholder="Branch (e.g. CSE)" />
-                    
-                    <div className="col-span-2">
-                        <input name="email" onChange={checkEmail} className="w-full p-3 rounded bg-white/10 text-white outline-none" type="email" placeholder="Email" />
-                        {validity.email === INVALID && <p className="text-yellow-400 text-xs flex items-center gap-1 mt-1"><Info size={14}/> Invalid email</p>}
-                    </div>
-                    
-                    <div className="col-span-2 relative">
-                        <input name="password" onChange={checkPassword} className="w-full p-3 rounded bg-white/10 text-white outline-none" type={showPassIcon ? "text" : "password"} placeholder="Password" />
-                        <button type="button" onClick={() => setShowPassIcon(!showPassIcon)} className="absolute right-3 top-3 text-white">{showPassIcon ? <Eye size={20}/> : <EyeClosed size={20}/>}</button>
-                        {validity.password === INVALID && <p className="text-yellow-400 text-xs flex items-center gap-1 mt-1"><Info size={14}/> 8+ chars, alphanumeric + special</p>}
-                    </div>
-                    
-                    <div className="col-span-2 relative">
-                        <input name="confirm" onChange={checkConfirm} className="w-full p-3 rounded bg-white/10 text-white outline-none" type={showCPIcon ? "text" : "password"} placeholder="Confirm Password" />
-                        <button type="button" onClick={() => setShowCPIcon(!showCPIcon)} className="absolute right-3 top-3 text-white">{showCPIcon ? <Eye size={20}/> : <EyeClosed size={20}/>}</button>
-                        {validity.confirm === INVALID && <p className="text-yellow-400 text-xs flex items-center gap-1 mt-1"><Info size={14}/> Passwords do not match</p>}
-                    </div>
-                    
-                    <div className="col-span-2 mt-4">
-                        <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl transition font-bold">Register</button>
-                    </div>
-                </form>
-                <p className="text-center text-white mt-6">
-                    Already have an account? <Link to="/login" className="text-blue-400 hover:text-blue-300 font-bold">Login</Link>
+            {/* Reg No */}
+            <div>
+              <input
+                name="regNo"
+                onChange={checkRegNo}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type="text"
+                placeholder="Registration Number"
+              />
+              {validity.regNo === INVALID && (
+                <p className="text-yellow-300 text-xs flex items-center gap-1 mt-1">
+                  <Info size={14} /> Digits only
                 </p>
+              )}
             </div>
+
+            {/* Phone */}
+            <div>
+              <input
+                name="phone"
+                onChange={checkPhone}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type="text"
+                placeholder="Phone Number"
+              />
+              {validity.phone === INVALID && (
+                <p className="text-yellow-300 text-xs flex items-center gap-1 mt-1">
+                  <Info size={14} /> Must be 10 digits
+                </p>
+              )}
+            </div>
+
+            {/* Year */}
+            <input
+              name="year"
+              onChange={handleChange}
+              className="p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+              focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+              type="number"
+              placeholder="Year (e.g. 2026)"
+            />
+
+            {/* Branch */}
+            <input
+              name="branch"
+              onChange={handleChange}
+              className="p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+              focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+              type="text"
+              placeholder="Branch (e.g. CSE)"
+            />
+
+            {/* Email */}
+            <div className="md:col-span-2">
+              <input
+                name="email"
+                onChange={checkEmail}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type="email"
+                placeholder="Email"
+              />
+              {validity.email === INVALID && (
+                <p className="text-yellow-300 text-xs flex items-center gap-1 mt-1">
+                  <Info size={14} /> Invalid email
+                </p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div className="md:col-span-2 relative">
+              <input
+                name="password"
+                onChange={checkPassword}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type={showPassIcon ? "text" : "password"}
+                placeholder="Password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassIcon(!showPassIcon)}
+                className="absolute right-3 top-3 text-white/80 hover:text-white transition"
+              >
+                {showPassIcon ? <Eye size={20} /> : <EyeClosed size={20} />}
+              </button>
+
+              {validity.password === INVALID && (
+                <p className="text-yellow-300 text-xs flex items-center gap-1 mt-1">
+                  <Info size={14} /> 8+ chars, alphanumeric + special
+                </p>
+              )}
+            </div>
+
+            {/* Confirm Password */}
+            <div className="md:col-span-2 relative">
+              <input
+                name="confirm"
+                onChange={checkConfirm}
+                className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
+                type={showCPIcon ? "text" : "password"}
+                placeholder="Confirm Password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCPIcon(!showCPIcon)}
+                className="absolute right-3 top-3 text-white/80 hover:text-white transition"
+              >
+                {showCPIcon ? <Eye size={20} /> : <EyeClosed size={20} />}
+              </button>
+
+              {validity.confirm === INVALID && (
+                <p className="text-yellow-300 text-xs flex items-center gap-1 mt-1">
+                  <Info size={14} /> Passwords do not match
+                </p>
+              )}
+            </div>
+
+            {/* Register Button */}
+            <div className="md:col-span-2 mt-4">
+              <button
+                type="submit"
+                className="
+                  w-full p-3 rounded-xl font-bold
+                  bg-gradient-to-r from-blue-600 to-indigo-600
+                  hover:from-blue-500 hover:to-indigo-500
+                  transition-all duration-300
+                  shadow-[0_10px_25px_rgba(59,130,246,0.25)]
+                  hover:shadow-[0_15px_35px_rgba(99,102,241,0.35)]
+                "
+              >
+                Register
+              </button>
+            </div>
+          </form>
+
+          <div className="flex items-center my-8">
+                <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent grow"></div>
+                <p className="mx-4 text-white/40 text-sm font-medium">OR</p>
+                <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent grow"></div>
+            </div>
+
+          <p className="text-center text-white/80 mt-6">
+            Already have an account?{" "}
+            <Link to="/login" className="text-blue-400 hover:text-blue-300 font-bold transition">
+              Login
+            </Link>
+          </p>
         </div>
-    );
+      </div>
+    </div>
+  </div>
+  <Footer />
+  </>
+);
+
+
 }
 
 export default Register;

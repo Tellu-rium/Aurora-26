@@ -1,46 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Routes, Route } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
-import { useCtf } from "../utils/CtfContext";
+// Removed useCtf import since we are no longer checking isRegistered/isPaid for the button logic
 import astronautImg from "../assets/astronaut.png";
 import CtfRegisterPage from "./CtfRegisterPage";
 import CtfPaymentPage from "./CtfPaymentPage";
 import CtfConfirmation from "../components/CtfConfirmation";
-
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const CtfHomeContent = () => {
   const [view, setView] = useState('intro'); // 'intro', 'details'
   const navigate = useNavigate();
-  const { isRegistered, isPaid } = useCtf();
+  // We only need auth state now
   const { isAuthenticated, loading: authLoading } = useAuth();
-
-  const handleCtfNavigation = () => {
-    console.log("CtfPage: Navigation triggered", {
-      isAuthenticated,
-      isRegistered,
-      isPaid,
-      authLoading
-    });
-
-    if (authLoading) {
-      console.log("CtfPage: Loading...");
-      return;
-    }
-
-    if (!isAuthenticated) {
-      console.log("CtfPage: Redirecting to login");
-      navigate("/login");
-    } else if (!isRegistered) {
-      console.log("CtfPage: Redirecting to register");
-      navigate("/ctf/register");
-    } else if (!isPaid) {
-      console.log("CtfPage: Redirecting to payment");
-      navigate("/ctf/payment");
-    } else {
-      console.log("CtfPage: Access granted -> confirmation");
-      navigate("/ctf/confirmation");
-    }
-  };
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -74,29 +47,28 @@ const CtfHomeContent = () => {
     setView('details');
   };
 
+  // UPDATED: Simplified Logic based ONLY on Authentication
   const handleProceed = () => {
-    handleCtfNavigation();
+    if (authLoading) return;
+
+    if (!isAuthenticated) {
+      // If NOT logged in -> Go to Login Page
+      navigate("/login");
+    } else {
+      // If logged in -> Pay to Access (Placeholder)
+      window.location.hash = "#";
+      console.log("Logged in. Redirecting to payment placeholder (#)");
+    }
   };
 
   // Intro View (Radar)
   if (view === 'intro') {
     return (
+      <>
+      <Navbar />
       <div className="relative w-full h-screen overflow-hidden text-center flex flex-col justify-center items-center text-cyan-400 font-mono tracking-wider">
         {/* Central Blue Gradient for Radar */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(6,182,212,0.15)_0%,transparent_70%)] pointer-events-none"></div>
-
-        {/* Top Right Register Button */}
-        <div className="absolute top-6 right-8">
-          <button
-            onClick={handleCtfNavigation}
-            disabled={isRegistered}
-            className={`group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)] ${isRegistered ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
-          >
-            <span className="relative text-cyan-50 font-bold tracking-widest group-hover:text-cyan-200 uppercase">
-              {isRegistered ? "Registered" : "Register"}
-            </span>
-          </button>
-        </div>
 
         {/* Incoming Transmission Text */}
         <div className="mb-12">
@@ -146,12 +118,16 @@ const CtfHomeContent = () => {
           </span>
         </button>
       </div>
+      <Footer></Footer>
+      </>
     );
   }
 
   // Details/Mission Briefing View
   if (view === 'details') {
     return (
+      <>
+      <Navbar />
       <div className="relative w-full h-screen overflow-hidden text-white font-sans selection:bg-cyan-500/30">
         {/* Main Content Container */}
         <div className="relative z-10 w-full h-full flex flex-col pt-32 items-center px-4 md:px-12">
@@ -223,14 +199,15 @@ const CtfHomeContent = () => {
             </div>
           </div>
 
-          {/* Pay Entry Fee Button */}
+          {/* Dynamic Action Button */}
           <div className="mt-12 relative z-20 animate-slide-up" style={{ animationDelay: '0.4s', opacity: 0, animationFillMode: 'forwards' }}>
             <button
               onClick={handleProceed}
               className="group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)]"
             >
               <span className="relative text-cyan-50 font-bold tracking-widest group-hover:text-cyan-200 uppercase">
-                {isPaid ? "Explore Challenges" : "Pay Entry Fee"}
+                {/* Text logic: If Logged In -> "Pay to Access", Else -> "Register" */}
+                {isAuthenticated ? "Pay to Access" : "Register"}
               </span>
             </button>
           </div>
@@ -247,6 +224,8 @@ const CtfHomeContent = () => {
 
         </div>
       </div>
+      <Footer />
+      </>
     );
   }
 
@@ -256,10 +235,7 @@ const CtfHomeContent = () => {
 const CtfPage = () => {
   return (
     <Routes>
-      {/* Home (Intro & Details) */}
       <Route index element={<CtfHomeContent />} />
-
-      {/* Public/Direct Routes (Backend handles protection via data availability) */}
       <Route path="register" element={<CtfRegisterPage />} />
       <Route path="payment" element={<CtfPaymentPage />} />
       <Route path="confirmation" element={<CtfConfirmation />} />
