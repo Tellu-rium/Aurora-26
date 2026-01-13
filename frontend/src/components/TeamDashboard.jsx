@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { getUserTeamByEmail } from "@/api/hackathon";
+import { useEffect, useState } from "react";
 
 export default function TeamDashboard(props) {
 
@@ -10,7 +11,7 @@ export default function TeamDashboard(props) {
     //     </div>
     // )}
 
-    const {user}=props;
+    const {team}=props;
 
     const dummyTeam = {
         teamId: "team_123",
@@ -22,20 +23,11 @@ export default function TeamDashboard(props) {
         ],
     };
 
-    const [members, setMembers] = useState(dummyTeam.members);
     const [newMemberEmail, setNewMemberEmail] = useState("");
 
-
-    const addMember = () => {
-        if (!newMemberEmail.trim()) return;
-
-        setMembers([
-        ...members,
-        { email: newMemberEmail, role: "Member" },
-        ]);
-
-        setNewMemberEmail("");
-    };
+    useEffect(()=>{
+        console.log(team);
+    },[team]);
 
     return (
         <div className="w-full h-full bg-black text-white flex justify-center px-4 py-20">
@@ -43,22 +35,21 @@ export default function TeamDashboard(props) {
 
                 {/* Team Info */}
                 <h2 className="text-2xl font-semibold mb-1">
-                {dummyTeam.teamName}
+                {team.teamName}
                 </h2>
                 <p className="text-sm text-gray-500 mb-6">
-                {dummyTeam.description}
+                {team.description}
                 </p>
 
                 {/* Members */}
                 <h3 className="font-medium mb-2">Team Members</h3>
                 <ul className="space-y-2 mb-6">
-                {members.map((m, i) => (
+                {team.members.map((m, i) => (
                     <li
                     key={i}
                     className="flex justify-between border px-3 py-2 rounded-xl"
                     >
-                    <span>{m.email}</span>
-                    <span className="text-xs text-gray-500">{m.role}</span>
+                        {m} 
                     </li>
                 ))}
                 </ul>
@@ -78,7 +69,6 @@ export default function TeamDashboard(props) {
                     className="flex-1 border rounded-xl px-3 py-2"
                     />
                     <button
-                    onClick={addMember}
                     className="bg-blue-600 text-white px-4 rounded-xl"
                     >
                     Add

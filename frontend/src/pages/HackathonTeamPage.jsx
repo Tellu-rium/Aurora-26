@@ -3,10 +3,12 @@ import HackathonForm from "../components/HackathonForm";
 import { getUserByToken, login } from "@/api/auth";
 import TeamDashboard from "@/components/TeamDashboard";
 import { useAuth } from "@/utils/AuthContext";
+import { getUserTeamByEmail } from "@/api/hackathon";
+import { TextSearch } from "lucide-react";
 
 export default function HackathonTeamPage() {
 	const [option, setOption] = useState(null);
-	const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+	const [team,setTeam]=useState(null);
 
     const [user,setUser]=useState(null);
 	const {user:ctxUser,loading,isAuthenticated}=useAuth();
@@ -18,7 +20,12 @@ export default function HackathonTeamPage() {
 			if(ctxUser)
 			{
 				if(mounted)
+				{
 					setUser(ctxUser);
+					const res= await getUserTeamByEmail(ctxUser.email);
+					console.log(res.team);
+					setTeam(res.team);
+				}
 				return;
 			}
 
@@ -31,6 +38,8 @@ export default function HackathonTeamPage() {
 					if(mounted && res.user)
 						setUser(res.user);
 					console.log("Fetched user by token for",res.user);
+					const teamRes=await getUserTeamByEmail(res.user.email);
+					console.log(teamRes.team);
 				}
 			}
 			catch(e)
@@ -42,9 +51,11 @@ export default function HackathonTeamPage() {
 		return ()=>{mounted=false;};
     },[ctxUser]);
 
-    if(isFormSubmitted){
-		return <TeamDashboard user={user}/>
-	}
+	useEffect(()=>{
+		if(team) console.log(team);
+	},[team]);
+
+	if(team) return <TeamDashboard team={team}/>
 
 	return (
 		<div className="relative min-h-screen w-full bg-black overflow-hidden">
@@ -62,37 +73,39 @@ export default function HackathonTeamPage() {
 				</p>
 
 				{/* Action cards */}
-				{option === null ? (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-						
-						{/* Create Team */}
-						<div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 text-white hover:border-blue-500/60 transition">
-						<h3 className="text-xl font-semibold mb-2">Create a Team</h3>
-						<p className="text-sm text-gray-400 mb-6">
-							Start a new team and invite others to collaborate with you.
-						</p>
-						<button
-							onClick={() => setOption("create")}
-							className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2 font-medium transition"
-						>
-							Create Team
-						</button>
-						</div>
+				
+				{
+					option === null ? (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+							
+							{/* Create Team */}
+							<div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 text-white hover:border-blue-500/60 transition">
+							<h3 className="text-xl font-semibold mb-2">Create a Team</h3>
+							<p className="text-sm text-gray-400 mb-6">
+								Start a new team and invite others to collaborate with you.
+							</p>
+							<button
+								onClick={() =>{setOption("create")}}
+								className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2 font-medium transition"
+							>
+								Create Team
+							</button>
+							</div>
 
-						{/* Join Team */}
-						<div className="rounded-2xl border border-white/10 bg-white/5 text-white backdrop-blur-md p-6 hover:border-indigo-500/60 transition">
-						<h3 className="text-xl font-semibold mb-2">Join a Team</h3>
-						<p className="text-sm text-gray-400 mb-6">
-							Enter a team ID and request to join an existing team.
-						</p>
-						<button
-							onClick={() => setOption("join")}
-							className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-2 font-medium transition"
-						>
-							Join Team
-						</button>
+							{/* Join Team */}
+							<div className="rounded-2xl border border-white/10 bg-white/5 text-white backdrop-blur-md p-6 hover:border-indigo-500/60 transition">
+							<h3 className="text-xl font-semibold mb-2">Join a Team</h3>
+							<p className="text-sm text-gray-400 mb-6">
+								Enter a team ID and request to join an existing team.
+							</p>
+							<button
+								onClick={() => setOption("join")}
+								className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-2 font-medium transition"
+							>
+								Join Team
+							</button>
+							</div>
 						</div>
-					</div>
 				) : (
 				<div className="flex flex-col items-center w-full">
 					{/* Back button */}
@@ -104,7 +117,7 @@ export default function HackathonTeamPage() {
 					</button>
 
 					{/* Existing form */}
-					<HackathonForm user={user} mode={option} setIsFormSubmitted={setIsFormSubmitted}/>
+					<HackathonForm user={user} mode={option} setTeam={(team)=>setTeam(team)}/>
 				</div>
 				)}
 			</div>

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { createTeam, sendJoinRequest } from "@/api/hackathon";
+import { createTeam, getUserTeamByEmail, sendJoinRequest } from "@/api/hackathon";
 
 export default function HackathonForm(props){
 
     const [requestSent, setRequestSent] = useState(false); // 
 
-    const {mode,setIsFormSubmitted,user} = props;
+    const {mode,user,setTeam} = props;
     const {email}=user;
     
     // for creating a team
@@ -40,7 +40,6 @@ export default function HackathonForm(props){
         if(duplicate) return;
         setFormValue({teamName: "", description: ""});
         // setTeamList([...teamList, formValue]);
-        setIsFormSubmitted(prev=>!prev);
         const teamData={
             teamName : formValue.teamName,
             email : email,
@@ -52,8 +51,15 @@ export default function HackathonForm(props){
         {
             const result=await createTeam(teamData);
             console.log(result);
+            // const res=await getUserTeamByEmail
+            // setTeam(await getUserTeamByEmail(email))
         }catch(e){console.log(e.message);}
         
+        try{
+            const res=await getUserTeamByEmail(email);
+            console.log(res.team);
+            // setTeam(res.team);
+        }catch(e){}
     }
 
 
