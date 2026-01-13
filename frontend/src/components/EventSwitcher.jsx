@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const PLACEHOLDER_IMG = "https://placehold.co/600x400";
 
@@ -17,22 +18,26 @@ const EventSwitcher = () => {
     workshops: {
       title: "Workshops",
       description: "Join our hands-on workshops to learn new skills and techniques. Our expert instructors will guide you through practical exercises and real-world applications.",
-      image: PLACEHOLDER_IMG, 
+      image: PLACEHOLDER_IMG,
+      path: "/workshops"
     },
     speakers: {
       title: "Speaker Session",
       description: "Listen to industry leaders and visionaries share their insights on the future of technology, design, and innovation.",
       image: PLACEHOLDER_IMG,
+      path: "/speakers"
     },
     hackathon: {
       title: "Hackathons",
       description: "Compete in intense 24-48 hour coding challenges to build innovative solutions and win amazing prizes.",
       image: PLACEHOLDER_IMG,
+      path: "/hackathon"
     },
     ctf: {
       title: "CTF (Capture The Flag)",
       description: "Test your cybersecurity skills in our Jeopardy-style CTF challenges ranging from cryptography to reverse engineering.",
       image: PLACEHOLDER_IMG,
+      path: "/ctf",
     },
   };
 
@@ -60,7 +65,8 @@ const EventSwitcher = () => {
      
       <div className="flex flex-col lg:flex-row gap-8 items-center justify-center relative">
        
-        <button className=" lg:block absolute left-0 p-3 rounded-full bg-white/90 border border-white/20 z-20 hover:text-white hover:bg-blue-400/50 transition" onClick={()=>setActiveTab(tabs[(tabs.findIndex(t=>t.id===activeTab)-1+tabs.length)%tabs.length].id)
+        <button className="hidden lg:block relative text-2xl left-0 p-3 rounded-full mr-1 bg-transparent border border-white/20 z-20 hover:text-white hover:bg-blue-400/50 transition" 
+        onClick={()=>setActiveTab(tabs[(tabs.findIndex(t=>t.id===activeTab)-1+tabs.length)%tabs.length].id)
         }>
              &lt;
         </button>
@@ -81,13 +87,17 @@ const EventSwitcher = () => {
           <p className="font-['Inter'] font-medium text-lg text-blue-100 leading-relaxed mb-8">
             {activeContent.description}
           </p>
-          <button className="px-8 py-3 bg-white text-black font-['Inter'] font-bold rounded-lg hover:bg-blue-100 transition-all">
+          <Link
+            to={activeContent.path}
+            className="inline-block px-8 py-3 bg-white text-black font-['Inter'] font-bold rounded-lg hover:bg-blue-100 transition-all"
+          >
             Learn More
-          </button>
+          </Link>
         </div>
 
         
-         <button className=" lg:block absolute right-0 p-3 rounded-full bg-white/90 border border-white/20  hover:bg-blue-400/50 hover:text-white transition" onClick={()=>setActiveTab(tabs[(tabs.findIndex(t=>t.id===activeTab)+1)%tabs.length].id)
+         <button className=" hidden lg:block text-2xl relative ml-1 right-0 p-3 rounded-full bg-transparent border border-white/20  hover:bg-blue-400/50 hover:text-white transition" 
+         onClick={()=>setActiveTab(tabs[(tabs.findIndex(t=>t.id===activeTab)+1)%tabs.length].id)
         }>
             &gt;
         </button>

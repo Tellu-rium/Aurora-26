@@ -35,6 +35,8 @@ const bgRef = useRef(null);
   return (
    
     <div className="overflow-x-hidden relative font-['Inter']">
+      {/* Dark Overlay for readability */}
+        
       <div 
         ref={bgRef}
         className="fixed inset-0 z-0 pointer-events-none will-change-transform"
@@ -45,13 +47,46 @@ const bgRef = useRef(null);
           transition: 'transform 0.1s linear' 
         }}
       />
-      
-      <div className="fixed inset-0 pointer-events-none"></div>
+      {/* Dark Overlay for readability */}
 
     
-      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center overflow-hidden">
         
-      
+      <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
+
+        {/* --- SPINNING BLOBS --- */}
+        <div
+          className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
+               w-[2000px] h-fit
+               pointer-events-none
+               z-0
+               animate-[slide-down_1.1s_ease-out_forwards]"
+        >
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-400
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80
+                   shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
+                   animate-[spin-slow_40s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-600
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-30
+                   shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
+                   animate-[spin-mid_28s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-800
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-[-20deg]
+                   shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
+                   animate-[spin-fast_18s_linear_infinite]"
+          />
+        </div>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-screen opacity-30 pointer-events-none">
              <div className="absolute bottom-0 left-0 w-full h-full bg-linear-to-t from-blue-600 via-blue-900 to-transparent rounded-[100%] animate-[wave_15s_linear_infinite_alternate] origin-bottom transform-gpu blur-3xl"></div>
         </div>
@@ -76,28 +111,12 @@ const bgRef = useRef(null);
           hover:shadow-[0_0_50px_rgba(98,93,81,0.8)]
           hover:border-2
           hover:border-[rgba(119,116,108,0.8)]
-         
           hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
           transition-all duration-100 ease-in-out mb-16
         ">
           Join us
         </button>
-
-        
-        <div className="flex flex-col items-center relative z-20">
-          <div className="flex -space-x-4 mb-4">
-            {[1, 12, 3, 24, 5].map((num, i) => (
-              <img key={i} src={`${AVATAR}${num}`} alt="Student" className="w-12 h-12 rounded-full border-2 border-blue-900 relative z-10 hover:z-20 hover:scale-110 transition" />
-            ))}
-          </div>
-          <div className="flex text-blue-400 gap-1 mb-2">
-            {'★★★★★'.split('').map((star, i) => (<span key={i}>{star}</span>))}
-          </div>
-          <p className="text-blue-200 font-medium">Loved by 200+ Students across MIT!</p>
-        </div>
       </section>
-
-      
       <CountdownTimer />
 
       

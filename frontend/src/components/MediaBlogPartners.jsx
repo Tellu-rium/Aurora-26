@@ -12,7 +12,7 @@ const MediaBlogPartners = () => {
           </h2>
           
           {/* Card Container */}
-          <div className="w-full max-w-sm aspect-video rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm flex items-center justify-center p-8 hover:border-white/30 transition-colors duration-300">
+          <div className="w-full overflow-hidden max-w-xs rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm flex items-center justify-center hover:border-white/30 transition-colors duration-300">
             <img 
               src="/logos/photo.jpeg" 
               alt="Media Partner" 
@@ -28,7 +28,7 @@ const MediaBlogPartners = () => {
           </h2>
           
           {/* Card Container */}
-          <div className=" max-w-sm aspect-video rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm flex items-center justify-center p-0 hover:border-white/30 transition-colors duration-300">
+          <div className=" w-full max-w-xs overflow-hidden rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm flex items-center justify-center hover:border-white/30 transition-colors duration-300">
             <img 
               src="/logos/blog.jpeg" 
               alt="Blog Partner" 

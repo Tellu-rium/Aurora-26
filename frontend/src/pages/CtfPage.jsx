@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef } from "react";
 import { useNavigate, Routes, Route } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
 // Removed useCtf import since we are no longer checking isRegistered/isPaid for the button logic
@@ -8,6 +8,7 @@ import CtfPaymentPage from "./CtfPaymentPage";
 import CtfConfirmation from "../components/CtfConfirmation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+const SPACE_BG='starsbg.jpg'
 
 const CtfHomeContent = () => {
   const [view, setView] = useState('intro'); // 'intro', 'details'
@@ -21,6 +22,22 @@ const CtfHomeContent = () => {
     minutes: 0,
     seconds: 0
   });
+
+  const bgRef = useRef(null);
+  
+    useEffect(() => {
+      const handleScroll = () => {
+        if (bgRef.current) {
+          const scrollY = window.scrollY;
+          // Parallax scaling effect
+          const scale = 1 + scrollY * 0.0002;
+          bgRef.current.style.transform = `scale(${scale})`;
+        }
+      };
+  
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
   useEffect(() => {
     const calculateTimeLeft = () => {
@@ -67,7 +84,22 @@ const CtfHomeContent = () => {
       <>
       <Navbar />
       <div className="relative w-full h-screen overflow-hidden text-center flex flex-col justify-center items-center text-cyan-400 font-mono tracking-wider">
-        {/* Central Blue Gradient for Radar */}
+        {/* --- SPACE BACKGROUND LAYER START --- */}
+            <div
+                ref={bgRef}
+                className="fixed inset-0 z-0 pointer-events-none will-change-transform"
+                style={{
+                    backgroundImage: `url(${SPACE_BG})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    transition: 'transform 0.1s linear'
+                }}
+            />
+            {/* --- SPACE BACKGROUND LAYER END --- */}
+            
+            {/* Dark Overlay for readability */}
+            <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
+                {/* Central Blue Gradient for Radar */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(6,182,212,0.15)_0%,transparent_70%)] pointer-events-none"></div>
 
         {/* Incoming Transmission Text */}
@@ -129,6 +161,49 @@ const CtfHomeContent = () => {
       <>
       <Navbar />
       <div className="relative w-full h-screen overflow-hidden text-white font-sans selection:bg-cyan-500/30">
+      {/* --- SPINNING BLOBS --- */}
+            <div
+                ref={bgRef}
+                className="fixed inset-0 z-0 pointer-events-none will-change-transform"
+                style={{
+                    backgroundImage: `url(${SPACE_BG})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    transition: 'transform 0.1s linear'
+                }}
+            />
+            <div
+                    className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
+                    w-[2000px] h-fit
+                    pointer-events-none
+                    z-0
+                    animate-[slide-down_1.1s_ease-out_forwards]"
+                >
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-400
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80
+                        shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
+                        animate-[spin-slow_40s_linear_infinite]"
+                />
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-600
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80 rotate-30
+                        shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
+                        animate-[spin-mid_28s_linear_infinite]"
+                />
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-800
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80 rotate-[-20deg]
+                        shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
+                        animate-[spin-fast_18s_linear_infinite]"
+                />
+                </div>
         {/* Main Content Container */}
         <div className="relative z-10 w-full h-full flex flex-col pt-32 items-center px-4 md:px-12">
 

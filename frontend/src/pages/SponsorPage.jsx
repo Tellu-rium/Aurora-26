@@ -96,8 +96,40 @@ function SponsorPage() {
                     transition: 'transform 0.1s linear'
                 }}
             />
-            {/* --- SPACE BACKGROUND LAYER END --- */}
 
+            {/* --- SPINNING BLOBS --- */}
+            <div
+                    className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
+                    w-[2000px] h-fit
+                    pointer-events-none
+                    z-0
+                    animate-[slide-down_1.1s_ease-out_forwards]"
+                >
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-400
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80
+                        shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
+                        animate-[spin-slow_40s_linear_infinite]"
+                />
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-600
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80 rotate-30
+                        shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
+                        animate-[spin-mid_28s_linear_infinite]"
+                />
+                <div
+                    className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                        bg-blue-800
+                        rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                        opacity-80 rotate-[-20deg]
+                        shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
+                        animate-[spin-fast_18s_linear_infinite]"
+                />
+                </div>
             <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
 
             {/* Ambient Background Glows */}
