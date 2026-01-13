@@ -94,7 +94,7 @@ export default function HackathonForm(props){
                         <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">Team Name : </label>
                             <input type="text" autoComplete="off" placeholder="Enter team name" name="teamName" value={formValue.teamName} onChange={handleInputChange}
-                                   className="border rounded-xl border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
+                                   className="border rounded-xl border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
                             
                         {/* <div className="flex flex-col gap-1`">
@@ -106,7 +106,7 @@ export default function HackathonForm(props){
                         <div className="flex flex-col gap-1">
                             <label className="text-sm text-gray-600">Description: </label>
                             <input type="text" autoComplete="off" placeholder="Enter team description" name="description" value={formValue.description} onChange={handleInputChange}
-                                   className="border rounded-xl border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
+                                   className="border rounded-xl border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
                         </div>
                         <button type="submit" className="rounded-2xl mt-4 bg-gray-900 text-white py-2 text-sm font-medium hover:bg-gray-800 transition">Submit</button>
                     </form>
