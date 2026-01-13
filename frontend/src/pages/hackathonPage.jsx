@@ -81,6 +81,8 @@ export default function HackathonPage() {
     removeUserId: "",
   });
 
+  const [pendingRequests, setPendingRequests] = useState([]);
+
   const [joinTeamByIdForm, setJoinTeamByIdForm] = useState({
     teamId: "",
   });
@@ -221,6 +223,11 @@ export default function HackathonPage() {
     try {
       const res = await joinTeam(teamMongoId, email);
       setMsg(res.message || "Joined team");
+      if (res?.message && res.message.toLowerCase().includes("request")) {
+        setPendingRequests((s) =>
+          s.includes(teamMongoId) ? s : [...s, teamMongoId]
+        );
+      }
       await refresh();
     } catch (e) {
       setErr(e.message);
@@ -237,6 +244,11 @@ export default function HackathonPage() {
       // Use the correct API function that handles team IDs properly
       const res = await joinTeam(joinTeamByIdForm.teamId.trim(), email);
       setMsg(res.message || "Joined team");
+      // If backend treated this as a join request (private team), mark pending by team code
+      if (res?.message && res.message.toLowerCase().includes("request")) {
+        const code = joinTeamByIdForm.teamId.trim();
+        setPendingRequests((s) => (s.includes(code) ? s : [...s, code]));
+      }
       setJoinTeamByIdForm({ teamId: "" });
       await refresh();
     } catch (e) {
@@ -257,6 +269,11 @@ export default function HackathonPage() {
       }
       const res = await sendJoinRequest(teamMongoId, user._id);
       setMsg(res.message || "Request sent");
+      if (res?.success) {
+        setPendingRequests((s) =>
+          s.includes(teamMongoId) ? s : [...s, teamMongoId]
+        );
+      }
       await refresh();
     } catch (e) {
       setErr(e.message);
@@ -326,6 +343,46 @@ export default function HackathonPage() {
         description: leaderTools.description,
       });
       setMsg(res.message || "Description updated");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApproveRequest = async (userId) => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const teamId = leaderTeamMongoId || myTeam?.id;
+      if (!teamId) throw new Error("No team Mongo _id found.");
+      const res = await approveRequest({
+        teamId,
+        userId,
+        leaderEmail: email,
+      });
+      setMsg(res.message || "Approved");
+      await refresh();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRejectRequest = async (userId) => {
+    clearAlerts();
+    setLoading(true);
+    try {
+      const teamId = leaderTeamMongoId || myTeam?.id;
+      if (!teamId) throw new Error("No team Mongo _id found.");
+      const res = await rejectRequest({
+        teamId,
+        userId,
+        leaderEmail: email,
+      });
+      setMsg(res.message || "Rejected");
       await refresh();
     } catch (e) {
       setErr(e.message);
@@ -669,13 +726,19 @@ export default function HackathonPage() {
 
                     {!myTeam && (
                       <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
-                        <button
-                          onClick={() => onJoinTeam(t._id)}
-                          disabled={loading || !email || !hackathonAccess}
-                          style={btnPrimary()}
-                        >
-                          Join Team
-                        </button>
+                        {pendingRequests.includes(t._id) ? (
+                          <button disabled style={{ ...btn(), opacity: 0.6 }}>
+                            Pending
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => onJoinTeam(t._id)}
+                            disabled={loading || !email || !hackathonAccess}
+                            style={btnPrimary()}
+                          >
+                            Join Team
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -724,17 +787,23 @@ export default function HackathonPage() {
                   placeholder="Enter team ID (e.g. TEAM-ABC123)"
                   style={input()}
                 />
-                <button
-                  disabled={
-                    loading || !email || !joinTeamByIdForm.teamId.trim()
-                  }
-                  style={btnPrimary()}
-                >
-                  {loading ? "Joining..." : "Join Team"}
-                </button>
+                {pendingRequests.includes(joinTeamByIdForm.teamId.trim()) ? (
+                  <button disabled style={{ ...btn(), opacity: 0.6 }}>
+                    Pending
+                  </button>
+                ) : (
+                  <button
+                    disabled={
+                      loading || !email || !joinTeamByIdForm.teamId.trim()
+                    }
+                    style={btnPrimary()}
+                  >
+                    {loading ? "Joining..." : "Join Team"}
+                  </button>
+                )}
                 <small style={{ opacity: 0.7 }}>
-                  Enter a team ID to join an existing team directly. The team
-                  must be public.
+                  Click "Join Team" to send a join request to the team leader
+                  for approval.
                 </small>
               </form>
             )}
@@ -826,59 +895,80 @@ export default function HackathonPage() {
                       </div>
                     </div>
 
+                    <div style={{ marginTop: 8 }}>
+                      <label style={label()}>Pending Join Requests</label>
+                      <div
+                        style={{
+                          opacity: 0.7,
+                          fontSize: 12,
+                          marginTop: 4,
+                          marginBottom: 8,
+                        }}
+                      >
+                        Manage requests from both public and private team join
+                        attempts. Approve to add member, reject to deny.
+                      </div>
+                      {myTeam &&
+                      myTeam.joinRequests &&
+                      myTeam.joinRequests.length > 0 ? (
+                        <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+                          {myTeam.joinRequests.map((req) => (
+                            <div
+                              key={req._id}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 8,
+                                padding: 8,
+                                borderRadius: 8,
+                                background: "rgba(255,255,255,0.02)",
+                                border: "1px solid rgba(255,255,255,0.06)",
+                              }}
+                            >
+                              <div style={{ opacity: 0.9 }}>
+                                <div style={{ fontWeight: 600 }}>
+                                  {req.name}
+                                </div>
+                                <div style={{ fontSize: 12, opacity: 0.7 }}>
+                                  {req.email}
+                                </div>
+                              </div>
+                              <div style={{ display: "flex", gap: 8 }}>
+                                <button
+                                  onClick={() => handleApproveRequest(req._id)}
+                                  disabled={loading}
+                                  style={btn()}
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  onClick={() => handleRejectRequest(req._id)}
+                                  disabled={loading}
+                                  style={btnDanger()}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div style={{ opacity: 0.7, marginTop: 8 }}>
+                          No pending join requests.
+                        </div>
+                      )}
+                    </div>
+
                     <div
                       style={{
                         display: "grid",
-                        gridTemplateColumns: "1fr 1fr 1fr",
+                        gridTemplateColumns: "1fr 1fr",
                         gap: 10,
                       }}
                     >
                       <div>
-                        <label style={label()}>Approve userId</label>
-                        <input
-                          value={leaderTools.approveUserId}
-                          onChange={(e) =>
-                            setLeaderTools((s) => ({
-                              ...s,
-                              approveUserId: e.target.value,
-                            }))
-                          }
-                          placeholder="Mongo user _id"
-                          style={input()}
-                        />
-                        <button
-                          onClick={onApprove}
-                          disabled={loading}
-                          style={{ ...btn(), marginTop: 8 }}
-                        >
-                          Approve
-                        </button>
-                      </div>
-
-                      <div>
-                        <label style={label()}>Reject userId</label>
-                        <input
-                          value={leaderTools.rejectUserId}
-                          onChange={(e) =>
-                            setLeaderTools((s) => ({
-                              ...s,
-                              rejectUserId: e.target.value,
-                            }))
-                          }
-                          placeholder="Mongo user _id"
-                          style={input()}
-                        />
-                        <button
-                          onClick={onReject}
-                          disabled={loading}
-                          style={{ ...btn(), marginTop: 8 }}
-                        >
-                          Reject
-                        </button>
-                      </div>
-
-                      <div>
-                        <label style={label()}>Remove userId</label>
+                        <label style={label()}>Remove Member by Id</label>
                         <input
                           value={leaderTools.removeUserId}
                           onChange={(e) =>
@@ -895,7 +985,7 @@ export default function HackathonPage() {
                           disabled={loading}
                           style={{ ...btnDanger(), marginTop: 8 }}
                         >
-                          Remove
+                          Remove Member
                         </button>
                       </div>
                     </div>
@@ -905,6 +995,87 @@ export default function HackathonPage() {
             )}
           </Card>
         </div>
+
+        {leaderInfo?.isLeader && myTeam && (
+          <div style={{ marginTop: 16 }}>
+            <Card
+              title="Manage Join Requests"
+              right={<Badge>{myTeam.joinRequests?.length || 0} pending</Badge>}
+            >
+              {myTeam.joinRequests && myTeam.joinRequests.length > 0 ? (
+                <div style={{ display: "grid", gap: 12 }}>
+                  <div style={{ opacity: 0.75, fontSize: 14 }}>
+                    Review and take action on pending join requests to your
+                    team.
+                  </div>
+                  {myTeam.joinRequests.map((req) => (
+                    <div
+                      key={req._id}
+                      style={{
+                        padding: 16,
+                        borderRadius: 12,
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        background: "rgba(255,255,255,0.04)",
+                        display: "grid",
+                        gridTemplateColumns: "1fr auto",
+                        gap: 16,
+                        alignItems: "center",
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            fontSize: 16,
+                            fontWeight: 600,
+                            marginBottom: 4,
+                          }}
+                        >
+                          {req.name}
+                        </div>
+                        <div style={{ fontSize: 13, opacity: 0.7 }}>
+                          {req.email}
+                        </div>
+                      </div>
+                      <div
+                        style={{ display: "flex", gap: 10, flexWrap: "wrap" }}
+                      >
+                        <button
+                          onClick={() => handleApproveRequest(req._id)}
+                          disabled={loading}
+                          style={{
+                            ...btnPrimary(),
+                            padding: "8px 16px",
+                            fontSize: 14,
+                          }}
+                        >
+                          {loading ? "..." : "Approve"}
+                        </button>
+                        <button
+                          onClick={() => handleRejectRequest(req._id)}
+                          disabled={loading}
+                          style={{
+                            ...btnDanger(),
+                            padding: "8px 16px",
+                            fontSize: 14,
+                          }}
+                        >
+                          {loading ? "..." : "Reject"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ opacity: 0.7, textAlign: "center", padding: 24 }}>
+                  <div style={{ fontSize: 14 }}>✓ No pending requests</div>
+                  <div style={{ fontSize: 12, marginTop: 4, opacity: 0.6 }}>
+                    All team membership requests have been handled.
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

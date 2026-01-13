@@ -51,7 +51,7 @@ import Register from "./pages/Register";
 import ForgotPass from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Workshops from "./pages/Workshop";
-import HackathonPage from "./pages/HackathonTeamPage";
+import HackathonPage from "./pages/hackathonPage";
 import SpeakerPage from "./pages/SpeakerPage";
 
 // Import contexts

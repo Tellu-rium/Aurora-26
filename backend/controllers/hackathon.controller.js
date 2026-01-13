@@ -163,9 +163,8 @@ export const teamRequest = async (req, res) => {
       return res.json({ success: false, message: "Team not found" });
     }
 
-    if (team.visibility === "private") {
-      return res.json({ success: false, message: "The team is Private" });
-    }
+    // Allow requests to private teams to be stored as pending joinRequests
+    // (leader will approve/reject later). Do not auto-reject private teams.
 
     if (team.members.length >= TEAM_LIMIT) {
       return res.json({ success: false, message: "Team is already full" });
@@ -245,7 +244,6 @@ export const joinTeam = async (req, res) => {
         .status(400)
         .json({ success: false, message: "Team is already full" });
     }
-
     // avoid duplicate members
     const alreadyMember = team.members.some(
       (id) => id.toString() === user._id.toString()
@@ -255,13 +253,23 @@ export const joinTeam = async (req, res) => {
         .status(400)
         .json({ success: false, message: "User already in this team" });
 
-    team.members.push(user._id);
+    // All team joins require leader approval (send join request)
+    const alreadyRequested = team.joinRequests.some(
+      (id) => id.toString() === user._id.toString()
+    );
+    if (alreadyRequested) {
+      return res.json({
+        success: false,
+        message: "You have already requested to join this team",
+      });
+    }
+    team.joinRequests.push(user._id);
     await team.save();
-
-    user.team = team._id;
-    await user.save();
-
-    return res.json({ success: true, message: "Joined team successfully" });
+    return res.json({
+      success: true,
+      message: "Join request sent successfully",
+      team,
+    });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -316,7 +324,6 @@ export const joinTeamById = async (req, res) => {
         .status(400)
         .json({ success: false, message: "Team is already full" });
     }
-
     // avoid duplicate members
     const alreadyMember = team.members.some(
       (id) => id.toString() === user._id.toString()
@@ -326,8 +333,23 @@ export const joinTeamById = async (req, res) => {
         .status(400)
         .json({ success: false, message: "User already in this team" });
 
-    team.members.push(user._id);
+    // All team joins require leader approval (send join request)
+    const alreadyRequested = team.joinRequests.some(
+      (id) => id.toString() === user._id.toString()
+    );
+    if (alreadyRequested) {
+      return res.json({
+        success: false,
+        message: "You have already requested to join this team",
+      });
+    }
+    team.joinRequests.push(user._id);
     await team.save();
+    return res.json({
+      success: true,
+      message: "Join request sent successfully",
+      team,
+    });
 
     user.team = team._id;
     await user.save();
@@ -372,6 +394,10 @@ export const getUserTeam = async (req, res) => {
           path: "members",
           select: "fullname username email",
         },
+        {
+          path: "joinRequests",
+          select: "fullname username email",
+        },
       ],
     });
     if (!user) return res.json({ success: false, message: "user not found" });
@@ -391,7 +417,16 @@ export const getUserTeam = async (req, res) => {
         visibility: user.team.visibility,
         isRegistered: user.team.isRegistered,
         leader: user.team.leader,
-        members: user.team.members.map((m) => getDisplayName(m)),
+        members: (user.team.members || []).map((m) => ({
+          _id: m._id,
+          name: getDisplayName(m),
+          email: m.email,
+        })),
+        joinRequests: (user.team.joinRequests || []).map((j) => ({
+          _id: j._id,
+          name: getDisplayName(j),
+          email: j.email,
+        })),
       },
     });
   } catch (error) {
