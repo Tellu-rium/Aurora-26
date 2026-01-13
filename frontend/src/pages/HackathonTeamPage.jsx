@@ -4,7 +4,6 @@ import { getUserByToken, login } from "@/api/auth";
 import TeamDashboard from "@/components/TeamDashboard";
 import { useAuth } from "@/utils/AuthContext";
 import { getUserTeamByEmail } from "@/api/hackathon";
-import { TextSearch } from "lucide-react";
 
 export default function HackathonTeamPage() {
 	const [option, setOption] = useState(null);
@@ -23,7 +22,6 @@ export default function HackathonTeamPage() {
 				{
 					setUser(ctxUser);
 					const res= await getUserTeamByEmail(ctxUser.email);
-					console.log(res.team);
 					setTeam(res.team);
 				}
 				return;
@@ -39,7 +37,7 @@ export default function HackathonTeamPage() {
 						setUser(res.user);
 					console.log("Fetched user by token for",res.user);
 					const teamRes=await getUserTeamByEmail(res.user.email);
-					console.log(teamRes.team);
+					setTeam(teamRes.team);
 				}
 			}
 			catch(e)
@@ -50,10 +48,6 @@ export default function HackathonTeamPage() {
 		load();
 		return ()=>{mounted=false;};
     },[ctxUser]);
-
-	useEffect(()=>{
-		if(team) console.log(team);
-	},[team]);
 
 	if(team) return <TeamDashboard team={team}/>
 

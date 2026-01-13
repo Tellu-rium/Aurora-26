@@ -28,15 +28,18 @@ export default function TeamDashboard(props) {
     useEffect(()=>{
         console.log(team);
     },[team]);
-
+    
     return (
         <div className="w-full h-full bg-black text-white flex justify-center px-4 py-20">
             <div className="w-full max-w-xl bg-white text-black rounded-xl p-6">
 
                 {/* Team Info */}
-                <h2 className="text-2xl font-semibold mb-1">
-                {team.teamName}
-                </h2>
+                <div className="flex items-center justify-between w-full">
+                    <h2 className="text-2xl font-semibold mb-1">
+                        {team.teamName}
+                    </h2>
+                    <span>{team.teamId}</span>
+                </div>
                 <p className="text-sm text-gray-500 mb-6">
                 {team.description}
                 </p>
@@ -53,29 +56,6 @@ export default function TeamDashboard(props) {
                     </li>
                 ))}
                 </ul>
-
-                {/* Add Member */}
-                <div className="border-t pt-4">
-                <h4 className="text-sm font-medium mb-2">
-                    Add Team Member
-                </h4>
-
-                <div className="flex gap-2">
-                    <input
-                    type="email"
-                    value={newMemberEmail}
-                    onChange={(e) => setNewMemberEmail(e.target.value)}
-                    placeholder="Enter email"
-                    className="flex-1 border rounded-xl px-3 py-2"
-                    />
-                    <button
-                    className="bg-blue-600 text-white px-4 rounded-xl"
-                    >
-                    Add
-                    </button>
-                </div>
-                </div>
-
             </div>
         </div>
     );
