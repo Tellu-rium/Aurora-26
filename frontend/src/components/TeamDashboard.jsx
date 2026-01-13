@@ -13,18 +13,6 @@ export default function TeamDashboard(props) {
 
     const {team}=props;
 
-    const dummyTeam = {
-        teamId: "team_123",
-        teamName: "Aurora Hackers",
-        description: "Building something amazing for Aurora Hackathon",
-        members: [
-        { email: "leader@gmail.com", role: "Leader" },
-        { email: "member1@gmail.com", role: "Member" },
-        ],
-    };
-
-    const [newMemberEmail, setNewMemberEmail] = useState("");
-
     useEffect(()=>{
         console.log(team);
     },[team]);

@@ -107,7 +107,7 @@ export default function HackathonTeamPage() {
 					onClick={() => setOption(null)}
 					className="mb-6 text-sm text-gray-400 hover:text-white transition cursor-pointer"
 					>
-					← Back to Team Options
+						← Back to Team Options
 					</button>
 
 					{/* Existing form */}

@@ -163,9 +163,9 @@ export const teamRequest = async (req, res) => {
       return res.json({ success: false, message: "Team not found" });
     }
 
-    if (team.visibility === "private") {
-      return res.json({ success: false, message: "The team is Private" });
-    }
+    // if (team.visibility === "private") {
+    //   return res.json({ success: false, message: "The team is Private" });
+    // }
 
     if (team.members.length >= TEAM_LIMIT) {
       return res.json({ success: false, message: "Team is already full" });

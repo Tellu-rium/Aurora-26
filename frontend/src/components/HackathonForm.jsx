@@ -3,7 +3,7 @@ import { createTeam, getUserTeamByEmail, sendJoinRequest } from "@/api/hackathon
 
 export default function HackathonForm(props){
 
-    const [requestSent, setRequestSent] = useState(false); // 
+    const [requestSent, setRequestSent] = useState(false);
 
     const [visibility,setVisibility]=useState("private");
 
@@ -79,12 +79,13 @@ export default function HackathonForm(props){
         setUserData({teamId: ""});
         setJoinTeamData([...joinTeamData, userData]);
 
-        setRequestSent((prev) => !prev);
+        setRequestSent((prev) => true);
         // setRequestSent(false);
     
         try{
             const res=await sendJoinRequest(teamId,user._id);
             console.log(res);
+            setResponseText(res.message);
         } catch(e){
             console.log(e.message);
             setResponseText(e.message);
