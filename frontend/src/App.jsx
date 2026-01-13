@@ -55,6 +55,8 @@ import ResetPassword from "./pages/ResetPassword";
 import { AuthProvider } from "./utils/AuthContext";
 import { CtfProvider } from "./utils/CtfContext";
 import Workshops from "./pages/Workshop";
+import { Speaker } from "lucide-react";
+import SpeakerPage from "./pages/SpeakerPage";
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -141,6 +143,10 @@ const router = createBrowserRouter([
     path: "/workshops",
     element: <Workshops />,
   },
+  {
+    path: "/speakers",
+    element: <SpeakerPage />,
+  }
 ]);
 
 function App() {
