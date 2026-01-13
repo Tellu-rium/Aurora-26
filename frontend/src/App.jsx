@@ -49,10 +49,14 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPass from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Workshops from './pages/Workshop';
+import HackathonPage from './pages/HackathonTeamPage'
+import SpeakerPage from './pages/SpeakerPage';
 
 // Import contexts
 import { AuthProvider } from './utils/AuthContext';
 import { CtfProvider } from './utils/CtfContext';
+import path from 'path';
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -130,6 +134,18 @@ const router = createBrowserRouter([
   {
     path: "/ctf/confirmation",
     element: <CtfConfirmation />
+  },
+  {
+    path: "/workshops",
+    element: <Workshops />
+  },
+  {
+    path: "/hackathon",
+    element: <HackathonPage />
+  },
+  {
+    path: "/speakers",
+    element: <SpeakerPage />
   }
 ]);
 
