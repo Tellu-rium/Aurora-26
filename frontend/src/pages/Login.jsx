@@ -1,98 +1,113 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { login } from '../api/auth';
+import { Eye, EyeClosed, Info, Loader2 } from "lucide-react"; 
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom"; 
+import { login } from "../api/auth.js";
 
-const Login = () => {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+const EMPTY = 0, VALID = 1, INVALID = 2;
+
+function Login() {
     const navigate = useNavigate();
-    const location = useLocation();
+    const [showPassIcon, setShowPassIcon] = useState(false);
+    const [isLoading, setIsLoading] = useState(false); 
+    
+    const [validity, setValidity] = useState({ email: EMPTY, password: EMPTY });
+    const [form, setForm] = useState({ email: "", password: "" });
 
-    const from = location.state?.from?.pathname || "/";
+    function checkEmail(e) {
+        setForm({ ...form, email: e.target.value });
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const validEmail = emailRegex.test(e.target.value);
+        setValidity(v => ({ ...v, email: e.target.value.length === 0 ? EMPTY : validEmail ? VALID : INVALID }));
+    }
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+    function checkP(e) {
+        setForm({ ...form, password: e.target.value });
+        const validP = e.target.value.length >= 1; 
+        setValidity(v => ({ ...v, password: e.target.value.length === 0 ? EMPTY : validP ? VALID : INVALID }));
+    }
 
-        try {
-            const response = await login(email, password);
-            if (response.error) {
-                setError(response.error);
-            } else {
-                // Successful login
-                navigate(from, { replace: true });
+    async function handleSubmit(e) {
+        e.preventDefault(); 
+        
+        if (validity.email === VALID && validity.password === VALID) {
+            setIsLoading(true);
+            try {
+                const response = await login(form.email, form.password);
+                if (response.token) {
+                    localStorage.setItem("authToken", response.token);
+                }
+
+                alert("Login Successful");
+                navigate("/"); 
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "Invalid Credentials");
+            } finally {
+                setIsLoading(false);
             }
-        } catch (err) {
-            setError('Failed to login. Please try again.');
-            console.error(err);
-        } finally {
-            setLoading(false);
+        } else {
+            alert("Please enter valid details.");
         }
-    };
+    }
 
     return (
-        <div className="min-h-screen bg-[#020617] text-white flex items-center justify-center p-4 font-['Inter'] relative overflow-hidden">
-            {/* Background effects similar to Home */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-900/20 rounded-full blur-[100px]"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-900/20 rounded-full blur-[100px]"></div>
+        <div className="flex min-h-screen w-full bg-gray-900 lg:flex-row flex-col">
+             <div className="lg:w-1/2 lg:h-screen w-full h-[25vh] relative bg-blue-900 text-white flex flex-col justify-center px-10">
+                <h1 className="text-6xl font-bold">Welcome Back <br />to Aurora</h1>
+                <p className="mt-4 text-blue-200">A week full of technology, innovation, and workshops.</p>
             </div>
 
-            <div className="max-w-md w-full bg-gray-900/50 backdrop-blur-xl rounded-2xl border border-gray-800 p-8 z-10 shadow-2xl">
-                <h2 className="text-4xl font-['Instrument_Serif'] text-center mb-2">Welcome Back</h2>
-                <p className="text-gray-400 text-center mb-8">Sign in to continue to Aurora</p>
-
-                {error && (
-                    <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">Email Address</label>
-                        <input
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="w-full bg-gray-950/50 border border-gray-800 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                            placeholder="Enter your email"
-                        />
+            <div className="flex flex-col lg:h-screen lg:px-10 px-4 lg:w-1/2 w-full backdrop-blur-sm bg-black/40 grow justify-center">
+                <h2 className="text-blue-500 text-6xl font-semibold text-center mb-8">Login</h2>
+                <form onSubmit={handleSubmit} className="w-full">
+                    <div className="mb-6">
+                        <p className="text-white text-xl mb-2">Email</p>
+                        <input onChange={checkEmail} className="w-full p-4 rounded-xl bg-white/10 text-white outline-none" type="text" placeholder="example@abcd.com" />
+                        {validity.email === INVALID && <p className="text-yellow-400 text-xs mt-1 flex gap-1"><Info size={16}/> Invalid email.</p>}
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">Password</label>
-                        <input
-                            type="password"
-                            required
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full bg-gray-950/50 border border-gray-800 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-                            placeholder="Enter your password"
-                        />
+                    <div className="mb-8">
+                        <p className="text-white text-xl mb-2">Password</p>
+                        <div className="relative">
+                            <input onChange={checkP} className="w-full p-4 rounded-xl bg-white/10 text-white outline-none" type={showPassIcon ? "text" : "password"} placeholder="Enter your password" />
+                            <button type="button" onClick={() => setShowPassIcon(!showPassIcon)} className="absolute right-4 top-4 text-white cursor-pointer">
+                                {showPassIcon ? <Eye /> : <EyeClosed />}
+                            </button>
+                        </div>
+                        
+                        <div className="flex justify-end mt-2">
+                            <Link 
+                                to="/forgotpassword" 
+                                className="text-blue-400 hover:text-blue-300 text-sm font-semibold transition"
+                            >
+                                Forgot Password?
+                            </Link>
+                        </div>
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-linear-to-b from-blue-600 to-blue-800 hover:from-blue-500 hover:to-blue-700 text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-blue-500/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    <button 
+                        type="submit" 
+                        disabled={validity.password !== VALID || validity.email !== VALID || isLoading} 
+                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white p-3 rounded-xl text-lg font-bold transition flex justify-center items-center gap-2"
                     >
-                        {loading ? 'Signing in...' : 'Sign In'}
+                        {isLoading && <Loader2 className="animate-spin" />}
+                        {isLoading ? "Logging in..." : "Submit"}
                     </button>
-
-                    <div className="text-center mt-6">
-                        <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">
-                            Forgot your password?
-                        </a>
-                    </div>
                 </form>
+
+                <div className="flex items-center my-6">
+                    <div className="border-white/50 border-t grow"></div>
+                    <p className="mx-3 text-white">OR</p>
+                    <div className="border-white/50 border-t grow"></div>
+                </div>
+
+                <p className="text-center text-white text-lg">
+                    Don't have an account? <Link to="/register" className="text-blue-400 hover:text-blue-300 font-bold">Register</Link>
+                </p>
             </div>
         </div>
     );
-};
+}
 
 export default Login;
