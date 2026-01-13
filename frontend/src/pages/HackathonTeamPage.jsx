@@ -1,31 +1,46 @@
 import { useState,useEffect } from "react";
 import HackathonForm from "../components/HackathonForm";
-import { login } from "@/api/auth";
-import { Outlet} from "react-router-dom";
+import { getUserByToken, login } from "@/api/auth";
 import TeamDashboard from "@/components/TeamDashboard";
+import { useAuth } from "@/utils/AuthContext";
 
 export default function HackathonTeamPage() {
 	const [option, setOption] = useState(null);
 	const [isFormSubmitted, setIsFormSubmitted] = useState(false);
 
     const [user,setUser]=useState(null);
-
-    const dummyEmail="test@test.com";
-    const dummyPassword="password123#";
+	const {user:ctxUser,loading,isAuthenticated}=useAuth();
 
     useEffect(()=>{
-        async function loginDummyUser()
-        {
-            try
-            {
-                const result=await login(dummyEmail,dummyPassword);
-                const {user}=result;
-                setUser(user);
-                console.log(user);
-            }catch(e){console.log(e.message);}
-        }
-    loginDummyUser();
-    },[]);
+		var mounted=true;
+		async function load()
+		{
+			if(ctxUser)
+			{
+				if(mounted)
+					setUser(ctxUser);
+				return;
+			}
+
+			try 
+			{
+				const token=localStorage.getItem('authToken');
+				if(token)
+				{
+					const res = await getUserByToken(token);
+					if(mounted && res.user)
+						setUser(res.user);
+					console.log("Fetched user by token for",res.user);
+				}
+			}
+			catch(e)
+			{
+				console.log(e.message);
+			}
+		}
+		load();
+		return ()=>{mounted=false;};
+    },[ctxUser]);
 
     if(isFormSubmitted){
 		return <TeamDashboard user={user}/>
