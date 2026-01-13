@@ -1,4 +1,4 @@
-﻿// import callAPI from './config';
+// import callAPI from './config';
 
 // /**
 //  * Hackathon Team Functions
@@ -261,4 +261,3 @@ export async function removeMember({ teamId, userId, leaderEmail }) {
     body: JSON.stringify({ teamId, userId, leaderEmail }),
   });
 }
-
