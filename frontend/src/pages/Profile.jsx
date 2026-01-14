@@ -32,6 +32,33 @@ export default function Profile() {
   const [user, setUser] = useState(null);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const bgRef = useRef(null);
+  const [paymentSubmissions, setPaymentSubmissions] = useState({});
+
+  const PAYMENT_FORM_URLS = {
+    bundle: import.meta.env.VITE_PAYMENT_FORM_BUNDLE || "",
+    hackathon: import.meta.env.VITE_PAYMENT_FORM_HACKATHON || "",
+    ctf: import.meta.env.VITE_PAYMENT_FORM_CTF || "",
+  };
+
+  const getSubmissionKey = (type) => {
+    if (!user?.regNo) return null;
+    return `paymentSubmitted_${user.regNo}_${type}`;
+  };
+
+  const getIsSubmitted = (type) => {
+    const key = getSubmissionKey(type);
+    if (!key) return false;
+    return paymentSubmissions[type] === true;
+  };
+
+  const markSubmitted = (type, value) => {
+    const key = getSubmissionKey(type);
+    if (key) {
+      if (value) localStorage.setItem(key, "true");
+      else localStorage.removeItem(key);
+    }
+    setPaymentSubmissions((prev) => ({ ...prev, [type]: !!value }));
+  };
 
   // Parallax Effect
   useEffect(() => {
@@ -46,23 +73,23 @@ export default function Profile() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Load User Data from Context or Token
+  // Load User Data (prefer full backend user via token)
   useEffect(() => {
     let mounted = true;
     const load = async () => {
-      if (ctxUser) {
-        if (mounted) setUser(ctxUser);
-        return;
-      }
       try {
         const token = localStorage.getItem("authToken");
         if (token) {
           const res = await getUserByToken(token);
           if (mounted && res.user) setUser(res.user);
+          return;
         }
       } catch (e) {
         console.error("Profile load error:", e);
       }
+
+      // Fallback (e.g., token missing)
+      if (ctxUser && mounted) setUser(ctxUser);
     };
     load();
     return () => { mounted = false; };
@@ -75,6 +102,58 @@ export default function Profile() {
     }
   }, [loading, isAuthenticated, navigate]);
 
+  // Payment submission state (pending verification) must be a stable hook (no conditional rendering)
+  useEffect(() => {
+    if (!user?.regNo) return;
+
+    const types = ["bundle", "workshops", "ctf", "hackathon"];
+    const next = {};
+    for (const t of types) {
+      const key = getSubmissionKey(t);
+      next[t] = key ? localStorage.getItem(key) === "true" : false;
+    }
+
+    // If backend shows verified, clear pending submission flag
+    if (user.workshops_paid && user.ctf_paid) next.bundle = false;
+    if (user.workshops_paid) next.workshops = false;
+    if (user.ctf_paid) next.ctf = false;
+    if (user.hackathon_paid) next.hackathon = false;
+
+    setPaymentSubmissions(next);
+
+    // Remove persisted flags for verified ones
+    if (user.workshops_paid && user.ctf_paid) {
+      const k = getSubmissionKey("bundle");
+      if (k) localStorage.removeItem(k);
+    }
+    if (user.workshops_paid) {
+      const k = getSubmissionKey("workshops");
+      if (k) localStorage.removeItem(k);
+    }
+    if (user.ctf_paid) {
+      const k = getSubmissionKey("ctf");
+      if (k) localStorage.removeItem(k);
+    }
+    if (user.hackathon_paid) {
+      const k = getSubmissionKey("hackathon");
+      if (k) localStorage.removeItem(k);
+    }
+  }, [user?.regNo, user?.workshops_paid, user?.ctf_paid, user?.hackathon_paid]);
+
+  const openPaymentForm = (type) => {
+    const url = PAYMENT_FORM_URLS[type] || "";
+    if (!url) {
+      alert(
+        `Payment form URL is not configured for '${type}'.\n\nSet one of these in frontend/.env:\n- VITE_PAYMENT_FORM_BUNDLE\n- VITE_PAYMENT_FORM_HACKATHON\n- VITE_PAYMENT_FORM_CTF\n- VITE_PAYMENT_FORM_WORKSHOPS`
+      );
+      return;
+    }
+
+    // Open form in a new tab and mark as submitted (pending verification)
+    window.open(url, "_blank", "noopener,noreferrer");
+    markSubmitted(type, true);
+  };
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-black">
@@ -85,21 +164,91 @@ export default function Profile() {
 
   /* ----------------- DATA MAPPING ----------------- */
   
-  // Maps workshop1...8 booleans to the actual workshop data
-  const registeredWorkshops = mockWorkshops.filter((_, index) => {
-    const fieldName = `workshop${index + 1}`;
-    return user[fieldName] === true;
-  });
+  const workshopKeys = [
+    "workshop1",
+    "workshop2",
+    "workshop3",
+    "workshop4",
+    "workshop5",
+    "workshop6",
+    "workshop7",
+    "workshop8",
+    "workshop9",
+    "workshop10",
+  ];
 
-  const userSpeaker = user.speaker
-    ? mockSpeakers.find((s) => s.id === user.speaker)
-    : null;
+  const registeredWorkshopEvents = workshopKeys
+    .map((key, index) => {
+      if (user?.[key] !== true) return null;
+      const w = mockWorkshops[index];
+      return {
+        id: key,
+        kind: "workshop",
+        icon: Calendar,
+        title: w?.title || `Workshop ${index + 1}`,
+        subtitle: w?.club || w?.speaker || "Workshop",
+        date: w?.date,
+        time: w?.time,
+        description: w?.description,
+        raw: w,
+      };
+    })
+    .filter(Boolean);
+
+  const registeredEvents = [
+    ...(user?.hackathon
+      ? [
+          {
+            id: "hackathon",
+            kind: "event",
+            icon: Users,
+            title: "Hackathon",
+            subtitle: user?.team ? "Team registered" : "Registered",
+          },
+        ]
+      : []),
+    ...(user?.ctf
+      ? [
+          {
+            id: "ctf",
+            kind: "event",
+            icon: Shield,
+            title: "CTF",
+            subtitle: "Team (1-2 members)",
+          },
+        ]
+      : []),
+    ...(user?.speaker === true
+      ? [
+          {
+            id: "speaker",
+            kind: "event",
+            icon: Mic,
+            title: "Speaker Session",
+            subtitle: "Registered",
+          },
+        ]
+      : []),
+    ...registeredWorkshopEvents,
+  ];
+
+  // Backward-compatible: if user.speaker is an ID string, show speaker details card
+  const speakerId = typeof user?.speaker === "string" ? user.speaker : null;
+  const userSpeaker = speakerId ? mockSpeakers.find((s) => s.id === speakerId) : null;
 
   const cardStyle =
     "rounded-3xl bg-black/80 backdrop-blur-md p-6 md:p-9 border border-white/10 " +
     "transition-all duration-300 ease-out " +
     "hover:border-[#D4AF37]/50 hover:scale-[1.01] " +
     "hover:shadow-[0_0_30px_rgba(212,175,55,0.1)]";
+
+  // Early-bird: active until the end of today (local time)
+  const isEarlyBird = (() => {
+    const now = new Date();
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
+    return now <= endOfToday;
+  })();
 
   return (
     <div className="min-h-screen font-sans text-zinc-100 px-4 sm:px-8 pt-32 pb-20 relative overflow-hidden">
@@ -131,13 +280,6 @@ export default function Profile() {
               <div className="flex flex-wrap items-center gap-3 mt-3">
                 <span className="bg-white/5 px-4 py-1 rounded-full border border-white/10 text-xs font-medium tracking-widest text-zinc-400">
                   {user.regNo}
-                </span>
-                <span className={`px-4 py-1 rounded-full border text-[10px] font-bold tracking-widest uppercase ${
-                  user.workshops_paid 
-                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/5" 
-                  : "border-amber-500/40 text-amber-400 bg-amber-500/5"
-                }`}>
-                  {user.workshops_paid ? "Bundle Paid" : "Payment Pending"}
                 </span>
               </div>
             </div>
@@ -181,61 +323,120 @@ export default function Profile() {
           </div>
 
           <div className="lg:col-span-2 space-y-10">
-            {/* Workshops List */}
+
+            {/* ✅ EVENT PRICING CARD (ADDED) */}
+            <div className={cardStyle}>
+              <h3 className="text-sm font-bold text-zinc-500 mb-8 tracking-[0.2em] uppercase">
+                Event Pricing & Passes
+              </h3>
+
+              <div className="space-y-5">
+                <PriceRow
+                  title="Workshops + Stargazing + CTF"
+                  price={isEarlyBird ? "₹200 (Early Bird)" : "₹250"}
+                  badge={isEarlyBird ? "EARLY BIRD - Today Only" : "BEST VALUE"}
+                  verified={user.workshops_paid && user.ctf_paid}
+                  pending={!user.workshops_paid || !user.ctf_paid ? getIsSubmitted("bundle") : false}
+                  onPay={() => openPaymentForm("bundle")}
+                />
+
+                <PriceRow
+                  title="Hackathon"
+                  
+                  price="₹200 / team"
+                  verified={!!user.hackathon_paid}
+                  pending={!user.hackathon_paid ? getIsSubmitted("hackathon") : false}
+                  onPay={() => openPaymentForm("hackathon")}
+                />
+
+                <PriceRow
+                  title="CTF Only (1-2 members)"
+                  price="₹75 / team"
+                  verified={!!user.ctf_paid}
+                  pending={!user.ctf_paid ? getIsSubmitted("ctf") : false}
+                  onPay={() => openPaymentForm("ctf")}
+                />
+              </div>
+            </div>
+
+            {/* Registered Events */}
             <div className={`${cardStyle} p-0 overflow-hidden`}>
               <div className="px-8 py-7 border-b border-white/5 flex items-center justify-between bg-white/[0.01]">
                 <div className="flex items-center gap-3">
                   <Calendar className="h-5 w-5 text-[#D4AF37]" />
                   <h3 className="text-xl font-['Instrument_Serif'] font-bold text-zinc-100 tracking-wide uppercase">
-                    Registered Workshops
+                    Registered Events
                   </h3>
                 </div>
                 <div className="text-[10px] font-black bg-[#D4AF37]/10 text-[#D4AF37] px-3 py-1 rounded-md border border-[#D4AF37]/20">
-                  {registeredWorkshops.length} TOTAL
+                  {registeredEvents.length} TOTAL
                 </div>
               </div>
 
               <div className="divide-y divide-white/5">
-                {registeredWorkshops.length > 0 ? (
-                  registeredWorkshops.map((w) => (
-                    <div
-                      key={w.id}
-                      onClick={() => setSelectedWorkshop(w)}
-                      className="px-8 py-7 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 hover:bg-white/[0.02] transition-all cursor-pointer group"
-                    >
-                      <div className="flex gap-6 items-center">
-                        <div className="min-w-[70px]">
-                          <p className="text-xs font-bold text-zinc-500 uppercase">{w.date.split(' ')[0]}</p>
-                          <p className="text-[10px] text-zinc-600">{w.time}</p>
-                        </div>
-                        <div>
-                          <p className="text-lg text-zinc-200 font-medium group-hover:text-[#D4AF37] transition-colors">
-                            {w.title}
-                          </p>
-                          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1">
-                            <Mic className="h-3 w-3" /> {w.speaker}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        {user.workshops_paid && (
-                          <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded">
-                            <CheckCircle2 className="h-3 w-3" /> VERIFIED
+                {registeredEvents.length > 0 ? (
+                  registeredEvents.map((ev) => {
+                    const Icon = ev.icon || Calendar;
+                    const isWorkshop = ev.kind === "workshop";
+
+                    return (
+                      <div
+                        key={ev.id}
+                        onClick={() => {
+                          if (isWorkshop) setSelectedWorkshop(ev.raw);
+                        }}
+                        className={
+                          "px-8 py-7 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 transition-all group " +
+                          (isWorkshop
+                            ? "hover:bg-white/[0.02] cursor-pointer"
+                            : "cursor-default")
+                        }
+                      >
+                        <div className="flex gap-6 items-center">
+                          <div className="min-w-[110px]">
+                            {isWorkshop ? (
+                              <>
+                                <p className="text-xs font-bold text-zinc-500 uppercase">{ev.date || "Workshop"}</p>
+                                <p className="text-[10px] text-zinc-600">{ev.subtitle}</p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="text-xs font-bold text-zinc-500 uppercase">Event</p>
+                                <p className="text-[10px] text-zinc-600">Active</p>
+                              </>
+                            )}
                           </div>
-                        )}
-                        <ChevronRight className="h-5 w-5 text-zinc-700 group-hover:text-zinc-400 transition-all" />
+                          <div>
+                            <p className="text-lg text-zinc-200 font-medium group-hover:text-[#D4AF37] transition-colors">
+                              {ev.title}
+                            </p>
+                            <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1">
+                              <Icon className="h-3 w-3" /> {isWorkshop ? "Workshop" : ev.subtitle}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          {isWorkshop && user.workshops_paid && (
+                            <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded">
+                              <CheckCircle2 className="h-3 w-3" /> VERIFIED
+                            </div>
+                          )}
+                          {isWorkshop && (
+                            <ChevronRight className="h-5 w-5 text-zinc-700 group-hover:text-zinc-400 transition-all" />
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <div className="py-20 text-center flex flex-col items-center">
                     <Calendar className="h-10 w-10 text-zinc-800 mb-4" />
-                    <p className="text-sm text-zinc-500 font-medium">No workshops selected.</p>
+                    <p className="text-sm text-zinc-500 font-medium">No events registered.</p>
                     <button 
                       onClick={() => navigate('/workshops')}
                       className="mt-4 text-xs font-bold text-[#D4AF37] hover:underline"
                     >
-                      Browse Available Workshops →
+                      Browse Available Events →
                     </button>
                   </div>
                 )}
@@ -284,10 +485,8 @@ export default function Profile() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <InfoBox label="Speaker" value={selectedWorkshop.speaker} icon={<User />} />
-                  <InfoBox label="Schedule" value={`${selectedWorkshop.date} | ${selectedWorkshop.time}`} icon={<Calendar />} />
-                  <InfoBox label="Access" value={user.workshops_paid ? "Full Access" : "Pending"} icon={<Shield />} />
-                  <InfoBox label="Venue" value="Main Auditorium" icon={<Mic />} />
+                  <InfoBox label="Club" value={selectedWorkshop.club || selectedWorkshop.speaker || "—"} icon={<User />} />
+                  <InfoBox label="Schedule" value={selectedWorkshop.time ? `${selectedWorkshop.date} | ${selectedWorkshop.time}` : (selectedWorkshop.date || "TBA")} icon={<Calendar />} />
                 </div>
               </div>
             )}
@@ -346,6 +545,42 @@ function InfoBox({ label, value, icon }) {
         <p className="text-[10px] font-black text-zinc-600 uppercase tracking-[0.2em] mb-1">{label}</p>
         <p className="text-xs text-zinc-100 font-bold uppercase">{value}</p>
       </div>
+    </div>
+  );
+}
+
+function PriceRow({ title, price, onPay, badge, verified, pending }) {
+  const state = verified ? "verified" : pending ? "pending" : "pay";
+  const buttonLabel = state === "verified" ? "Verified" : state === "pending" ? "Pending Verification" : "Pay";
+
+  return (
+    <div className="flex items-center justify-between bg-white/[0.02] p-5 rounded-2xl border border-white/5 hover:border-[#D4AF37]/40 transition-all">
+      <div>
+        <p className="text-sm font-semibold text-zinc-200 uppercase tracking-wide">
+          {title}
+        </p>
+        <div className="flex items-center gap-3 mt-1">
+          <p className="text-lg font-bold text-[#D4AF37]">{price}</p>
+          {badge && (
+            <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20">
+              {badge}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <button
+        onClick={onPay}
+        disabled={state !== "pay"}
+        className={`px-6 py-2 rounded-xl text-xs font-black tracking-widest uppercase transition-all
+          ${state === "verified"
+            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 cursor-default"
+            : state === "pending"
+              ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 cursor-default"
+              : "bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/30 hover:bg-[#D4AF37]/20 hover:border-[#D4AF37]/60"}`}
+      >
+        {buttonLabel}
+      </button>
     </div>
   );
 }

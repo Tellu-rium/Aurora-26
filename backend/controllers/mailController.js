@@ -25,7 +25,7 @@ export const forgotPassword = async (req, res) => {
 
     await user.save({ validateBeforeSave: false });
 
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+    const resetUrl = `https://aurora.istemanipal.com/reset-password/${resetToken}`;
 
     await sendEmail({
       to: user.email,

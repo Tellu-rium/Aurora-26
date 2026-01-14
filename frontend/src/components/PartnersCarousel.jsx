@@ -3,11 +3,15 @@ import React from 'react';
 // Refers to public/logos/aurora_logo.png
 const partners = [
   "/logos/astro.jpeg",
+  "/logos/mist.jpeg",
+  "/logos/rugved.jpeg",
   "/logos/adg.jpeg",        
+  "/logos/finova.jpeg", 
   "/logos/aws.jpeg", 
-  "/logos/finova.jpeg",       
+  "/logos/acm.jpeg",      
   "/logos/manas.jpeg", 
-  "/logos/varise.jpeg",       
+  "/logos/varise.jpeg",
+  "/logos/iste logo.png"
 ];
 
 const PartnersCarousel = () => {

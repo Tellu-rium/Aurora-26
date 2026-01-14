@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser, loginUser, addEventByRegNo, getUserByToken } from "../controllers/userController.js";
+import { registerUser, loginUser, addEventByRegNo, getUserByToken, removeWorkshopByRegNo } from "../controllers/userController.js";
 import { getUsersByEvent, adminAddUserToEvent, adminRemoveUserFromEvent} from "../controllers/adminController.js";
 import { protect, adminOnly } from "../middlewares/authMiddleware.js";
 import { forgotPassword, resetPassword, sendEmailOtp, verifyEmailOtp } from "../controllers/mailController.js";
@@ -23,5 +23,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 router.post("/send-otp", protect, sendEmailOtp);
 router.post("/verify-otp", protect, verifyEmailOtp);
+router.post("/unregister-workshop", protect, removeWorkshopByRegNo);
+
 
 export default router;

@@ -2,6 +2,7 @@ import React, { useState, useEffect,useRef } from "react";
 import { useNavigate, Routes, Route } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
 // Removed useCtf import since we are no longer checking isRegistered/isPaid for the button logic
+import { registerForEvent } from "../api/events";
 import astronautImg from "../assets/astronaut.png";
 import CtfRegisterPage from "./CtfRegisterPage";
 import CtfPaymentPage from "./CtfPaymentPage";
@@ -14,7 +15,8 @@ const CtfHomeContent = () => {
   const [view, setView] = useState('intro'); // 'intro', 'details'
   const navigate = useNavigate();
   // We only need auth state now
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, user } = useAuth();
+  const [isRegistering, setIsRegistering] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -64,19 +66,48 @@ const CtfHomeContent = () => {
     setView('details');
   };
 
-  // UPDATED: Simplified Logic based ONLY on Authentication
-  const handleProceed = () => {
-    if (authLoading) return;
+  const handleProceed = async () => {
+    if (authLoading || isRegistering) return;
 
     if (!isAuthenticated) {
-      // If NOT logged in -> Go to Login Page
       navigate("/login");
-    } else {
-      // If logged in -> Pay to Access (Placeholder)
-      window.location.hash = "#";
-      console.log("Logged in. Redirecting to payment placeholder (#)");
+      return;
+    }
+
+    // Already registered
+    if (user?.ctf === true) {
+      alert("CTF link will be shared soon.");
+      return;
+    }
+
+    // Not paid yet -> send to profile
+    if (user?.ctf_paid !== true) {
+      alert("Payment will be done from the Profile page.");
+      navigate("/profile");
+      return;
+    }
+
+    // Paid -> allow registration (backend sets users.ctf = true via ctf_only)
+    try {
+      setIsRegistering(true);
+      await registerForEvent(user.regNo, "ctf_only");
+      window.dispatchEvent(new Event("authChange"));
+      alert("Registered for CTF. Link will be shared soon.");
+    } catch (e) {
+      const msg = e?.message || "Unable to register for CTF right now.";
+      alert(msg);
+    } finally {
+      setIsRegistering(false);
     }
   };
+
+  const buttonLabel = !isAuthenticated
+    ? "Register"
+    : user?.ctf === true
+      ? "CTF link will be shared soon"
+      : user?.ctf_paid === true
+        ? (isRegistering ? "Registering..." : "Register")
+        : "Pay to Access";
 
   // Intro View (Radar)
   if (view === 'intro') {
@@ -266,7 +297,7 @@ const CtfHomeContent = () => {
 
               {/* Prize Pool */}
               <div className="flex flex-col items-center justify-center pl-0 md:pl-4">
-                <h2 className="text-4xl md:text-5xl font-bold text-white mb-2">₹ 2500</h2>
+                <h2 className="text-4xl md:text-5xl font-bold text-white mb-2">₹ 8000</h2>
                 <span className="text-gray-400 text-sm font-bold tracking-widest uppercase">Prize Pool</span>
               </div>
 
@@ -277,11 +308,11 @@ const CtfHomeContent = () => {
           <div className="mt-12 relative z-20 animate-slide-up" style={{ animationDelay: '0.4s', opacity: 0, animationFillMode: 'forwards' }}>
             <button
               onClick={handleProceed}
+              disabled={authLoading || isRegistering || (isAuthenticated && user?.ctf === true)}
               className="group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)]"
             >
               <span className="relative text-cyan-50 font-bold tracking-widest group-hover:text-cyan-200 uppercase">
-                {/* Text logic: If Logged In -> "Pay to Access", Else -> "Register" */}
-                {isAuthenticated ? "Pay to Access" : "Register"}
+                {buttonLabel}
               </span>
             </button>
           </div>

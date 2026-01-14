@@ -66,6 +66,14 @@ const UserSchema = new Schema({
         type: Boolean,
         default: false
     },
+    workshop9:{
+        type: Boolean,
+        default: false
+    },
+    workshop10:{
+        type: Boolean,
+        default: false
+    },
     workshops_paid: {
         type: Boolean,
         default: false

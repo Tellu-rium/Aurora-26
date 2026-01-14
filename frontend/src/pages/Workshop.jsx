@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { registerForEvent } from "../api/events";
+import { registerForEvent, unregisterWorkshop } from "../api/events";
 import { getCurrentUser, isLoggedIn } from "../api/auth";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+const partners = [
+  "/logos/astro.jpeg",
+  "/logos/mist.jpeg",
+  "/logos/rugved.jpeg",
+  "/logos/adg.jpeg",        
+  "/logos/finova.jpeg", 
+  "/logos/aws.jpeg", 
+  "/logos/acm.jpeg",      
+  "/logos/manas.jpeg", 
+  "/logos/varise.jpeg",
+  "/logos/iste logo.png"
+];
 
 const SPACE_BG = "starsbg.jpg";
 
@@ -65,7 +77,30 @@ const Workshops = () => {
     setLoading((prev) => ({ ...prev, [index]: true }));
 
     try {
-      const res = await registerForEvent(regNo, eventName);
+      const isAlreadyRegistered = !!registered[index];
+
+      if (isAlreadyRegistered) {
+        const confirmUnselect = window.confirm(
+          "Unselect this workshop? This will remove your registration."
+        );
+        if (!confirmUnselect) return;
+
+        await unregisterWorkshop(regNo, eventName);
+
+        setRegistered((prev) => {
+          const updated = { ...prev };
+          delete updated[index];
+          if (userKey) {
+            localStorage.setItem(userKey, JSON.stringify(updated));
+          }
+          return updated;
+        });
+
+        alert("Workshop unselected.");
+        return;
+      }
+
+      await registerForEvent(regNo, eventName);
 
       setRegistered((prev) => {
         const updated = { ...prev, [index]: true };
@@ -80,8 +115,12 @@ const Workshops = () => {
     } catch (err) {
       const errorMessage = err.message || "Selection failed";
       if (errorMessage.toLowerCase().includes("bundle") || errorMessage.toLowerCase().includes("payment")) {
-        const confirmPay = window.confirm(`${errorMessage}\n\nWould you like to go to the payment page now?`);
-        if (confirmPay) navigate("/payment");
+        const goToPayment = window.confirm(
+          `${errorMessage}. Would you like to go to the Profile page now?`
+        );
+        if (goToPayment) {
+          navigate("/profile");
+        }
       } else {
         alert(errorMessage);
       }
@@ -95,64 +134,71 @@ const Workshops = () => {
       title: "Machine Learning",
       date: "20th - 21st Jan 2026",
       club: "ISTE",
-      img: "https://picsum.photos/id/1011/400/250",
+      img: partners[9],
       description: "Hands-on ML workflows: data prep, model training, and deployment." 
     },
     {
       title: "XR Forge: VR Game Development",
       date: "20th - 21st Jan 2026",
       club: "Project VARISE",
-      img: "https://picsum.photos/id/1025/400/250",
+      img: partners[8],
       description: "Build an interactive VR mini-game using Unity and XR tooling."
     },
     {
       title: "The Reward Loop - The key to intelligence",
       date: "20th Jan 2026",
       club: "Project MANAS",
-      img: "https://picsum.photos/id/1005/400/250",
+      img: partners[7],
       description: "Explore reinforcement learning principles and practical experiments." 
     },
     {
       title: "AI-Driven Generative Design System Using StyleGAN3",
       date: "21st - 22nd Jan 2026",
       club: "ACM Manipal",
-      img: "https://picsum.photos/id/1039/400/250",
+      img: partners[6],
       description: "Generate high-fidelity designs with StyleGAN3 and refine pipelines." 
     },
     {
       title: "Introduction to Cloud through AWS",
       date: "22nd -23rd Jan 2026",
       club: "AWS Cloud Club",
-      img: "https://picsum.photos/id/1043/400/250",
+      img: partners[5],
       description: "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns." 
     },
     {
       title: "MarketMind-AI-Powered Market Intelligence",
       date: "22nd - 23rd Jan 2026",
       club: "Finova",
-      img: "https://picsum.photos/id/1050/400/250",
+      img: partners[4],
       description: "Use AI to extract insights from market data and build dashboards." 
     },
     {
       title: "App Dev in Flutter",
       date: "23rd Jan - 24th Jan 2026",
       club: "ISTExADG",
-      img: "https://picsum.photos/id/1062/400/250",
+      img: partners[3],
       description: "Create cross-platform UI and state management with Flutter." 
     },
     {
       title: "OpenCV Workshop",
       date: "24th Jan 2026",
       club: "RUGVED",
-      img: "https://picsum.photos/id/1074/400/250",
+      img: partners[2],
       description: "Hands-on image processing and simple CV pipelines with OpenCV." 
     },
     {
       title: "Docker and Kubernetes",
       date: "20th - 21st Jan 2026",
       club: "MIST",
-      img: "https://picsum.photos/id/1084/400/250",
+      img: partners[1],
       description: "Build and connect embedded prototypes; sensors, actuators, and cloud." 
+    },
+    {
+      title: "Stargazing and Astronomy",
+      date: "Soon to be announced",
+      club: "Astronomy Club",
+      img: partners[0],
+      description: "Learn the basics of stargazing, constellations, and telescope usage."
     }
   ];
 
@@ -184,15 +230,6 @@ const Workshops = () => {
           <h1 className="text-white font-['Instrument_Serif'] text-6xl my-2">
             Workshops
           </h1>
-          
-          {hasRegisteredAny && (
-            <button
-              onClick={() => navigate("/payment")}
-              className="mt-6 px-10 py-3 bg-gradient-to-r from-yellow-500 to-orange-600 text-white font-bold rounded-full shadow-[0_0_20px_rgba(234,179,8,0.5)] hover:shadow-[0_0_40px_rgba(234,179,8,0.8)] transition-all duration-300 transform hover:scale-105"
-            >
-              Pay Now to Confirm
-            </button>
-          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto px-6 mb-20">
@@ -219,6 +256,9 @@ const Workshops = () => {
                 <div className="text-sm leading-relaxed mb-6">
                   {workshop.description}
                 </div>
+                <div className="text-sm leading-relaxed mb-6 font-bold">
+                  Club/Student Project: {workshop.club}
+                </div>
 
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/10">
                   <div className="text-blue-400 font-bold">
@@ -227,17 +267,19 @@ const Workshops = () => {
 
                   <button
                     onClick={() => handleRegister(idx)}
-                    disabled={isLoading || (isUserLoggedIn && isAlreadyRegistered)}
+                    disabled={isLoading}
                     className={`
                       px-8 py-2 rounded-full text-white font-medium transition-all duration-300
                       ${isUserLoggedIn && isAlreadyRegistered 
-                          ? "bg-green-600/20 text-green-400 border border-green-500/50 cursor-default" 
+                          ? "bg-green-600/20 text-green-400 border border-green-500/50" 
                           : "bg-blue-600 hover:bg-blue-500 shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)]"
                       }
                       ${isLoading ? "opacity-50 cursor-wait" : ""}
                     `}
                   >
-                    {isLoading ? "..." : (isUserLoggedIn && isAlreadyRegistered ? "✓ Selected" : "Select")}
+                    {isLoading
+                      ? "..."
+                      : (isUserLoggedIn && isAlreadyRegistered ? "✓ Selected — Unselect" : "Select")}
                   </button>
                 </div>
               </div>

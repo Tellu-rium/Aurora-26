@@ -89,7 +89,7 @@ export const loginUser = async (req, res) => {
 const validEvents = [
     "workshop1", "workshop2", "workshop3",
     "workshop4", "workshop5", "workshop6",
-    "workshop7", "workshop8",
+    "workshop7", "workshop8", "workshop9", "workshop10",
     "hackathon", "ctf_only", "speaker"
 ];
 
@@ -111,7 +111,18 @@ export const addEventByRegNo = async (req, res) => {
         }
 
         // BUSINESS LOGIC: Validate payment and registration requirements
-        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6', 'workshop7', 'workshop8'];
+        const workshopKeys = [
+            "workshop1",
+            "workshop2",
+            "workshop3",
+            "workshop4",
+            "workshop5",
+            "workshop6",
+            "workshop7",
+            "workshop8",
+            "workshop9",
+            "workshop10",
+        ];
 
         // SPEAKER EVENT: Always FREE - no payment required
         if (event === 'speaker') {
@@ -128,7 +139,7 @@ export const addEventByRegNo = async (req, res) => {
             // Check if user paid for workshops bundle
             if (!user.workshops_paid) {
                 return res.status(403).json({ 
-                    message: "You must purchase the workshops bundle first (₹2999 for all 6 workshops + CTF access)" 
+                    message: "Workshop access requires payment. Please complete payment from the profile page to register for workshops." 
                 });
             }
             
@@ -149,8 +160,16 @@ export const addEventByRegNo = async (req, res) => {
                     message: "You already have CTF access"
                 });
             }
+            if (user.ctf_paid) {
+                user.ctf = true;
+                await user.save();
+                return res.status(200).json({
+                    message: "Successfully registered for CTF",
+                    user
+                });
+            }
             return res.status(403).json({ 
-                message: "CTF requires payment (₹399 per team or included in workshops bundle)" 
+                message: "CTF access requires payment. Please complete payment first from the Profile page." 
             });
         }
 
@@ -164,6 +183,67 @@ export const addEventByRegNo = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
+
+export const removeWorkshopByRegNo = async (req, res) => {
+    try {
+        const { regNo, event } = req.body;
+
+        if (!regNo || !event) {
+            return res.status(400).json({
+                message: "regNo and event are required"
+            });
+        }
+
+        const workshopKeys = [
+            "workshop1",
+            "workshop2",
+            "workshop3",
+            "workshop4",
+            "workshop5",
+            "workshop6",
+            "workshop7",
+            "workshop8",
+            "workshop9",
+            "workshop10",
+        ];
+
+        if (!workshopKeys.includes(event)) {
+            return res.status(400).json({
+                message: "Only workshops can be unregistered"
+            });
+        }
+
+        const user = await User.findOne({ regNo });
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // If already not registered, treat as success (idempotent)
+        if (!user[event]) {
+            return res.status(200).json({
+                message: `${event} was not registered`,
+                user
+            });
+        }
+
+        user[event] = false;
+        await user.save();
+
+        return res.status(200).json({
+            message: `Successfully unregistered from ${event}`,
+            user
+        });
+
+    } catch (error) {
+        console.error("removeWorkshopByRegNo error:", error);
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
+};
+
 
 export const getUsersByEvent = async (req, res) => {
   try {
