@@ -531,7 +531,7 @@ function PrizePodium() {
             bg="bg-gradient-to-t from-yellow-400/95 to-yellow-200/95"
             label="1st"
             prize="₹8,000"
-            delay="150ms"
+            delay="0ms"
             text="text-yellow-200"
           />
 
@@ -541,7 +541,7 @@ function PrizePodium() {
             bg="bg-gradient-to-t from-amber-700/95 to-amber-500/95"
             label="3rd"
             prize="₹3,000"
-            delay="300ms"
+            delay="0ms"
             text="text-amber-500"
           />
         </div>
