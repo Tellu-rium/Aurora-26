@@ -77,7 +77,7 @@ export const mockWorkshops = [
     description: "Learn to protect digital assets",
   },
   {
-    id: "ws-006",
+    id: "ws-007",
     title: "Cybersecurity Basics",
     date: "20-01-2026",
     time: "3:00 PM",
@@ -87,7 +87,7 @@ export const mockWorkshops = [
     description: "Learn to protect digital assets",
   },
   {
-    id: "ws-006",
+    id: "ws-008",
     title: "Cybersecurity Basics",
     date: "20-01-2026",
     time: "3:00 PM",

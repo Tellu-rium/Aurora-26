@@ -65,27 +65,39 @@ export default function HackathonForm(props) {
         if (!teamId) return;
 
         setJoinTeamData([...joinTeamData, userData]);
-        
-        // Reset ID immediately for UX, or keep it if you want them to see what they sent
         setUserData({ teamId: "" }); 
 
         try {
             const res = await sendJoinRequest(teamId, user._id);
-            console.log(res);
             setResponseText(res.message);
             setRequestSent(true);
         } catch (e) {
             console.log(e.message);
             setResponseText(e.message);
-            setRequestSent(true); // Show error message
+            setRequestSent(true); 
         }
     }
 
     // --- Shared Styles ---
-    const inputContainerStyle = "relative group";
-    const iconStyle = "absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-400 transition-colors";
-    const inputStyle = "w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all";
-    const labelStyle = "block text-sm font-medium text-gray-300 mb-1.5 ml-1";
+    const inputContainerStyle = "relative group space-y-2";
+    
+    // Increased opacity on the background (bg-zinc-900/70) for better visibility
+    const inputStyle = `
+        w-full 
+        bg-zinc-900/70 backdrop-blur-sm
+        border border-white/10 
+        rounded-xl 
+        py-3.5 pl-12 pr-4 
+        text-white 
+        placeholder:text-gray-500 
+        focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 
+        transition-all shadow-inner
+    `;
+    
+    // Icon color logic
+    const iconStyle = "absolute left-4 top-[2.6rem] text-gray-500 group-focus-within:text-blue-400 transition-colors pointer-events-none";
+    
+    const labelStyle = "block text-sm font-medium text-gray-200 ml-1";
 
     return (
         <div className="w-full animate-fade-in">
@@ -94,22 +106,20 @@ export default function HackathonForm(props) {
                     onSubmit={handleFormSubmit}
                     className="flex flex-col gap-6"
                 >
-                    {/* Header is handled by parent, focusing on form fields */}
-                    
                     {/* Visibility Switch */}
-                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
-                        <div className="flex flex-col">
-                            <span className="text-sm font-medium text-white">Team Visibility</span>
+                    <div className="bg-zinc-900/60 backdrop-blur-md border border-white/10 rounded-2xl p-5 flex items-center justify-between shadow-lg">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-base font-medium text-white">Team Visibility</span>
                             <span className="text-xs text-gray-400">Controls who can see your team</span>
                         </div>
 
-                        <div className="flex items-center bg-black/30 rounded-lg p-1 border border-white/5">
+                        <div className="flex items-center bg-black/40 rounded-lg p-1.5 border border-white/5">
                             <button
                                 type="button"
                                 onClick={() => setVisibility("public")}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-300 ${
                                     visibility === "public" 
-                                    ? "bg-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]" 
+                                    ? "bg-emerald-500/20 text-emerald-400 shadow-sm border border-emerald-500/20" 
                                     : "text-gray-500 hover:text-gray-300"
                                 }`}
                             >
@@ -119,9 +129,9 @@ export default function HackathonForm(props) {
                             <button
                                 type="button"
                                 onClick={() => setVisibility("private")}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-300 ${
                                     visibility === "private" 
-                                    ? "bg-indigo-500/20 text-indigo-400 shadow-[0_0_10px_rgba(99,102,241,0.2)]" 
+                                    ? "bg-indigo-500/20 text-indigo-400 shadow-sm border border-indigo-500/20" 
                                     : "text-gray-500 hover:text-gray-300"
                                 }`}
                             >
@@ -134,7 +144,6 @@ export default function HackathonForm(props) {
                     {/* Team Name */}
                     <div className={inputContainerStyle}>
                         <label className={labelStyle}>Team Name</label>
-                        <Users size={18} className={iconStyle} />
                         <input
                             type="text"
                             name="teamName"
@@ -143,31 +152,32 @@ export default function HackathonForm(props) {
                             placeholder="e.g. Quantum Coders"
                             className={inputStyle}
                         />
+                        <Users size={18} className={iconStyle} />
                     </div>
 
                     {/* Description */}
                     <div className={inputContainerStyle}>
                         <label className={labelStyle}>Description</label>
-                        <AlignLeft size={18} className={iconStyle} />
                         <textarea
                             name="description"
                             value={formValue.description}
                             onChange={handleInputChange}
                             placeholder="What is your team building? (Brief description)"
                             rows={3}
-                            className={`${inputStyle} resize-none`}
+                            className={`${inputStyle} resize-none pl-12 pt-3.5`} 
                         />
+                        <AlignLeft size={18} className="absolute left-4 top-[2.4rem] text-gray-500 group-focus-within:text-blue-400 transition-colors pointer-events-none" />
                     </div>
 
                     {/* Submit Button */}
                     <button
                         type="submit"
                         className="mt-2 w-full group relative flex items-center justify-center gap-2 
-                                   bg-gradient-to-r from-blue-600 to-indigo-600 
-                                   hover:from-blue-500 hover:to-indigo-500
-                                   text-white font-semibold py-3.5 rounded-xl 
-                                   shadow-[0_0_20px_rgba(37,99,235,0.3)] 
-                                   hover:shadow-[0_0_25px_rgba(37,99,235,0.5)]
+                                   bg-blue-600
+                                   hover:bg-blue-500
+                                   text-white font-bold py-4 rounded-xl 
+                                   shadow-[0_4px_20px_rgba(37,99,235,0.4)] 
+                                   hover:shadow-[0_4px_25px_rgba(37,99,235,0.6)]
                                    hover:-translate-y-0.5 transition-all duration-200"
                     >
                         <span>Create Team</span>
@@ -179,31 +189,31 @@ export default function HackathonForm(props) {
                     onSubmit={handleJoinSubmit} 
                     className="flex flex-col gap-6"
                 >
-                    <div className="text-center mb-2">
-                        <h2 className="text-xl font-semibold text-white">Join Existing Team</h2>
-                        <p className="text-sm text-gray-400 mt-1">
+                    <div className="text-center mb-4">
+                        <h2 className="text-2xl font-bold text-white mb-2">Join Existing Team</h2>
+                        <p className="text-sm text-gray-400">
                             Enter the unique Team ID provided by the team lead.
                         </p>
                     </div>
 
                     <div className={inputContainerStyle}>
                         <label className={labelStyle}>Team ID</label>
-                        <Hash size={18} className={iconStyle} />
                         <input 
                             type="text" 
                             autoComplete="off" 
-                            placeholder="e.g. tm_12345678" 
+                            placeholder="e.g. TEAM-NAXXWD" 
                             name="teamId" 
                             value={userData.teamId} 
                             onChange={handleJoinUserInputChange}
-                            className={`${inputStyle} text-center tracking-wider font-mono`}
+                            className={`${inputStyle} text-center tracking-wider font-mono pl-4`} // Centered text for ID
                         />
+                         {/* <Hash size={18} className={iconStyle} /> - Removed icon for centered text look if preferred, or keep it */}
                     </div>
 
                     {requestSent && (
-                        <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 p-3 rounded-xl animate-fade-in">
-                            <CheckCircle size={18} />
-                            <span className="text-sm font-medium">{responseText || "Request sent!"}</span>
+                        <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 p-4 rounded-xl animate-fade-in">
+                            <CheckCircle size={20} />
+                            <span className="text-sm font-semibold">{responseText || "Request sent successfully!"}</span>
                         </div>
                     )}
 
@@ -212,7 +222,7 @@ export default function HackathonForm(props) {
                         disabled={!userData.teamId}
                         className="w-full group relative flex items-center justify-center gap-2 
                                    bg-white text-black hover:bg-gray-200
-                                   font-bold py-3.5 rounded-xl 
+                                   font-bold py-4 rounded-xl 
                                    disabled:opacity-50 disabled:cursor-not-allowed
                                    shadow-[0_0_20px_rgba(255,255,255,0.1)] 
                                    hover:shadow-[0_0_25px_rgba(255,255,255,0.2)]

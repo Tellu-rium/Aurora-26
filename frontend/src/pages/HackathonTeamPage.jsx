@@ -54,9 +54,7 @@ export default function HackathonTeamPage() {
         if (token) {
           const res = await getUserByToken(token);
           if (mounted && res.user) setUser(res.user);
-          console.log("Fetched user by token for", res.user);
           const teamRes = await getUserTeamByEmail(res.user.email);
-          console.log(teamRes);
           setTeam(teamRes.team);
         }
       } catch (e) {
