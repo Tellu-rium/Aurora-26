@@ -58,6 +58,7 @@ import { CtfProvider } from './utils/CtfContext';
 import HackathonInfo from './pages/HackathonInfo';
 import HackathonTeamPage from './pages/HackathonTeamPage';
 import path from 'path';
+import Chatbot from './components/Chatbot.jsx';
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -162,6 +163,7 @@ function App() {
   return (
     <AuthProvider>
       <CtfProvider>
+        <Chatbot />
         <RouterProvider router={router} />
       </CtfProvider>
     </AuthProvider>

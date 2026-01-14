@@ -1,4 +1,4 @@
-export const workshopsContainers = [
+export const mockWorkshops = [
     {
       title: "Machine Learning",
       date: "20th - 21st Jan 2026",
@@ -67,107 +67,8 @@ export const workshopsContainers = [
 // ----------------- Compatibility exports -----------------
 // Some pages import these names from '@/data/mockData'. Keep them exported.
 
-export const mockWorkshops = [
-  {
-    id: "ws-001",
-    title: "Web Development Fundamentals",
-    date: "19-01-2026",
-    time: "10:00 AM",
-    speaker: "Pranav Kumar",
-    capacity: 50,
-    registrations: 42,
-    description: "Learn the basics of HTML, CSS, and JavaScript",
-  },
-  {
-    id: "ws-002",
-    title: "React & Modern Frontend",
-    date: "20-01-2026",
-    time: "2:00 PM",
-    speaker: "Abhinav Kumar",
-    capacity: 40,
-    registrations: 38,
-    description: "Build dynamic web apps with React",
-  },
-  {
-    id: "ws-003",
-    title: "Cloud Computing Essentials",
-    date: "21-01-2026",
-    time: "11:00 AM",
-    speaker: "Prayatshu Misra",
-    capacity: 35,
-    registrations: 28,
-    description: "Introduction to AWS and cloud services",
-  },
-  {
-    id: "ws-004",
-    title: "Cybersecurity Basics",
-    date: "20-01-2026",
-    time: "3:00 PM",
-    speaker: "Prayatshu Misra",
-    capacity: 45,
-    registrations: 45,
-    description: "Learn to protect digital assets",
-  },
-  {
-    id: "ws-005",
-    title: "Cybersecurity Basics",
-    date: "20-01-2026",
-    time: "3:00 PM",
-    speaker: "Prayatshu Misra",
-    capacity: 45,
-    registrations: 45,
-    description: "Learn to protect digital assets",
-  },
-  {
-    id: "ws-006",
-    title: "Cybersecurity Basics",
-    date: "20-01-2026",
-    time: "3:00 PM",
-    speaker: "Prayatshu Misra",
-    capacity: 45,
-    registrations: 45,
-    description: "Learn to protect digital assets",
-  },
-  {
-    id: "ws-007",
-    title: "Cybersecurity Basics",
-    date: "20-01-2026",
-    time: "3:00 PM",
-    speaker: "Prayatshu Misra",
-    capacity: 45,
-    registrations: 45,
-    description: "Learn to protect digital assets",
-  },
-  {
-    id: "ws-008",
-    title: "Cybersecurity Basics",
-    date: "20-01-2026",
-    time: "3:00 PM",
-    speaker: "Prayatshu Misra",
-    capacity: 45,
-    registrations: 45,
-    description: "Learn to protect digital assets",
-  },
-];
-
-export const mockEvents = [
-  {
-    id: "ctf",
-    type: "ctf",
-    title: "CTF",
-    date: "2026-01-21",
-    maxCapacity: 200,
-    description: "Capture the Flag (team size 1-2).",
-  },
-  {
-    id: "hackathon",
-    type: "hackathon",
-    title: "Hackathon",
-    date: "2026-01-20",
-    maxCapacity: 150,
-    description: "24-hour team hackathon.",
-  },
-];
+  // export const mockWorkshops = [
+  // ];
 
 export const mockUser = []
 

@@ -1,5 +1,4 @@
-import React from "react";
-import { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import CountdownTimer from "../components/CountdownTimer";
 import Timeline from "../components/Timeline";
 import PartnersCarousel from "../components/PartnersCarousel";
@@ -107,7 +106,7 @@ const Home = () => {
         </h1>
 
         <p className="font-medium text-xl md:text-3xl text-blue-100 mt-6 mb-12 relative z-20 tracking-wide">
-          MIT’s biggest techweek.
+          MIT’s biggest flagship techweek.
         </p>
 
         <button
