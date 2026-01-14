@@ -51,7 +51,7 @@ export default function HackathonTeamPage() {
 		return ()=>{mounted=false;};
     },[ctxUser]);
 
-	if(team) return <TeamDashboard team={team} user={user}/>
+	if(team) return <TeamDashboard user={user}/>
 
 	return (
 		<div className="relative min-h-screen w-full bg-black overflow-hidden">

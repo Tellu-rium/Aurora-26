@@ -624,7 +624,7 @@ export const rejectRequest = async (req, res) => {
     }
 
     await Hackathon.updateOne(
-      { _id: teamId },
+      { _id: team._id },
       { $pull: { joinRequests: userId } }
     );
 
