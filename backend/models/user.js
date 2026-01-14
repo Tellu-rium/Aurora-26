@@ -68,15 +68,15 @@ const UserSchema = new Schema({
     },
     workshops_paid: {
         type: Boolean,
-        default: false
+        default: true
     },
     hackathon_paid: {  
         type: Boolean,
-        default: false
+        default: true
     },
     ctf_paid: { 
         type: Boolean,
-        default: false
+        default: true
     },
     speaker: {
         type: Boolean,

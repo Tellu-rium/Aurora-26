@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 import "../App.css";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { getCurrentUser } from "../api/auth.js";
 
 // Define the background image
 const SPACE_BG = "starsbg.jpg";
@@ -50,6 +52,31 @@ function HackathonInfo() {
   const text = "DevSprint";
   const hackthonDate = new Date("2026-01-25");
 
+  // --- Routing and Auth Logic ---
+  const navigate = useNavigate();
+  const [user, setUser] = useState(getCurrentUser());
+
+  useEffect(() => {
+    const handleAuthChange = () => setUser(getCurrentUser());
+    window.addEventListener("authChange", handleAuthChange);
+    window.addEventListener("storage", handleAuthChange);
+    return () => {
+      window.removeEventListener("authChange", handleAuthChange);
+      window.removeEventListener("storage", handleAuthChange);
+    };
+  }, []);
+
+  const handleJoinClick = () => {
+    if (user) {
+      // User is logged in -> Go to Team Management
+      navigate("/hackathon-team");
+    } else {
+      // User is NOT logged in -> Go to Login
+      navigate("/login");
+    }
+  };
+  // ------------------------------
+
   // --- Parallax Background Logic ---
   const bgRef = useRef(null);
 
@@ -88,7 +115,7 @@ function HackathonInfo() {
         {/* Dark Overlay for readability */}
         <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
 
-        {/* --- SPINNING BLOBS (Preserved) --- */}
+        {/* --- SPINNING BLOBS --- */}
         <div
           className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
                w-[2000px] h-fit
@@ -145,6 +172,7 @@ function HackathonInfo() {
 
           <div className="relative flex items-center justify-center my-12">
             <button
+              onClick={handleJoinClick}
               className="group relative z-20 px-12 py-4 rounded-full
           text-white font-bold text-xl md:text-2xl
           bg-linear-to-b from-blue-600 via-blue-800 to-blue-950
@@ -154,9 +182,9 @@ function HackathonInfo() {
           hover:border-2
           hover:border-[rgba(119,116,108,0.8)]
           hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
-          transition-all duration-100 ease-in-out mb-16"
+          transition-all duration-100 ease-in-out mb-16 cursor-pointer"
             >
-              Join Us
+              Manage Team
             </button>
           </div>
         </div>
@@ -269,7 +297,7 @@ function Countdown({ targetDate }) {
           text-center
         "
       >
-        25th Jan 2026 • 8:00 AM – 6:00 PM
+        25th Jan 2026 • 7:00 AM – 7:00 PM
       </div>
     </div>
   );

@@ -1,236 +1,228 @@
 import { useState } from "react";
 import { createTeam, getUserTeamByEmail, sendJoinRequest } from "@/api/hackathon";
+import { Users, Globe, Lock, ArrowRight, CheckCircle, Hash, AlignLeft } from "lucide-react";
 
-export default function HackathonForm(props){
-
+export default function HackathonForm(props) {
     const [requestSent, setRequestSent] = useState(false);
+    const [visibility, setVisibility] = useState("private");
+    const [responseText, setResponseText] = useState("");
 
-    const [visibility,setVisibility]=useState("private");
+    const { mode, user, setTeam } = props;
+    const { email } = user || {};
 
-    const [responseText,setResponseText]=useState("");
-
-    const {mode,user,setTeam} = props;
-    const {email}=user;
-    
     // for creating a team
     const [formValue, setFormValue] = useState({
         teamName: "",
-        // visibility: "",
         description: ""
     });
 
     // for joining a team
     const [userData, setUserData] = useState({
         teamId: "",
-        // userId: ""
     });
 
     const [joinTeamData, setJoinTeamData] = useState([]);
 
-
     // USER TEAM DATA AFTER CREATING A TEAM
     const handleInputChange = (event) => {
-        const {name, value} = event.target;
-        setFormValue((prev) => ({...prev, [name]:value}));
+        const { name, value } = event.target;
+        setFormValue((prev) => ({ ...prev, [name]: value }));
     }
 
     const handleFormSubmit = async (event) => {
         event.preventDefault();
-        if(!formValue.description.trim() || !formValue.teamName.trim()) return;
-        // const duplicate = teamList.find((currTeam) => formValue.teamName.trim() === currTeam.teamName.trim());
-        // if(duplicate) return;
-        setFormValue({teamName: "", description: ""});
-        // setTeamList([...teamList, formValue]);
-        const teamData={
-            teamName : formValue.teamName,
-            email : email,
-            visibility : visibility,
-            description : formValue.description
+        if (!formValue.description.trim() || !formValue.teamName.trim()) return;
+
+        const teamData = {
+            teamName: formValue.teamName,
+            email: email,
+            visibility: visibility,
+            description: formValue.description
         };
-        
-        try 
-        {
-            const result=await createTeam(teamData);
+
+        try {
+            const result = await createTeam(teamData);
             setResponseText(result);
-            // const res=await getUserTeamByEmail
-            // setTeam(await getUserTeamByEmail(email))
-        }catch(e){console.log(e.message);}
-        
-        try{
-            const res=await getUserTeamByEmail(email);
-            console.log(res.team);
+            setFormValue({ teamName: "", description: "" });
+        } catch (e) { console.log(e.message); }
+
+        try {
+            const res = await getUserTeamByEmail(email);
             setTeam(res.team);
-        }catch(e){setResponseText(e.message)}
+        } catch (e) { setResponseText(e.message) }
     }
 
 
-    // UPDATES USER DATA FOR JOING A TEAM
+    // UPDATES USER DATA FOR JOINING A TEAM
     const handleJoinUserInputChange = (event) => {
-        const {name, value} = event.target;
-        setUserData((prev) => ({...prev, [name]: value}));
+        const { name, value } = event.target;
+        setUserData((prev) => ({ ...prev, [name]: value }));
     }
 
     const handleJoinSubmit = async (event) => {
-        const {teamId} = userData;
+        const { teamId } = userData;
         event.preventDefault();
-        if(!teamId) return;
-        // const duplicate = joinTeamData.find((current) => userData.userId === current.userId);
-        // if(duplicate) return;
-        setUserData({teamId: ""});
-        setJoinTeamData([...joinTeamData, userData]);
+        if (!teamId) return;
 
-        setRequestSent((prev) => true);
-        // setRequestSent(false);
-    
-        try{
-            const res=await sendJoinRequest(teamId,user._id);
+        setJoinTeamData([...joinTeamData, userData]);
+        
+        // Reset ID immediately for UX, or keep it if you want them to see what they sent
+        setUserData({ teamId: "" }); 
+
+        try {
+            const res = await sendJoinRequest(teamId, user._id);
             console.log(res);
             setResponseText(res.message);
-        } catch(e){
+            setRequestSent(true);
+        } catch (e) {
             console.log(e.message);
             setResponseText(e.message);
+            setRequestSent(true); // Show error message
         }
     }
 
-    return(
-        <>
+    // --- Shared Styles ---
+    const inputContainerStyle = "relative group";
+    const iconStyle = "absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-400 transition-colors";
+    const inputStyle = "w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all";
+    const labelStyle = "block text-sm font-medium text-gray-300 mb-1.5 ml-1";
+
+    return (
+        <div className="w-full animate-fade-in">
             {mode === "create" ? (
-                <section className="flex justify-center mt-12 w-full">
-                    <form
-                        onSubmit={handleFormSubmit}
-                        className="w-full max-w-md rounded-3xl bg-white/90 backdrop-blur-xl
-                                border border-gray-200 px-8 py-10 flex flex-col gap-7
-                                shadow-xl shadow-black/5"
-                    >
-                        {/* Header */}
-                        <div className="text-center space-y-1">
-                        <h2 className="text-2xl font-semibold text-gray-900">
-                            Create a Team
-                        </h2>
-                        <p className="text-sm text-gray-500">
-                            Set up your team and invite others to collaborate
-                        </p>
+                <form
+                    onSubmit={handleFormSubmit}
+                    className="flex flex-col gap-6"
+                >
+                    {/* Header is handled by parent, focusing on form fields */}
+                    
+                    {/* Visibility Switch */}
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
+                        <div className="flex flex-col">
+                            <span className="text-sm font-medium text-white">Team Visibility</span>
+                            <span className="text-xs text-gray-400">Controls who can see your team</span>
                         </div>
 
-                        {/* Visibility Toggle */}
-                        <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">
-                        <span className="text-sm font-medium text-gray-600">
-                            Team Visibility
-                        </span>
-
-                        <div className="flex items-center gap-3">
-                            <span className={`text-xs font-medium transition ${
-                            visibility === "public" ? "text-green-600" : "text-gray-400"
-                            }`}>
-                            Public
-                            </span>
-
+                        <div className="flex items-center bg-black/30 rounded-lg p-1 border border-white/5">
                             <button
-                            type="button"
-                            role="switch"
-                            aria-checked={visibility === "private"}
-                            onClick={() =>
-                                setVisibility(v => (v === "public" ? "private" : "public"))
-                            }
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full
-                                transition-colors duration-300
-                                ${visibility === "private" ? "bg-purple-600" : "bg-green-600"}
-                            `}
+                                type="button"
+                                onClick={() => setVisibility("public")}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${
+                                    visibility === "public" 
+                                    ? "bg-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]" 
+                                    : "text-gray-500 hover:text-gray-300"
+                                }`}
                             >
-                            <span
-                                className={`inline-block h-4 w-4 rounded-full bg-white shadow
-                                transition-transform duration-300
-                                ${visibility === "private" ? "translate-x-6" : "translate-x-1"}
-                                `}
-                            />
+                                <Globe size={14} />
+                                Public
                             </button>
-
-                            <span className={`text-xs font-medium transition ${
-                            visibility === "private" ? "text-purple-600" : "text-gray-400"
-                            }`}>
-                            Private
-                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setVisibility("private")}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-300 ${
+                                    visibility === "private" 
+                                    ? "bg-indigo-500/20 text-indigo-400 shadow-[0_0_10px_rgba(99,102,241,0.2)]" 
+                                    : "text-gray-500 hover:text-gray-300"
+                                }`}
+                            >
+                                <Lock size={14} />
+                                Private
+                            </button>
                         </div>
-                        </div>
+                    </div>
 
-                        {/* Inputs */}
-                        <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-1">
-                            <label className="text-sm font-medium text-gray-600">
-                            Team Name
-                            </label>
-                            <input
+                    {/* Team Name */}
+                    <div className={inputContainerStyle}>
+                        <label className={labelStyle}>Team Name</label>
+                        <Users size={18} className={iconStyle} />
+                        <input
                             type="text"
                             name="teamName"
                             value={formValue.teamName}
                             onChange={handleInputChange}
-                            placeholder="Enter team name"
-                            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm
-                                        focus:outline-none focus:ring-2 focus:ring-indigo-500/40
-                                        focus:border-indigo-500 transition"
-                            />
-                        </div>
+                            placeholder="e.g. Quantum Coders"
+                            className={inputStyle}
+                        />
+                    </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-sm font-medium text-gray-600">
-                            Description
-                            </label>
-                            <input
-                            type="text"
+                    {/* Description */}
+                    <div className={inputContainerStyle}>
+                        <label className={labelStyle}>Description</label>
+                        <AlignLeft size={18} className={iconStyle} />
+                        <textarea
                             name="description"
                             value={formValue.description}
                             onChange={handleInputChange}
-                            placeholder="What is your team about?"
-                            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm
-                                        focus:outline-none focus:ring-2 focus:ring-indigo-500/40
-                                        focus:border-indigo-500 transition"
-                            />
-                        </div>
-                        </div>
+                            placeholder="What is your team building? (Brief description)"
+                            rows={3}
+                            className={`${inputStyle} resize-none`}
+                        />
+                    </div>
 
-                        {/* Submit */}
-                        <button
+                    {/* Submit Button */}
+                    <button
                         type="submit"
-                        className="mt-4 w-full rounded-xl bg-gradient-to-r
-                                    from-indigo-600 to-purple-600
-                                    py-2.5 text-sm font-semibold text-white
-                                    hover:scale-[1.02] hover:shadow-lg
-                                    transition-all duration-300"
-                        >
-                        Create Team
-                        </button>
-                    </form>
-                    </section>
-                ) : (
-                <section className="flex justify-center w-full mt-10">
-                    <form onSubmit={handleJoinSubmit} className="w-full max-w-md bg-white border-gray-200 rounded-xl px-8 py-10 flex flex-col gap-6 shadow-sm">
-                        <h2 className="text-xl font-semibold text-gray-800 text-center">
-                            Join a Team
-                        </h2>
+                        className="mt-2 w-full group relative flex items-center justify-center gap-2 
+                                   bg-gradient-to-r from-blue-600 to-indigo-600 
+                                   hover:from-blue-500 hover:to-indigo-500
+                                   text-white font-semibold py-3.5 rounded-xl 
+                                   shadow-[0_0_20px_rgba(37,99,235,0.3)] 
+                                   hover:shadow-[0_0_25px_rgba(37,99,235,0.5)]
+                                   hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                        <span>Create Team</span>
+                        <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                    </button>
+                </form>
+            ) : (
+                <form 
+                    onSubmit={handleJoinSubmit} 
+                    className="flex flex-col gap-6"
+                >
+                    <div className="text-center mb-2">
+                        <h2 className="text-xl font-semibold text-white">Join Existing Team</h2>
+                        <p className="text-sm text-gray-400 mt-1">
+                            Enter the unique Team ID provided by the team lead.
+                        </p>
+                    </div>
 
-                        {/* <div className="flex flex-col gap-1">
-                            <label className="text-sm text-gray-600">User ID : </label>
-                            <input type="text" autoComplete="off" placeholder="Enter User ID" name="userId" value={userData.userId} onChange={handleJoinUserInputChange}
-                                   className="border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
-                        </div> */}
+                    <div className={inputContainerStyle}>
+                        <label className={labelStyle}>Team ID</label>
+                        <Hash size={18} className={iconStyle} />
+                        <input 
+                            type="text" 
+                            autoComplete="off" 
+                            placeholder="e.g. tm_12345678" 
+                            name="teamId" 
+                            value={userData.teamId} 
+                            onChange={handleJoinUserInputChange}
+                            className={`${inputStyle} text-center tracking-wider font-mono`}
+                        />
+                    </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-sm text-gray-600">Team ID : </label>
-                            <input type="text" autoComplete="off" placeholder="Enter Team ID" name="teamId" value={userData.teamId} onChange={handleJoinUserInputChange}
-                                   className="border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300"/>
+                    {requestSent && (
+                        <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 p-3 rounded-xl animate-fade-in">
+                            <CheckCircle size={18} />
+                            <span className="text-sm font-medium">{responseText || "Request sent!"}</span>
                         </div>
+                    )}
 
-                        {requestSent && (
-                            <span className="text-green-600 text-md text-center  font-medium">
-                                {/* Request has been sent successsfully !! */}
-                                {responseText}
-                            </span>
-                        )}
-
-                        <button type="submit" className="mt-4 bg-gray-900 text-white py-2 rounded-xl text-sm font-medium hover:bg-gray-800 transition">Send Request</button>
-                    </form>
-                </section>
+                    <button 
+                        type="submit" 
+                        disabled={!userData.teamId}
+                        className="w-full group relative flex items-center justify-center gap-2 
+                                   bg-white text-black hover:bg-gray-200
+                                   font-bold py-3.5 rounded-xl 
+                                   disabled:opacity-50 disabled:cursor-not-allowed
+                                   shadow-[0_0_20px_rgba(255,255,255,0.1)] 
+                                   hover:shadow-[0_0_25px_rgba(255,255,255,0.2)]
+                                   hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                        Send Join Request
+                        <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                    </button>
+                </form>
             )}
-        </>
+        </div>
     )   
 }

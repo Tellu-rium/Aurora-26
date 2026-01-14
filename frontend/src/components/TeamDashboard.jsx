@@ -1,5 +1,7 @@
 import { approveRequest, checkLeader, getUserTeamByEmail, rejectRequest } from "@/api/hackathon";
 import { useEffect, useState } from "react";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 export default function TeamDashboard(props) {
 
@@ -75,6 +77,8 @@ export default function TeamDashboard(props) {
     }
     
     return (
+        <>
+        <Navbar />
             <div className="w-full h-full bg-black text-white flex flex-col items-center gap-12 justify-center px-4 py-20">
                 <div className="w-full max-w-xl bg-white text-black rounded-xl p-6">
                     {
@@ -168,5 +172,7 @@ export default function TeamDashboard(props) {
                     </div>
                 }
             </div>
+            <Footer />
+            </>
     );
 }
