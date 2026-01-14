@@ -38,6 +38,7 @@ import CTF from './pages/CtfPage';
 import CtfRegisterPage from './pages/CtfRegisterPage';
 import CtfPaymentPage from './pages/CtfPaymentPage';
 import CtfConfirmation from './components/CtfConfirmation';
+import NotFound from './pages/NotFound';
 
 // Import pages
 import Home from './pages/Home';
@@ -156,6 +157,10 @@ const router = createBrowserRouter([
   {
     path: "/sponsors",
     element: <SponserPage />
+  },
+  {
+    path: "*",
+    element: <NotFound />
   }
 ]);
 
