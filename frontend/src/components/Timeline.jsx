@@ -4,38 +4,31 @@ import React, { useState, useEffect } from 'react';
 const events = [
   { 
     id: 1, 
-    date: "19th January", 
-    title: "Linux workshop", 
-    desc: "Learn Linux commands and linux ricing",
+    date: "19th Jan", 
+    title: "Aparna Debnath - Speaker Session", 
+    desc: "A real journey from engineering to global finance — skills, mindset, and career clarity.",
     image: "https://www.freeiconspng.com/uploads/earth-png-33.png" // Earth
   },
   { 
     id: 2, 
-    date: "20th January", 
-    title: "Generative AI workshop", 
-    desc: "Deep dive into AI and Machine Learning with hands on project.",
+    date: "20th Jan - 24th Jan", 
+    title: "Workshops", 
+    desc: "Hands-on workshops led by experts to build practical, industry-ready skills.",
     image: "https://www.pngplay.com/wp-content/uploads/13/Neptune-PNG-Pic-Background.png"
   },
   { 
     id: 3, 
-    date: "21st January", 
-    title: "Hackathon", 
-    desc: "48-hour non-stop coding marathon begins.",
+    date: "21st Jan - 22nd Jan", 
+    title: "AuroraCTF", 
+    desc: "30 hours. Your objective: pwn everything. Cryptography, Reverse Engineering, Web Exploitation.",
     image: "https://www.pngplay.com/wp-content/uploads/13/Saturn-PNG-Clipart-Background.png" 
   },
   { 
     id: 4, 
-    date: "22nd January", 
-    title: "CTF", 
-    desc: "Capture the Flag security challenge.",
+    date: "25th Jan", 
+    title: "DevSprint Hackathon", 
+    desc: "12-hour coding marathon begins. May the best win!",
     image: "https://www.pngplay.com/wp-content/uploads/13/Uranus-Transparent-File.png" 
-  },
-  { 
-    id: 5, 
-    date: "23rd January", 
-    title: "Speaker Session", 
-    desc: "Live session with the speaker.",
-    image: "https://images.unsplash.com/photo-1614313913007-2b4ae8ce32d6?w=400&auto=format&fit=crop&q=60" 
   },
 ];
 
