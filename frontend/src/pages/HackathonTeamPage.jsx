@@ -77,7 +77,9 @@ export default function HackathonTeamPage() {
       if (mounted && currentUser) {
         setUser(currentUser);
         try {
+          // console.log("Loading team for", currentUser.email);
           const teamRes = await getUserTeamByEmail(currentUser.email);
+          // console.log(teamRes);
           if (teamRes.success) setTeam(teamRes.team);
         } catch (e) {
           console.log(e);

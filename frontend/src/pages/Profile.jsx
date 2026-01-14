@@ -343,10 +343,10 @@ export default function Profile() {
                 <PriceRow
                   title="Hackathon"
                   
-                  price="₹200 / team"
+                  price="₹200 / team (Payment will start soon)"
                   verified={!!user.hackathon_paid}
                   pending={!user.hackathon_paid ? getIsSubmitted("hackathon") : false}
-                  onPay={() => openPaymentForm("hackathon")}
+                  // onPay={() => openPaymentForm("hackathon")}
                 />
 
                 <PriceRow

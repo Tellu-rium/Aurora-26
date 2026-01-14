@@ -59,6 +59,7 @@ export default function TeamDashboard(props) {
       const res = await getUserTeamByEmail(user.email);
       if (res.success && res.team) {
         setTeam(res.team);
+        console.log(res.team);
         setDescInput(res.team.description || "");
         if (user && res.team.leader.email === user.email) {
           setIsLeader(true);

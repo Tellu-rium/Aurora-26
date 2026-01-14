@@ -43,6 +43,23 @@ export const createTeam = async (req, res) => {
       return res.json({ success: false, message: "User Not Found" });
     }
 
+    // Require hackathon payment + registration before team management
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then create or join a team.",
+      });
+    }
+
     if (user.team) {
       // Check if the team actually exists (cleanup stale data)
       const staleCheck = await Hackathon.findById(user.team);
@@ -144,6 +161,23 @@ export const teamRequest = async (req, res) => {
     if (!user) {
       return res.json({ success: false, message: "User not found" });
     }
+
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then request to join a team.",
+      });
+    }
+    // console.log(user);
     if (user.team) {
       return res.json({ success: false, message: "You are already in a team" });
     }
@@ -195,6 +229,22 @@ export const joinTeam = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "User not found" });
+
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then join a team.",
+      });
+    }
 
     if (user.team) {
       const userTeam = await Hackathon.findById(user.team);
@@ -254,6 +304,22 @@ export const joinTeamById = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "User not found" });
+
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then join a team.",
+      });
+    }
 
     if (user.team) {
       const userTeam = await Hackathon.findById(user.team);
@@ -338,6 +404,7 @@ export const getUserTeam = async (req, res) => {
       ],
     });
     if (!user) return res.json({ success: false, message: "user not found" });
+    // console.log(user);
     if (!user.team)
       return res.json({
         success: false,
@@ -482,6 +549,22 @@ export const approveRequest = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) {
       return res.json({ success: false, message: "User not found" });
+    }
+
+    // Require hackathon payment + registration for the joining user
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "This user has not completed Hackathon payment and cannot be added to a team.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "This user is not registered for Hackathon and cannot be added to a team.",
+      });
     }
 
     if (user.team) {
