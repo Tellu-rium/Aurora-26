@@ -173,6 +173,28 @@ export const addEventByRegNo = async (req, res) => {
             });
         }
 
+        // HACKATHON: Requires payment
+        if (event === 'hackathon') {
+            if (user.hackathon) {
+                return res.status(400).json({
+                    message: "You are already registered for Hackathon"
+                });
+            }
+
+            if (user.hackathon_paid) {
+                user.hackathon = true;
+                await user.save();
+                return res.status(200).json({
+                    message: "Successfully registered for Hackathon",
+                    user
+                });
+            }
+
+            return res.status(403).json({
+                message: "Hackathon access requires payment. Please complete payment first from the Profile page."
+            });
+        }
+
         // All other events require payment through gateway
         return res.status(403).json({ 
             message: `${event} requires payment. Please complete payment first.` 

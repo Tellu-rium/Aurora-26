@@ -50,13 +50,13 @@ import Register from './pages/Register';
 import ForgotPass from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Workshops from './pages/Workshop';
-import HackathonPage from './pages/HackathonTeamPage'
 import SpeakerPage from './pages/SpeakerPage';
 import SponserPage from './pages/SponsorPage.jsx';
 // Import contexts
 import { AuthProvider } from './utils/AuthContext';
 import { CtfProvider } from './utils/CtfContext';
 import HackathonInfo from './pages/HackathonInfo';
+import HackathonTeamPage from './pages/HackathonTeamPage';
 import path from 'path';
 
 // Layout component with Header and Footer
@@ -143,6 +143,10 @@ const router = createBrowserRouter([
   {
     path: "/hackathon",
     element: <HackathonInfo />
+  },
+  {
+    path: "/hackathon-team",
+    element: <HackathonTeamPage />
   },
   {
     path: "/speakers",
