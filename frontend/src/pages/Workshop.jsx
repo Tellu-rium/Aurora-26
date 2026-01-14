@@ -91,19 +91,70 @@ const Workshops = () => {
   };
 
   const workshopsContainers = [
-    { title: "AI Workshop", date: "1st Feb 2025" },
-    { title: "Web Dev Workshop", date: "28th Jan 2025" },
-    { title: "ML Workshop", date: "27th Jan 2025" },
-    { title: "Cybersecurity Workshop", date: "28th Jan 2025" },
-    { title: "UI/UX Design", date: "29th Jan 2025" },
-    { title: "OpenCV & Robotics", date: "2nd Feb 2025" },
-    { title: "Cloud Computing", date: "3rd Feb 2025" },
-    { title: "Blockchain Basics", date: "4th Feb 2025" },
-  ].map(w => ({
-    ...w,
-    img: "https://picsum.photos/400/250",
-    description: "Master cutting-edge technology with hands-on sessions led by industry experts."
-  }));
+    {
+      title: "Machine Learning",
+      date: "20th - 21st Jan 2026",
+      club: "ISTE",
+      img: "https://picsum.photos/id/1011/400/250",
+      description: "Hands-on ML workflows: data prep, model training, and deployment." 
+    },
+    {
+      title: "XR Forge: VR Game Development",
+      date: "20th - 21st Jan 2026",
+      club: "Project VARISE",
+      img: "https://picsum.photos/id/1025/400/250",
+      description: "Build an interactive VR mini-game using Unity and XR tooling."
+    },
+    {
+      title: "The Reward Loop - The key to intelligence",
+      date: "20th Jan 2026",
+      club: "Project MANAS",
+      img: "https://picsum.photos/id/1005/400/250",
+      description: "Explore reinforcement learning principles and practical experiments." 
+    },
+    {
+      title: "AI-Driven Generative Design System Using StyleGAN3",
+      date: "21st - 22nd Jan 2026",
+      club: "ACM Manipal",
+      img: "https://picsum.photos/id/1039/400/250",
+      description: "Generate high-fidelity designs with StyleGAN3 and refine pipelines." 
+    },
+    {
+      title: "Introduction to Cloud through AWS",
+      date: "22nd -23rd Jan 2026",
+      club: "AWS Cloud Club",
+      img: "https://picsum.photos/id/1043/400/250",
+      description: "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns." 
+    },
+    {
+      title: "MarketMind-AI-Powered Market Intelligence",
+      date: "22nd - 23rd Jan 2026",
+      club: "Finova",
+      img: "https://picsum.photos/id/1050/400/250",
+      description: "Use AI to extract insights from market data and build dashboards." 
+    },
+    {
+      title: "App Dev in Flutter",
+      date: "23rd Jan - 24th Jan 2026",
+      club: "ISTExADG",
+      img: "https://picsum.photos/id/1062/400/250",
+      description: "Create cross-platform UI and state management with Flutter." 
+    },
+    {
+      title: "OpenCV Workshop",
+      date: "24th Jan 2026",
+      club: "RUGVED",
+      img: "https://picsum.photos/id/1074/400/250",
+      description: "Hands-on image processing and simple CV pipelines with OpenCV." 
+    },
+    {
+      title: "Docker and Kubernetes",
+      date: "20th - 21st Jan 2026",
+      club: "MIST",
+      img: "https://picsum.photos/id/1084/400/250",
+      description: "Build and connect embedded prototypes; sensors, actuators, and cloud." 
+    }
+  ];
 
   return (
     <div>

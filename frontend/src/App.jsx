@@ -91,7 +91,7 @@ const router = createBrowserRouter([
         element: <ContactUs />
       },
       {
-        path: "/terms",
+        path: "/termsandconditions",
         element: <TermsAndConditions />
       },
       {

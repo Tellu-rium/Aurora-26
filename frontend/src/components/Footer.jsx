@@ -5,10 +5,14 @@ function Footer() {
   const footerLinks = [
     { name: "Home", path: "/" },
     { name: "CTF", path: "/ctf" },
-    { name: "About Us", path: "/#about" }, // Will navigate to home and look for id="about"
+    { name: "About Us", path: "/about" }, // Will navigate to home and look for id="about"
     { name: "Hackathon", path: "/hackathon" },
     { name: "Speaker", path: "/speakers" },
     { name: "Workshops", path: "/workshops" },
+    { name: "Contact", path: "/contact" },
+    { name: "Refund Policy", path: "/refund" },
+    { name: "Terms & Cond.", path: "/termsandconditions" },
+    { name: "Profile", path: "/profile" },
   ];
 
   return (
@@ -52,9 +56,9 @@ function Footer() {
         <div className="space-y-3 mx-auto sm:mx-0">
           <h3 className="text-white text-xl font-semibold">Get in Touch</h3>
 
-          <p>Manipal, Udupi, Karnataka, IN</p>
-          <p>info@email.com</p>
-          <p>+91 1234567890</p>
+          <p>Manipal, Udupi, Karnataka, India</p>
+          <p>aurora.istemanipal@gmail.com</p>
+          <p>+91-8809795723</p>
 
           <div className="flex gap-4 pt-3 justify-center">
             {/* External links must use <a>, not <Link> */}

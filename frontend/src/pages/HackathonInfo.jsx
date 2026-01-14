@@ -133,9 +133,16 @@ function HackathonInfo() {
 
           <div className="relative flex items-center justify-center my-12">
             <button
-              className="px-8 py-3 rounded-full border border-blue-700
-                   bg-gradient-to-r from-black to-[#1f1c5c]
-                   text-white font-semibold hover:scale-105 transition"
+              className="group relative z-20 px-12 py-4 rounded-full
+          text-white font-bold text-xl md:text-2xl
+          bg-linear-to-b from-blue-600 via-blue-800 to-blue-950
+          shadow-[0_0_30px_rgba(37,99,235,0.6)]
+          border-t border-blue-400/50
+          hover:shadow-[0_0_50px_rgba(98,93,81,0.8)]
+          hover:border-2
+          hover:border-[rgba(119,116,108,0.8)]
+          hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
+          transition-all duration-100 ease-in-out mb-16"
             >
               Join Us
             </button>

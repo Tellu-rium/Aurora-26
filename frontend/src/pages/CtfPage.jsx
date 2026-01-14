@@ -41,7 +41,7 @@ const CtfHomeContent = () => {
 
   useEffect(() => {
     const calculateTimeLeft = () => {
-      const eventDate = new Date('2026-01-19T00:00:00').getTime();
+      const eventDate = new Date('2026-01-21T18:00:00').getTime();
       const now = new Date().getTime();
       const difference = eventDate - now;
 
@@ -260,7 +260,7 @@ const CtfHomeContent = () => {
                 </div>
                 {/* Date Range */}
                 <div className="mt-6 px-4 py-1 bg-blue-900/20 rounded text-blue-200 text-sm font-medium">
-                  Jan 19, 2026
+                  21st Jan 6 PM - 22nd Jan 11:59 PM, 2026
                 </div>
               </div>
 
