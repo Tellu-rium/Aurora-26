@@ -109,7 +109,7 @@ export default function TeamDashboard(props) {
                 </div>
             {
 
-                team?.joinRequests?.length>0 && 
+                (team?.joinRequests?.length>0 && isLeader) && 
                 <div className="flex flex-col w-full max-w-xl bg-zinc-800 text-zinc-200 rounded-xl p-6">
                         <h1 className="w-full text-2xl flex mb-6 flex justify-center">Join Requests</h1>
                             <ul className="flex w-full font-2xl">
