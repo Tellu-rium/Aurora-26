@@ -8,13 +8,13 @@ const partners = [
   "/logos/astro.jpeg",
   "/logos/mist.jpeg",
   "/logos/rugved.jpeg",
-  "/logos/adg.jpeg",        
-  "/logos/finova.jpeg", 
-  "/logos/aws.jpeg", 
-  "/logos/acm.jpeg",      
-  "/logos/manas.jpeg", 
+  "/logos/adg.jpeg",
+  "/logos/finova.jpeg",
+  "/logos/aws.jpeg",
+  "/logos/acm.jpeg",
+  "/logos/manas.jpeg",
   "/logos/varise.jpeg",
-  "/logos/iste logo.png"
+  "/logos/iste logo.png",
 ];
 
 const SPACE_BG = "starsbg.jpg";
@@ -114,7 +114,10 @@ const Workshops = () => {
       alert("Workshop selected!");
     } catch (err) {
       const errorMessage = err.message || "Selection failed";
-      if (errorMessage.toLowerCase().includes("bundle") || errorMessage.toLowerCase().includes("payment")) {
+      if (
+        errorMessage.toLowerCase().includes("bundle") ||
+        errorMessage.toLowerCase().includes("payment")
+      ) {
         const goToPayment = window.confirm(
           `${errorMessage}. Would you like to go to the Profile page now?`
         );
@@ -135,71 +138,82 @@ const Workshops = () => {
       date: "20th - 21st Jan 2026",
       club: "ISTE",
       img: partners[9],
-      description: "Hands-on ML workflows: data prep, model training, and deployment." 
+      description:
+        "Hands-on ML workflows: data prep, model training, and deployment.",
     },
     {
       title: "XR Forge: VR Game Development",
       date: "20th - 21st Jan 2026",
       club: "Project VARISE",
       img: partners[8],
-      description: "Build an interactive VR mini-game using Unity and XR tooling."
+      description:
+        "Build an interactive VR mini-game using Unity and XR tooling.",
     },
     {
       title: "The Reward Loop - The key to intelligence",
       date: "20th Jan 2026",
       club: "Project MANAS",
       img: partners[7],
-      description: "Explore reinforcement learning principles and practical experiments." 
-    },
-    {
-      title: "AI-Driven Generative Design System Using StyleGAN3",
-      date: "21st - 22nd Jan 2026",
-      club: "ACM Manipal",
-      img: partners[6],
-      description: "Generate high-fidelity designs with StyleGAN3 and refine pipelines." 
-    },
-    {
-      title: "Introduction to Cloud through AWS",
-      date: "22nd -23rd Jan 2026",
-      club: "AWS Cloud Club",
-      img: partners[5],
-      description: "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns." 
-    },
-    {
-      title: "MarketMind-AI-Powered Market Intelligence",
-      date: "22nd - 23rd Jan 2026",
-      club: "Finova",
-      img: partners[4],
-      description: "Use AI to extract insights from market data and build dashboards." 
-    },
-    {
-      title: "App Dev in Flutter",
-      date: "23rd Jan - 24th Jan 2026",
-      club: "ISTExADG",
-      img: partners[3],
-      description: "Create cross-platform UI and state management with Flutter." 
-    },
-    {
-      title: "OpenCV Workshop",
-      date: "24th Jan 2026",
-      club: "RUGVED",
-      img: partners[2],
-      description: "Hands-on image processing and simple CV pipelines with OpenCV." 
+      description:
+        "Explore reinforcement learning principles and practical experiments.",
     },
     {
       title: "Docker and Kubernetes",
       date: "20th - 21st Jan 2026",
       club: "MIST",
       img: partners[1],
-      description: "Build and connect embedded prototypes; sensors, actuators, and cloud." 
+      description:
+        "Build and connect embedded prototypes; sensors, actuators, and cloud.",
+    },
+    {
+      title: "Introduction to Cloud through AWS",
+      date: "21st -22nd Jan 2026",
+      club: "AWS Cloud Club",
+      img: partners[5],
+      description:
+        "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns.",
+    },
+    {
+      title: "AI-Driven Generative Design System Using StyleGAN3",
+      date: "22nd - 23rd Jan 2026",
+      club: "ACM Manipal",
+      img: partners[6],
+      description:
+        "Generate high-fidelity designs with StyleGAN3 and refine pipelines.",
+    },
+
+    {
+      title: "MarketMind-AI-Powered Market Intelligence",
+      date: "22nd - 23rd Jan 2026",
+      club: "Finova",
+      img: partners[4],
+      description:
+        "Use AI to extract insights from market data and build dashboards.",
+    },
+    {
+      title: "App Dev in Flutter",
+      date: "23rd Jan - 24th Jan 2026",
+      club: "ISTExADG",
+      img: partners[3],
+      description:
+        "Create cross-platform UI and state management with Flutter.",
+    },
+    {
+      title: "OpenCV Workshop",
+      date: "24th Jan 2026",
+      club: "RUGVED",
+      img: partners[2],
+      description:
+        "Hands-on image processing and simple CV pipelines with OpenCV.",
     },
     {
       title: "Stargazing and Astronomy",
       date: "Soon to be announced",
       club: "Astronomy Club",
       img: partners[0],
-      description: "Learn the basics of stargazing, constellations, and telescope usage."
-    }
+      description:
+        "Learn the basics of stargazing, constellations, and telescope usage.",
+    },
   ];
 
   return (
@@ -218,12 +232,11 @@ const Workshops = () => {
       />
 
       <div className="relative w-full min-h-screen overflow-x-hidden flex pt-32 flex-col items-center my-8 mt-[-20px]">
-        
         {/* --- SPINNING BLOBS --- */}
         <div className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px] w-[2000px] h-fit pointer-events-none z-0">
-            <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-400 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 animate-[spin-slow_40s_linear_infinite]" />
-            <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-600 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 rotate-30 animate-[spin-mid_28s_linear_infinite]" />
-            <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-800 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 rotate-[-20deg] animate-[spin-fast_18s_linear_infinite]" />
+          <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-400 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 animate-[spin-slow_40s_linear_infinite]" />
+          <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-600 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 rotate-30 animate-[spin-mid_28s_linear_infinite]" />
+          <div className="absolute inset-0 m-auto w-[2000px] h-[2000px] bg-blue-800 rounded-[42%_58%_60%_40%/45%_45%_55%_55%] opacity-80 rotate-[-20deg] animate-[spin-fast_18s_linear_infinite]" />
         </div>
 
         <div className="flex flex-col items-center z-20 mb-10 text-center">
@@ -261,17 +274,16 @@ const Workshops = () => {
                 </div>
 
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/10">
-                  <div className="text-blue-400 font-bold">
-                    {workshop.date}
-                  </div>
+                  <div className="text-blue-400 font-bold">{workshop.date}</div>
 
                   <button
                     onClick={() => handleRegister(idx)}
                     disabled={isLoading}
                     className={`
                       px-8 py-2 rounded-full text-white font-medium transition-all duration-300
-                      ${isUserLoggedIn && isAlreadyRegistered 
-                          ? "bg-green-600/20 text-green-400 border border-green-500/50" 
+                      ${
+                        isUserLoggedIn && isAlreadyRegistered
+                          ? "bg-green-600/20 text-green-400 border border-green-500/50"
                           : "bg-blue-600 hover:bg-blue-500 shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)]"
                       }
                       ${isLoading ? "opacity-50 cursor-wait" : ""}
@@ -279,7 +291,9 @@ const Workshops = () => {
                   >
                     {isLoading
                       ? "..."
-                      : (isUserLoggedIn && isAlreadyRegistered ? "✓ Selected — Unselect" : "Select")}
+                      : isUserLoggedIn && isAlreadyRegistered
+                      ? "✓ Selected — Unselect"
+                      : "Select"}
                   </button>
                 </div>
               </div>

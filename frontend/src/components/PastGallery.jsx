@@ -13,7 +13,9 @@ const photos = [
   '/past_image/img11.jpeg',
   '/past_image/img12.jpeg',
   '/past_image/img13.jpeg',
-  '/past_image/img14.jpeg',
+  '/past_image/img14.jpg',
+  '/past_image/img15.jpeg',
+  '/past_image/img16.jpg',
 ];
 // Images (Unsplash)
 // const photos =[

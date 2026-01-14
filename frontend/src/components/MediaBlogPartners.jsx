@@ -24,14 +24,14 @@ const MediaBlogPartners = () => {
         {/* --- RIGHT SIDE: BLOG PARTNER --- */}
         <div className="flex flex-col items-center">
           <h2 className="font-['Instrument_Serif'] text-4xl text-white mb-8 text-center">
-            Blog Partner
+            Editorial Partner
           </h2>
           
           {/* Card Container */}
           <div className=" w-full max-w-xs overflow-hidden rounded-2xl bg-black/40 border border-white/10 backdrop-blur-sm flex items-center justify-center hover:border-white/30 transition-colors duration-300">
             <img 
               src="/logos/blog.jpeg" 
-              alt="Blog Partner" 
+              alt="Editorial Partner" 
               className="w-full h-full object-contain"
             />
           </div>

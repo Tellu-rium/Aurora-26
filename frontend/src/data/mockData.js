@@ -22,14 +22,14 @@ export const mockWorkshops = [
     },
     {
       title: "AI-Driven Generative Design System Using StyleGAN3",
-      date: "21st - 22nd Jan 2026",
+      date: "22nd - 23rd Jan 2026",
       club: "ACM Manipal",
       img: "https://picsum.photos/id/1039/400/250",
       description: "Generate high-fidelity designs with StyleGAN3 and refine pipelines." 
     },
     {
       title: "Introduction to Cloud through AWS",
-      date: "22nd -23rd Jan 2026",
+      date: "21st - 22nd Jan 2026",
       club: "AWS Cloud Club",
       img: "https://picsum.photos/id/1043/400/250",
       description: "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns." 
