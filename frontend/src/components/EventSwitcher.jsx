@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const PLACEHOLDER_IMG = "https://placehold.co/600x400";
+const Hack = "/hacka.JPG";
+const Work = "/worka.JPG";
+const Speak = "/speaka.JPG";
+const CT = "/ctfa.JPG";
+
 
 const EventSwitcher = () => {
   const [activeTab, setActiveTab] = useState('workshops');
@@ -18,25 +22,25 @@ const EventSwitcher = () => {
     workshops: {
       title: "Workshops",
       description: "Join our hands-on workshops to learn new skills and techniques. Our expert instructors will guide you through practical exercises and real-world applications.",
-      image: PLACEHOLDER_IMG,
+      image: Work,
       path: "/workshops"
     },
     speakers: {
       title: "Speaker Session",
-      description: "Listen to industry leaders and visionaries share their insights on the future of technology, design, and innovation.",
-      image: PLACEHOLDER_IMG,
+      description: "A real journey from engineering to global finance — skills, mindset, and career clarity.",
+      image: Speak,
       path: "/speakers"
     },
     hackathon: {
       title: "Hackathons",
-      description: "Compete in intense 24-48 hour coding challenges to build innovative solutions and win amazing prizes.",
-      image: PLACEHOLDER_IMG,
+      description: "Compete in intense 12 hour coding challenge to build innovative solutions and win amazing prizes.",
+      image: Hack,
       path: "/hackathon"
     },
     ctf: {
       title: "CTF (Capture The Flag)",
       description: "Test your cybersecurity skills in our Jeopardy-style CTF challenges ranging from cryptography to reverse engineering.",
-      image: PLACEHOLDER_IMG,
+      image: CT,
       path: "/ctf",
     },
   };

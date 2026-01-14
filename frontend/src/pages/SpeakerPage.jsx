@@ -64,7 +64,7 @@ export default function SpeakerPage(props) {
         setUser(res.user);
       }
       setRegistered(res?.user?.speaker || true);
-      alert(res?.message || "Registered for speaker event");
+      alert("Registered for speaker event");
     } catch (err) {
       alert(err?.message || "Registration failed");
     } finally {
@@ -78,7 +78,6 @@ export default function SpeakerPage(props) {
 
       {/* Main Wrapper */}
       <div className="relative w-full min-h-screen overflow-x-hidden flex flex-col items-center">
-        
         {/* --- SPACE BACKGROUND LAYER --- */}
         <div
           ref={bgRef}
@@ -131,7 +130,7 @@ export default function SpeakerPage(props) {
         <div className="relative z-10 w-full flex flex-col items-center pt-20">
           <div className="flex flex-col w-full justify-center items-center lg:my-14 md:my-6">
             <h1 className="flex font-['Instrument_Serif'] text-6xl text-white mb-24 mt-10 text-center font-bold">
-              Speaker Event
+              Career beyond the syllabus
             </h1>
             <div className="flex lg:w-[45%] md:w-[60%] lg:h-[45vh] w-full xl:flex-row flex-col max-w-6xl relative justify-center items-center text-white gap-8 lg:gap-12 p-6 animate-fade-up">
               <div className="absolute inset-0 bg-transparent backdrop-blur-md rounded-xl pointer-events-none border border-white/10"></div>
@@ -172,35 +171,40 @@ export default function SpeakerPage(props) {
             <div className="relative lg:w-[32%] md:w-[50%] w-full text-white backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
               <div className="absolute inset-0 bg-white/5 pointer-events-none"></div>
 
-              <div className="relative w-full h-24 lg:h-48 overflow-hidden">
+              {/* <div className="relative w-full h-24 lg:h-48 overflow-hidden">
                 <img
                   src={spaceImage}
                   alt=""
                   className="absolute inset-0 h-full object-cover object-center w-full"
                 />
-              </div>
+              </div> */}
 
               <div className="w-full flex flex-col p-8 relative z-10">
-                <h2 className="text-3xl font-semibold mb-4">Event Overview</h2>
+                <h2 className="text-3xl font-semibold mb-4 text-center">
+                  Event Overview
+                </h2>
 
-                <p className="text-zinc-200 leading-relaxed">
-                  This session explores how real-world business analytics drives
-                  decision-making at scale. Learn directly from industry
-                  experience at a global financial institution.
+                <p className="text-zinc-200 leading-relaxed text-center">
+                  This speaker session is designed to help students understand
+                  how careers in finance and technology actually evolve beyond
+                  college. Through real experiences from global financial
+                  institutions, the session focuses on building clarity,
+                  confidence, and a practical mindset for making early career
+                  decisions.
                 </p>
 
-                <div className="text-zinc-200 mt-4 text-sm flex justify-evenly pt-4 border-t border-white/10">
+                <div className="text-zinc-200 mt-4 gap-6 text-sm flex justify-evenly pt-4 border-t border-white/10">
                   <div className="flex flex-col items-center">
                     <span className="text-blue-300 mb-1">📍 Venue</span>
-                    <span className="font-semibold">AB5 503</span>
+                    <span className="font-semibold">Library Auditorium</span>
                   </div>
                   <span className="flex flex-col items-center">
                     <span className="text-blue-300 mb-1">🗓 Date</span>
                     <span className="font-semibold">19th January</span>
                   </span>
                   <span className="flex flex-col items-center">
-                    <span className="text-blue-300 mb-1">⏱ Duration</span>
-                    <span className="font-semibold">2 Hours</span>
+                    <span className="text-blue-300 mb-1">⏰ Timings</span>
+                    <span className="font-semibold">6pm Onwards</span>
                   </span>
                 </div>
               </div>
@@ -208,21 +212,25 @@ export default function SpeakerPage(props) {
 
             <div className="relative lg:w-[32%] md:w-[50%] w-full backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
               <div className="absolute inset-0 bg-blue-900/20 pointer-events-none"></div>
-              <div className="relative w-full lg:h-48 h-24">
+              {/* <div className="relative w-full lg:h-48 h-24">
                 <img
                   src={spaceImage}
                   alt=""
                   className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
                 />
-              </div>
-              <div className="flex flex-col items-start p-8 relative z-10">
-                <h1 className="text-3xl text-white font-semibold">
+              </div> */}
+              <div className="flex flex-col items-center p-8 relative z-10 text-center">
+                <h2 className="text-3xl items-center justify-center font-semibold mb-4 text-center">
                   Secure your spot
-                </h1>
-                <p className="text-zinc-200 leading-relaxed my-4">
-                  Join us for an insightful session on analytics, leadership,
-                  and navigating impactful roles in tech and finance.
+                </h2>
+                <p className="text-zinc-200 leading-relaxed my-4 text-center">
+                  Learn how engineers transition into global financial
+                  institutions, explore business–technology hybrid roles like
+                  Business Analyst and Product Manager, and understand why
+                  communication, confidence, and adaptability accelerate
+                  long-term career growth.
                 </p>
+
                 <button
                   onClick={handleRegister}
                   disabled={loading || registered}

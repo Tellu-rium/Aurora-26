@@ -34,7 +34,7 @@ const faqItems = [
 ];
 
 function HackathonInfo() {
-  const text = "Hackathon";
+  const text = "DevSprint";
   const hackthonDate = new Date("2026-01-25");
 
   // --- Parallax Background Logic ---

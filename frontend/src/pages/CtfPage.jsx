@@ -136,7 +136,7 @@ const CtfHomeContent = () => {
         {/* Status Text */}
         <div className="mb-8">
           <p className="text-xl text-red-600 font-semibold tracking-widest drop-shadow-[0_0_10px_rgba(220,38,38,0.5)] animate-blink">
-            Aurora CTF Signal Detected!
+            AuroraCTF Signal Detected!
           </p>
         </div>
 
@@ -210,11 +210,10 @@ const CtfHomeContent = () => {
           {/* Top Section: Title & Description */}
           <div className="text-center mb-12 max-w-4xl mx-auto animate-slide-up">
             <h1 className="text-6xl md:text-8xl font-serif text-white tracking-wider mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
-              CTF
+              AuroraCTF
             </h1>
             <p className="text-lg md:text-xl text-gray-300 leading-relaxed max-w-3xl mx-auto">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in
-              reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+            This isn't just a CTF; it's a test of dominance.
             </p>
           </div>
 
