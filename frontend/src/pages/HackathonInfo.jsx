@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Plus } from "lucide-react";
-import '../App.css';
+import "../App.css";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 
@@ -17,20 +17,33 @@ const timelineItems = [
 
 const faqItems = [
   {
-    question: "What is Aurora?",
+    question: "How long is the hackathon?",
     answer:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur metus sapien."
+      "The hackathon lasts for 10 hours, from 8:00 AM to 6:00 PM. The day will include coding time, mini-games, and a final presentation session.",
   },
   {
-    question: "When is Aurora?",
-    answer:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur metus sapien."
+    question: "How many people can be on a team?",
+    answer: "Teams can consist of two to five participants.",
   },
   {
-    question: "Why am I here?",
+    question: "What are the mini-games, and how do they affect my score?",
     answer:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur metus sapien."
-  }
+      "To add an element of excitement, we are adding an additional minigame concept.\nThe exact rules of the mini-games will be provided as and when the games occur.\n These minigames in totality will take up only fifteen minutes of your time.\n Winning these minigames can slightly boost your score, however preference will always be given to your app.",
+  },
+  {
+    question: "Do we need to bring our own laptops?",
+    answer:
+      "Yes, each team must bring their own laptops and devices. The venue will provide internet access.",
+  },
+  {
+    question: "What are the Prizes?",
+    answer:
+      "1st Place: ₹8,000\n2nd Place: ₹5,000\n3rd Place: ₹3,000\nCertificates of participation for all participants.",
+  },
+  {
+    question: "How do I register for the hackathon?",
+    answer: "Registration will commence on the AURORA website",
+  },
 ];
 
 function HackathonInfo() {
@@ -50,8 +63,8 @@ function HackathonInfo() {
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   // --------------------------------
 
@@ -61,16 +74,15 @@ function HackathonInfo() {
 
       {/* Main Wrapper */}
       <div className="relative w-full min-h-screen overflow-x-hidden text-white font-['Inter'] flex flex-col items-center">
-        
         {/* --- SPACE BACKGROUND LAYER --- */}
         <div
           ref={bgRef}
           className="fixed inset-0 z-0 pointer-events-none will-change-transform"
           style={{
             backgroundImage: `url(${SPACE_BG})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            transition: 'transform 0.1s linear'
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            transition: "transform 0.1s linear",
           }}
         />
         {/* Dark Overlay for readability */}
@@ -212,7 +224,6 @@ function Countdown({ targetDate }) {
 
   useEffect(() => {
     const target = new Date(targetDate).getTime();
-
     const interval = setInterval(() => {
       setTimeLeft(getTimeLeft(target));
     }, 1000);
@@ -221,25 +232,56 @@ function Countdown({ targetDate }) {
   }, [targetDate]);
 
   return (
-    <div className="flex text-center items-center bg-white/20 shrink p-3 rounded-xl w-fit">
-      <TimeBox label="Days" value={timeLeft.days} />
-      <p className="text-4xl sm:mx-1">:</p>
-      <TimeBox label="Hrs" value={timeLeft.hours} />
-      <p className="text-4xl sm:mx-1">:</p>
-      <TimeBox label="Mins" value={timeLeft.minutes} />
-      <p className="text-4xl sm:mx-1">:</p>
-      <TimeBox label="Secs" value={timeLeft.seconds} />
+    <div className="flex flex-col items-center gap-4 sm:gap-6">
+      {/* TIMER */}
+      <div
+        className="
+          grid grid-cols-2 gap-3
+          sm:flex sm:items-center sm:gap-2
+          text-center
+          bg-white/25
+          p-3 sm:p-5 md:p-6
+          rounded-xl sm:rounded-2xl
+        "
+      >
+        <TimeBox label="Days" value={timeLeft.days} />
+        <p className="hidden sm:block text-4xl md:text-5xl mx-2">:</p>
+
+        <TimeBox label="Hrs" value={timeLeft.hours} />
+        <p className="hidden sm:block text-4xl md:text-5xl mx-2">:</p>
+
+        <TimeBox label="Mins" value={timeLeft.minutes} />
+        <p className="hidden sm:block text-4xl md:text-5xl mx-2">:</p>
+
+        <TimeBox label="Secs" value={timeLeft.seconds} />
+      </div>
+
+      {/* DATE + TIME */}
+      <div
+        className="
+          px-4 sm:px-6 py-2
+          rounded-full
+          bg-blue-900/30
+          border border-blue-400/30
+          text-blue-200
+          text-sm sm:text-base md:text-lg
+          font-medium tracking-wide
+          text-center
+        "
+      >
+        25th Jan 2026 • 8:00 AM – 6:00 PM
+      </div>
     </div>
   );
 }
 
 function TimeBox({ label, value }) {
   return (
-    <div className="min-w-[70px] py-4 rounded-xl bg-white">
-      <div className="text-3xl text-black font-bold tabular-nums">
+    <div className="min-w-[90px] py-6 rounded-2xl bg-white">
+      <div className="text-5xl text-black font-extrabold tabular-nums">
         {String(value).padStart(2, "0")}
       </div>
-      <div className="text-sm text-gray-500 uppercase tracking-wide">
+      <div className="text-base text-gray-600 uppercase tracking-widest mt-1">
         {label}
       </div>
     </div>
@@ -251,9 +293,7 @@ function FAQ({ items }) {
 
   const toggle = (index) => {
     setOpenIndexes((prev) =>
-      prev.includes(index)
-        ? prev.filter((i) => i !== index)
-        : [...prev, index]
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
 
@@ -263,15 +303,21 @@ function FAQ({ items }) {
         const isOpen = openIndexes.includes(index);
 
         return (
-          <div key={index} className={`py-6  border-gray-600 ${index == items.length - 1 ? "border-b-0" : "border-b"}`}>
+          <div
+            key={index}
+            className={`py-6  border-gray-600 ${
+              index == items.length - 1 ? "border-b-0" : "border-b"
+            }`}
+          >
             <button
               onClick={() => toggle(index)}
               className="flex items-start gap-4 w-full text-left cursor-pointer"
             >
               {/* Plus icon */}
               <span
-                className={`mt-1 transition-transform duration-300 ${isOpen ? "rotate-45" : "rotate-0"
-                  }`}
+                className={`mt-1 transition-transform duration-300 ${
+                  isOpen ? "rotate-45" : "rotate-0"
+                }`}
               >
                 <Plus className="w-7 h-7 text-blue-600" />
               </span>
@@ -284,10 +330,11 @@ function FAQ({ items }) {
 
             {/* Answer */}
             <div
-              className={`pl-10 grid transition-all duration-300 ease-in-out ${isOpen
+              className={`pl-10 grid transition-all duration-300 ease-in-out ${
+                isOpen
                   ? "grid-rows-[1fr] opacity-100 mt-3"
                   : "grid-rows-[0fr] opacity-0"
-                }`}
+              }`}
             >
               <div className="overflow-hidden text-gray-300 leading-relaxed">
                 {item.answer}
@@ -332,17 +379,16 @@ function TimelineCard({ item, index }) {
           w-full md:w-[47%] m-1 p-6 bg-white/10 backdrop-blur-md border-gray-500/30 border rounded-xl shadow-lg
           transition-all duration-700 ease-out
           ${isLeft ? "md:mr-auto" : "md:ml-auto"}
-          ${visible
-            ? "opacity-100 translate-x-0"
-            : isLeft
+          ${
+            visible
+              ? "opacity-100 translate-x-0"
+              : isLeft
               ? "-translate-x-24 opacity-0"
               : "translate-x-24 opacity-0"
           }
         `}
       >
-        <h3 className="text-lg font-semibold text-white">
-          {item.title}
-        </h3>
+        <h3 className="text-lg font-semibold text-white">{item.title}</h3>
         <p className="mt-2 text-gray-300">{item.description}</p>
       </div>
     </div>
@@ -418,7 +464,6 @@ function Podium({ height, bg, label, prize, delay, text }) {
           {label}
         </span>
       </div>
-
     </div>
   );
 }
@@ -447,7 +492,7 @@ function PrizePodium() {
             height="55%"
             bg="bg-gradient-to-t from-gray-400/90 to-gray-200/90"
             label="2nd"
-            prize="₹25,000"
+            prize="₹5,000"
             delay="0ms"
             text="text-gray-200"
           />
@@ -457,7 +502,7 @@ function PrizePodium() {
             height="80%"
             bg="bg-gradient-to-t from-yellow-400/95 to-yellow-200/95"
             label="1st"
-            prize="₹50,000"
+            prize="₹8,000"
             delay="150ms"
             text="text-yellow-200"
           />
@@ -467,7 +512,7 @@ function PrizePodium() {
             height="45%"
             bg="bg-gradient-to-t from-amber-700/95 to-amber-500/95"
             label="3rd"
-            prize="₹10,000"
+            prize="₹3,000"
             delay="300ms"
             text="text-amber-500"
           />

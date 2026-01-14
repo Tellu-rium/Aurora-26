@@ -39,7 +39,7 @@ const EventSwitcher = () => {
     },
     ctf: {
       title: "CTF (Capture The Flag)",
-      description: "Test your cybersecurity skills in our Jeopardy-style CTF challenges ranging from cryptography to reverse engineering.",
+      description: "Test your cybersecurity skills in our treaure hunt style CTF challenges ranging from cryptography to reverse engineering",
       image: CT,
       path: "/ctf",
     },
