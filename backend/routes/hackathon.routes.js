@@ -6,6 +6,7 @@ import {
   createTeamDev,
   getUserTeam,
   joinTeam,
+  joinTeamById,
   leaveTeam,
   rejectRequest,
   removeMember,
@@ -21,6 +22,8 @@ hackathonRouter.post("/create", createTeam);
 hackathonRouter.post("/create-dev", createTeamDev); //testing
 hackathonRouter.post("/join-request", teamRequest);
 hackathonRouter.post("/join-team", joinTeam);
+// Join by team code (TEAM-XXXXXX)
+hackathonRouter.post("/join-team-by-id", joinTeamById);
 hackathonRouter.get("/list", teamList);
 hackathonRouter.get("/user-team", getUserTeam);
 hackathonRouter.post("/check-leader", checkLeader);

@@ -13,7 +13,7 @@ export const checkUserEventStatus = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6'];
+        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6', 'workshop7', 'workshop8'];
         const hasAnyWorkshop = workshopKeys.some(key => user[key] === true);
 
         const eventStatus = {

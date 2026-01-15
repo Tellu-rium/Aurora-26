@@ -64,7 +64,20 @@ export const loginUser = async (req, res) => {
 
         return res.json({
             message: "Login successful",
-            token: generateToken(user._id)
+            token: generateToken(user._id),
+            user: {
+                _id: user._id,
+                email: user.email,
+                regNo: user.regNo,
+                fullname: user.fullname,
+                year: user.year,
+                branch: user.branch,
+                phone: user.phone,
+                workshops_paid: user.workshops_paid,
+                isAdmin: user.isAdmin,
+                speaker: user.speaker,
+                ctf: user.ctf,
+            }
         });
 
     } catch (error) {
@@ -76,6 +89,7 @@ export const loginUser = async (req, res) => {
 const validEvents = [
     "workshop1", "workshop2", "workshop3",
     "workshop4", "workshop5", "workshop6",
+    "workshop7", "workshop8", "workshop9", "workshop10",
     "hackathon", "ctf_only", "speaker"
 ];
 
@@ -97,7 +111,18 @@ export const addEventByRegNo = async (req, res) => {
         }
 
         // BUSINESS LOGIC: Validate payment and registration requirements
-        const workshopKeys = ['workshop1', 'workshop2', 'workshop3', 'workshop4', 'workshop5', 'workshop6'];
+        const workshopKeys = [
+            "workshop1",
+            "workshop2",
+            "workshop3",
+            "workshop4",
+            "workshop5",
+            "workshop6",
+            "workshop7",
+            "workshop8",
+            "workshop9",
+            "workshop10",
+        ];
 
         // SPEAKER EVENT: Always FREE - no payment required
         if (event === 'speaker') {
@@ -114,7 +139,7 @@ export const addEventByRegNo = async (req, res) => {
             // Check if user paid for workshops bundle
             if (!user.workshops_paid) {
                 return res.status(403).json({ 
-                    message: "You must purchase the workshops bundle first (₹2999 for all 6 workshops + CTF access)" 
+                    message: "Workshop access requires payment. Please complete payment from the profile page to register for workshops." 
                 });
             }
             
@@ -135,8 +160,38 @@ export const addEventByRegNo = async (req, res) => {
                     message: "You already have CTF access"
                 });
             }
+            if (user.ctf_paid) {
+                user.ctf = true;
+                await user.save();
+                return res.status(200).json({
+                    message: "Successfully registered for CTF",
+                    user
+                });
+            }
             return res.status(403).json({ 
-                message: "CTF requires payment (₹399 per team or included in workshops bundle)" 
+                message: "CTF access requires payment. Please complete payment first from the Profile page." 
+            });
+        }
+
+        // HACKATHON: Requires payment
+        if (event === 'hackathon') {
+            if (user.hackathon) {
+                return res.status(400).json({
+                    message: "You are already registered for Hackathon"
+                });
+            }
+
+            if (user.hackathon_paid) {
+                user.hackathon = true;
+                await user.save();
+                return res.status(200).json({
+                    message: "Successfully registered for Hackathon",
+                    user
+                });
+            }
+
+            return res.status(403).json({
+                message: "Hackathon access requires payment. Please complete payment first from the Profile page."
             });
         }
 
@@ -150,6 +205,67 @@ export const addEventByRegNo = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
+
+export const removeWorkshopByRegNo = async (req, res) => {
+    try {
+        const { regNo, event } = req.body;
+
+        if (!regNo || !event) {
+            return res.status(400).json({
+                message: "regNo and event are required"
+            });
+        }
+
+        const workshopKeys = [
+            "workshop1",
+            "workshop2",
+            "workshop3",
+            "workshop4",
+            "workshop5",
+            "workshop6",
+            "workshop7",
+            "workshop8",
+            "workshop9",
+            "workshop10",
+        ];
+
+        if (!workshopKeys.includes(event)) {
+            return res.status(400).json({
+                message: "Only workshops can be unregistered"
+            });
+        }
+
+        const user = await User.findOne({ regNo });
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // If already not registered, treat as success (idempotent)
+        if (!user[event]) {
+            return res.status(200).json({
+                message: `${event} was not registered`,
+                user
+            });
+        }
+
+        user[event] = false;
+        await user.save();
+
+        return res.status(200).json({
+            message: `Successfully unregistered from ${event}`,
+            user
+        });
+
+    } catch (error) {
+        console.error("removeWorkshopByRegNo error:", error);
+        return res.status(500).json({
+            message: "Server error"
+        });
+    }
+};
+
 
 export const getUsersByEvent = async (req, res) => {
   try {
@@ -189,5 +305,34 @@ export const getUsersByEvent = async (req, res) => {
     console.error('getUsersByEvent error:', err);
     return res.status(500).json({ message: 'Server error' });
   }
+};
+
+// Accepts a JWT token (in body `token` or Authorization header) and returns user details
+export const getUserByToken = async (req, res) => {
+    try {
+        const token = req.body?.token || (req.headers.authorization && req.headers.authorization.split(' ')[1]);
+
+        if (!token) {
+            return res.status(400).json({ message: 'Token required in body.token or Authorization header' });
+        }
+
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            return res.status(401).json({ message: 'Invalid or expired token' });
+        }
+
+        const userId = decoded?.id;
+        if (!userId) return res.status(400).json({ message: 'Invalid token payload' });
+
+        const user = await User.findById(userId).select('-password -__v');
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        return res.status(200).json({ message: 'User fetched', user });
+    } catch (err) {
+        console.error('getUserByToken error:', err);
+        return res.status(500).json({ message: 'Server error' });
+    }
 };
 

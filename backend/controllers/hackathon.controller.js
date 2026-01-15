@@ -1,9 +1,18 @@
 import Hackathon from "../models/hackathon.model.js";
 import User from "../models/user.js";
-const TEAM_LIMIT = 4;
+import mongoose from "mongoose";
+const TEAM_LIMIT = 5;
 
 const getDisplayName = (u) =>
   u?.fullname || u?.fullName || u?.username || "Participant";
+
+// Helper function to find team by either _id or teamId
+const findTeamByIdOrTeamId = async (identifier) => {
+  if (mongoose.Types.ObjectId.isValid(identifier)) {
+    return await Hackathon.findById(identifier);
+  }
+  return await Hackathon.findOne({ teamId: identifier.trim() });
+};
 
 const generateTeamId = () =>
   `TEAM-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -34,19 +43,35 @@ export const createTeam = async (req, res) => {
       return res.json({ success: false, message: "User Not Found" });
     }
 
-    if (user.team) {
-      return res.json({
+    // Require hackathon payment + registration before team management
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
         success: false,
-        message: "You are already in a team.",
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
       });
     }
 
-    // BUSINESS LOGIC: User must pay for hackathon event before creating a team
     if (!user.hackathon) {
       return res.status(403).json({
         success: false,
-        message: "You must register for the hackathon event (payment required) before creating a team.",
+        message:
+          "Please register for the Hackathon first, then create or join a team.",
       });
+    }
+
+    if (user.team) {
+      // Check if the team actually exists (cleanup stale data)
+      const staleCheck = await Hackathon.findById(user.team);
+      if (!staleCheck) {
+        user.team = null;
+        await user.save();
+      } else {
+        return res.json({
+          success: false,
+          message: "You are already in a team.",
+        });
+      }
     }
 
     const existingTeam = await Hackathon.findOne({ teamName: teamName.trim() });
@@ -74,7 +99,7 @@ export const createTeam = async (req, res) => {
 
     user.team = team[0]._id;
     await user.save();
-    console.log(user.email, team[0].teamName, user.fullName, team[0].teamId);
+
     return res.status(201).json({
       success: true,
       message: "team created successfully",
@@ -136,25 +161,30 @@ export const teamRequest = async (req, res) => {
     if (!user) {
       return res.json({ success: false, message: "User not found" });
     }
+
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then request to join a team.",
+      });
+    }
+    // console.log(user);
     if (user.team) {
       return res.json({ success: false, message: "You are already in a team" });
     }
 
-    // BUSINESS LOGIC: User must pay for hackathon event before joining a team
-    if (!user.hackathon) {
-      return res.status(403).json({
-        success: false,
-        message: "You must register for the hackathon event (payment required) before joining a team.",
-      });
-    }
-
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) {
       return res.json({ success: false, message: "Team not found" });
-    }
-
-    if (team.visibility === "private") {
-      return res.json({ success: false, message: "The team is Private" });
     }
 
     if (team.members.length >= TEAM_LIMIT) {
@@ -174,7 +204,6 @@ export const teamRequest = async (req, res) => {
 
     team.joinRequests.push(user._id);
     await team.save();
-    //request email
 
     return res.json({
       success: true,
@@ -201,20 +230,35 @@ export const joinTeam = async (req, res) => {
         .status(404)
         .json({ success: false, message: "User not found" });
 
-    if (user.team)
-      return res
-        .status(400)
-        .json({ success: false, message: "User already in a team" });
-
-    // BUSINESS LOGIC: User must pay for hackathon event before joining a team
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
     if (!user.hackathon) {
       return res.status(403).json({
         success: false,
-        message: "You must register for the hackathon event (payment required) before joining a team.",
+        message:
+          "Please register for the Hackathon first, then join a team.",
       });
     }
 
-    const team = await Hackathon.findById(teamId);
+    if (user.team) {
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res
+          .status(400)
+          .json({ success: false, message: "User already in a team" });
+      } else {
+        user.team = null;
+        await user.save();
+      }
+    }
+
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team)
       return res
         .status(404)
@@ -226,7 +270,6 @@ export const joinTeam = async (req, res) => {
         .json({ success: false, message: "Team is already full" });
     }
 
-    // avoid duplicate members
     const alreadyMember = team.members.some(
       (id) => id.toString() === user._id.toString()
     );
@@ -247,7 +290,80 @@ export const joinTeam = async (req, res) => {
   }
 };
 
-//list of public teams
+export const joinTeamById = async (req, res) => {
+  const { teamId, email } = req.body;
+  if (!teamId || !email) {
+    return res
+      .status(400)
+      .json({ success: false, message: "teamId and email are required" });
+  }
+
+  try {
+    const user = await User.findOne({ email: email.trim() });
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+
+    // Require hackathon payment + registration
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Hackathon access requires payment. Please complete payment from the Profile page.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Please register for the Hackathon first, then join a team.",
+      });
+    }
+
+    if (user.team) {
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res
+          .status(400)
+          .json({ success: false, message: "User already in a team" });
+      } else {
+        user.team = null;
+        await user.save();
+      }
+    }
+
+    const team = await Hackathon.findOne({ teamId: teamId.trim() });
+    if (!team)
+      return res
+        .status(404)
+        .json({ success: false, message: "Team not found" });
+
+    if (team.members.length >= TEAM_LIMIT) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Team is already full" });
+    }
+
+    const alreadyMember = team.members.some(
+      (id) => id.toString() === user._id.toString()
+    );
+    if (alreadyMember)
+      return res
+        .status(400)
+        .json({ success: false, message: "User already in this team" });
+
+    team.members.push(user._id);
+    await team.save();
+
+    user.team = team._id;
+    await user.save();
+
+    return res.json({ success: true, message: "Joined team successfully" });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 
 export const teamList = async (req, res) => {
   try {
@@ -281,9 +397,14 @@ export const getUserTeam = async (req, res) => {
           path: "members",
           select: "fullname username email",
         },
+        {
+          path: "joinRequests",
+          select: "fullname username email",
+        },
       ],
     });
     if (!user) return res.json({ success: false, message: "user not found" });
+    // console.log(user);
     if (!user.team)
       return res.json({
         success: false,
@@ -300,7 +421,16 @@ export const getUserTeam = async (req, res) => {
         visibility: user.team.visibility,
         isRegistered: user.team.isRegistered,
         leader: user.team.leader,
-        members: user.team.members.map((m) => getDisplayName(m)),
+        members: (user.team.members || []).map((m) => ({
+          _id: m._id,
+          name: getDisplayName(m),
+          email: m.email,
+        })),
+        joinRequests: (user.team.joinRequests || []).map((j) => ({
+          _id: j._id,
+          name: getDisplayName(j),
+          email: j.email,
+        })),
       },
     });
   } catch (error) {
@@ -355,7 +485,7 @@ export const toggleVisibility = async (req, res) => {
     if (!leader)
       return res.json({ success: false, message: "Leader not found" });
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) return res.json({ success: false, message: "Team not found" });
 
     if (team.leader.toString() !== leader._id.toString()) {
@@ -390,7 +520,7 @@ export const approveRequest = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });
@@ -420,19 +550,40 @@ export const approveRequest = async (req, res) => {
     if (!user) {
       return res.json({ success: false, message: "User not found" });
     }
+
+    // Require hackathon payment + registration for the joining user
+    if (!user.hackathon_paid) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "This user has not completed Hackathon payment and cannot be added to a team.",
+      });
+    }
+    if (!user.hackathon) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "This user is not registered for Hackathon and cannot be added to a team.",
+      });
+    }
+
     if (user.team) {
-      return res.json({ success: false, message: "User already in a team" });
+      const userTeam = await Hackathon.findById(user.team);
+      if (userTeam) {
+        return res.json({ success: false, message: "User already in a team" });
+      } else {
+        user.team = null;
+        await user.save();
+      }
     }
 
     await Hackathon.updateOne(
-      { _id: teamId },
+      { _id: team._id },
       { $pull: { joinRequests: userId }, $addToSet: { members: userId } }
     );
 
     user.team = team._id;
     await user.save();
-
-    //approvalEmail
 
     return res.json({ success: true, message: "Member approved successfully" });
   } catch (error) {
@@ -451,7 +602,7 @@ export const updateDescription = async (req, res) => {
     if (!leader) {
       return res.json({ success: false, message: "Leader not found" });
     }
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
     if (!team) {
       return res.json({ success: false, message: "Team not found" });
     }
@@ -487,7 +638,7 @@ export const rejectRequest = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });
@@ -512,14 +663,9 @@ export const rejectRequest = async (req, res) => {
     }
 
     await Hackathon.updateOne(
-      { _id: teamId },
+      { _id: team._id },
       { $pull: { joinRequests: userId } }
     );
-
-    const user = await User.findById(userId);
-    if (user?.email) {
-      //rejection email
-    }
 
     return res.json({
       success: true,
@@ -544,7 +690,7 @@ export const removeMember = async (req, res) => {
       return res.json({ success: false, message: "Could not find leader" });
     }
 
-    const team = await Hackathon.findById(teamId);
+    const team = await findTeamByIdOrTeamId(teamId);
 
     if (!team) {
       return res.json({ success: false, message: "team not found" });
@@ -553,7 +699,7 @@ export const removeMember = async (req, res) => {
     if (team.leader.toString() !== leader._id.toString()) {
       return res.json({
         success: false,
-        message: "Not authourized to approve requests for this team",
+        message: "Not authourized to remove members",
       });
     }
 
@@ -571,16 +717,16 @@ export const removeMember = async (req, res) => {
       });
     }
 
-    await Hackathon.updateOne({ _id: teamId }, { $pull: { members: userId } });
+    // FIX: Use team._id (ObjectId) instead of req.body.teamId (String)
+    await Hackathon.updateOne(
+      { _id: team._id },
+      { $pull: { members: userId } }
+    );
 
     const user = await User.findById(userId);
     if (user) {
       user.team = null;
       await user.save();
-    }
-
-    if (user?.email) {
-      //removal email
     }
 
     return res.json({ success: true, message: "Member removed successfully" });
@@ -609,6 +755,7 @@ export const leaveTeam = async (req, res) => {
       team = await Hackathon.findOne({
         $or: [{ leader: user._id }, { members: user._id }],
       });
+      // Correct stale state if found via reverse lookup
       if (team) {
         user.team = team._id;
         await user.save();
@@ -619,12 +766,19 @@ export const leaveTeam = async (req, res) => {
       return res.json({ success: false, message: "User not in a team" });
     }
 
+    // Leader leaving: Dissolve Team
     if (team.leader.toString() === user._id.toString()) {
+      // 1. Clear team for ALL members
       await User.updateMany(
         { _id: { $in: team.members } },
         { $set: { team: null } }
       );
 
+      // 2. Explicitly clear leader's team (Safety check)
+      user.team = null;
+      await user.save();
+
+      // 3. Delete team
       await Hackathon.deleteOne({ _id: team._id });
 
       return res.json({
@@ -633,6 +787,7 @@ export const leaveTeam = async (req, res) => {
       });
     }
 
+    // Member leaving
     await Hackathon.updateOne(
       { _id: team._id },
       { $pull: { members: user._id } }

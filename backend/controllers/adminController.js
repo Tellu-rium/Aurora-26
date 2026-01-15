@@ -3,6 +3,7 @@ import User from "../models/user.js";
 const validEvents = [
   "workshop1", "workshop2", "workshop3",
   "workshop4", "workshop5", "workshop6",
+  "workshop7", "workshop8", "workshop9", "workshop10",
   "hackathon", "ctf_only", "speaker"
 ];
 

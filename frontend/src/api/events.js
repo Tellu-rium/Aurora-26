@@ -32,6 +32,19 @@ export async function registerForEvent(regNo, eventName) {
 }
 
 /**
+ * Unregister user from a workshop
+ * @param {string} regNo - User's registration number
+ * @param {string} eventName - Workshop key (e.g., 'workshop1')
+ * @returns {Promise}
+ */
+export async function unregisterWorkshop(regNo, eventName) {
+  return callAPI('/api/users/unregister-workshop', {
+    method: 'POST',
+    body: JSON.stringify({ regNo, event: eventName }),
+  });
+}
+
+/**
  * Check user's event registration status
  * @param {string} userId
  * @returns {Promise} - Object with event status

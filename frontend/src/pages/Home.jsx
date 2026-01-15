@@ -1,150 +1,159 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef } from "react";
+import CountdownTimer from "../components/CountdownTimer";
+import Timeline from "../components/Timeline";
+import PartnersCarousel from "../components/PartnersCarousel";
+import SponsorsCarousel from "../components/SponsorCarousel";
+import EventSwitcher from "../components/EventSwitcher";
+import PastGallery from "../components/PastGallery";
+const SPACE_BG = "starsbg.jpg";
+// Placeholder avatar images
+const AVATAR = "https://i.pravatar.cc/150?img=";
+import Footer from "../components/Footer";
+import MediaBlogPartners from "@/components/MediaBlogPartners";
+import { useNavigate } from "react-router-dom";
+import { isLoggedIn } from "../api/auth";
 
 const Home = () => {
-    // Countdown Timer State
-    const [timeLeft, setTimeLeft] = useState({
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0
-    });
+  const bgRef = useRef(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    const handleScroll = () => {
+      if (bgRef.current) {
+        const scrollY = window.scrollY;
+        // The scale starts at 1 and increases very slowly (0.0002 per pixel)
+        // Adjust the 0.0002 number to make it zoom faster or slower
+        const scale = 1 + scrollY * 0.0002;
 
-    useEffect(() => {
-        const calculateTimeLeft = () => {
-            const eventDate = new Date('2026-01-19T00:00:00').getTime();
-            const now = new Date().getTime();
-            const difference = eventDate - now;
+        // We use direct DOM manipulation for performance (avoids React re-renders)
+        bgRef.current.style.transform = `scale(${scale})`;
+      }
+    };
 
-            if (difference > 0) {
-                setTimeLeft({
-                    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-                    hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-                    minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
-                    seconds: Math.floor((difference % (1000 * 60)) / 1000)
-                });
-            }
-        };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-        // Calculate immediately
-        calculateTimeLeft();
+  const handleJoinClick = () => {
+    if (isLoggedIn()) {
+      navigate("/profile");
+    } else {
+      navigate("/login");
+    }
+  };
 
-        // Update every second
-        const timer = setInterval(calculateTimeLeft, 1000);
+  return (
+    <div className="overflow-x-hidden relative font-['Inter']">
+      {/* Dark Overlay for readability */}
 
-        // Cleanup
-        return () => clearInterval(timer);
-    }, []);
+      <div
+        ref={bgRef}
+        className="fixed inset-0 z-0 pointer-events-none will-change-transform"
+        style={{
+          backgroundImage: `url(${SPACE_BG})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          transition: "transform 0.1s linear",
+        }}
+      />
+      {/* Dark Overlay for readability */}
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
-            {/* Hero Section */}
-            <div className="flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
-                <div className="text-center">
-                    {/* Main Title with Glow Effect */}
-                    <h1 className="text-7xl md:text-9xl font-bold text-yellow-500 mb-6 animate-pulse drop-shadow-[0_0_30px_rgba(234,179,8,0.5)]">
-                        Aurora
-                    </h1>
+      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
 
-                    {/* Subtitle */}
-                    <p className="text-xl md:text-2xl text-gray-300 mb-4 font-medium">
-                        ISTE Manipal's Flagship Technical Fest
-                    </p>
-
-                    {/* Countdown Timer */}
-                    <div className="mb-12">
-                        <p className="text-gray-400 text-sm mb-4 uppercase tracking-wider">Event Starts In</p>
-                        <div className="grid grid-cols-4 gap-4 max-w-2xl mx-auto">
-                            <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/30 rounded-lg p-4">
-                                <div className="text-4xl font-bold text-yellow-500">{timeLeft.days}</div>
-                                <div className="text-gray-400 text-sm mt-1">Days</div>
-                            </div>
-                            <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/30 rounded-lg p-4">
-                                <div className="text-4xl font-bold text-yellow-500">{timeLeft.hours}</div>
-                                <div className="text-gray-400 text-sm mt-1">Hours</div>
-                            </div>
-                            <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/30 rounded-lg p-4">
-                                <div className="text-4xl font-bold text-yellow-500">{timeLeft.minutes}</div>
-                                <div className="text-gray-400 text-sm mt-1">Minutes</div>
-                            </div>
-                            <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/30 rounded-lg p-4">
-                                <div className="text-4xl font-bold text-yellow-500">{timeLeft.seconds}</div>
-                                <div className="text-gray-400 text-sm mt-1">Seconds</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Event Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-5xl mx-auto">
-                        {/* Hackathon Card */}
-                        <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/20 rounded-lg p-6 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,179,8,0.3)] group">
-                            <div className="text-4xl mb-3 group-hover:scale-110 transition-transform duration-300">💻</div>
-                            <h3 className="text-2xl font-bold text-yellow-500 mb-2">Hackathon</h3>
-                            <p className="text-gray-400 text-sm">
-                                Intensive coding marathons to solve real-world problems
-                            </p>
-                        </div>
-
-                        {/* CTF Card */}
-                        <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/20 rounded-lg p-6 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,179,8,0.3)] group">
-                            <div className="text-4xl mb-3 group-hover:scale-110 transition-transform duration-300">🚩</div>
-                            <h3 className="text-2xl font-bold text-yellow-500 mb-2">CTF</h3>
-                            <p className="text-gray-400 text-sm">
-                                Cybersecurity challenges for aspiring ethical hackers
-                            </p>
-                        </div>
-
-                        {/* Workshops Card */}
-                        <div className="bg-gray-800/50 backdrop-blur-sm border border-yellow-500/20 rounded-lg p-6 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,179,8,0.3)] group">
-                            <div className="text-4xl mb-3 group-hover:scale-110 transition-transform duration-300">🎯</div>
-                            <h3 className="text-2xl font-bold text-yellow-500 mb-2">Workshops</h3>
-                            <p className="text-gray-400 text-sm">
-                                Hands-on learning sessions on cutting-edge technologies
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Call to Action Buttons */}
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                        <Link
-                            to="/about"
-                            className="px-6 py-2 border-2 border-yellow-500 text-yellow-500 font-bold rounded-lg hover:bg-yellow-500 hover:text-gray-900 transition-all duration-300 text-lg"
-                        >
-                            Learn More
-                        </Link>
-                    </div>
-
-                    {/* Stats Section */}
-                    <div className="text-4xl font-bold text-yellow-500 mb-1px mt-12">Last Year Stats</div>
-                    <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto mb-12">
-
-                        <div className="text-center">
-                            <div className="text-4xl font-bold text-yellow-500">500+</div>
-                            <div className="text-gray-400 text-sm mt-1">Participants</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-4xl font-bold text-yellow-500">24hrs</div>
-                            <div className="text-gray-400 text-sm mt-1">Hackathon</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-4xl font-bold text-yellow-500">10+</div>
-                            <div className="text-gray-400 text-sm mt-1">Workshops</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-4xl font-bold text-yellow-500">₹16000+</div>
-                            <div className="text-gray-400 text-sm mt-1">Prizes</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Animated Background Elements */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl animate-pulse"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-yellow-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-            </div>
+        {/* --- SPINNING BLOBS --- */}
+        <div
+          className="absolute md:-top-[650px] sm:-top-[800px] -top-[850px]
+               w-[2000px] h-fit
+               pointer-events-none
+               z-0
+               animate-[slide-down_1.1s_ease-out_forwards]"
+        >
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-400
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80
+                   shadow-[inset_60px_0_80px_rgba(0,0,0,0.25),inset_-60px_0_80px_rgba(0,0,0,0.25)]
+                   animate-[spin-slow_40s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-600
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-30
+                   shadow-[inset_50px_0_70px_rgba(0,0,0,0.22),inset_-50px_0_70px_rgba(0,0,0,0.22)]
+                   animate-[spin-mid_28s_linear_infinite]"
+          />
+          <div
+            className="absolute inset-0 m-auto w-[2000px] h-[2000px]
+                   bg-blue-800
+                   rounded-[42%_58%_60%_40%/45%_45%_55%_55%]
+                   opacity-80 rotate-[-20deg]
+                   shadow-[inset_40px_0_60px_rgba(0,0,0,0.2),inset_-40px_0_60px_rgba(0,0,0,0.2)]
+                   animate-[spin-fast_18s_linear_infinite]"
+          />
         </div>
-    );
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-screen opacity-30 pointer-events-none">
+          <div className="absolute bottom-0 left-0 w-full h-full bg-linear-to-t from-blue-600 via-blue-900 to-transparent rounded-[100%] animate-[wave_15s_linear_infinite_alternate] origin-bottom transform-gpu blur-3xl"></div>
+        </div>
+
+        <p className="text-blue-200 text-sm md:text-lg tracking-[0.25em] uppercase mb-4 relative z-20 opacity-80">
+          ISTE Manipal presents
+        </p>
+
+        <h1 className="font-['Instrument_Serif'] text-8xl md:text-[10rem] text-white bg-clip-text bg-linear-to-b from-white to-blue-200 leading-none relative z-20 drop-shadow-[0_0_25px_rgba(59,130,246,0.5)]">
+          Aurora'26
+        </h1>
+
+        <p className="font-medium text-xl md:text-3xl text-blue-100 mt-6 mb-12 relative z-20 tracking-wide">
+          MIT’s biggest flagship techweek.
+        </p>
+
+        <button
+          onClick={handleJoinClick}
+          className="
+          group relative z-20 px-12 py-4 rounded-full
+          text-white font-bold text-xl md:text-2xl
+          bg-linear-to-b from-blue-600 via-blue-800 to-blue-950
+          shadow-[0_0_30px_rgba(37,99,235,0.6)]
+          border-t border-blue-400/50
+          hover:shadow-[0_0_50px_rgba(98,93,81,0.8)]
+          hover:border-2
+          hover:border-[rgba(119,116,108,0.8)]
+          hover:bg-linear-to-b hover:from-gray-400 hover:via-black hover:to-gray-600
+          transition-all duration-100 ease-in-out mb-16
+        "
+        >
+          Join us
+        </button>
+      </section>
+      <CountdownTimer />
+
+      <section className="py-20 px-4 relative z-10 max-w-4xl mx-auto text-center">
+        <h2 className="font-['Instrument_Serif'] text-5xl md:text-6xl text-white mb-8">
+          About Aurora
+        </h2>
+        <p className="text-blue-100 text-lg md:text-xl leading-relaxed font-medium opacity-90">
+          Aurora is the annual technical fest that brings together the brightest
+          minds to innovate, collaborate, and showcase their skills. It's a
+          celebration of technology, creativity, and the spirit of engineering.
+          Join us for a week of thrilling hackathons, insightful speaker
+          sessions, CTFs and hands-on workshops designed to push the boundaries
+          of what's possible.
+        </p>
+      </section>
+
+      <EventSwitcher />
+
+      <SponsorsCarousel />
+      <PartnersCarousel />
+      <MediaBlogPartners />
+
+      <Timeline />
+
+      <PastGallery />
+    </div>
+  );
 };
 
 export default Home;
