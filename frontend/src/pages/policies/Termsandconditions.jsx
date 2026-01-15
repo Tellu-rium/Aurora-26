@@ -31,7 +31,6 @@ const TermsAndConditions = () => {
 
   return (
     <>
-
       {/* Main Wrapper */}
       <div className="relative w-full min-h-screen overflow-x-hidden text-white font-['Inter'] flex flex-col items-center">
         {/* --- BACKGROUND LAYERS --- */}

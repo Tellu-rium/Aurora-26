@@ -29,7 +29,6 @@ export default function NotFound() {
 
   return (
     <>
-
       <div className="relative w-full min-h-screen overflow-x-hidden text-white font-['Inter'] flex flex-col items-center">
         {/* --- BACKGROUND LAYERS --- */}
         <div
@@ -80,7 +79,6 @@ export default function NotFound() {
 
         {/* --- MAIN CONTENT --- */}
         <div className="relative z-10 flex flex-col items-center justify-center min-h-[85vh] px-4 text-center">
-          
           {/* Glitchy 404 Text */}
           <h1 className="text-[9rem] md:text-[12rem] font-bold leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-blue-200 to-blue-900 drop-shadow-[0_0_30px_rgba(59,130,246,0.5)] animate-pulse">
             404
@@ -90,7 +88,7 @@ export default function NotFound() {
             <h2 className="text-3xl md:text-4xl font-bold text-white">
               Lost in Space?
             </h2>
-            
+
             <p className="text-lg md:text-xl text-blue-100/80 leading-relaxed">
               The page you are looking for doesn't exist.
             </p>

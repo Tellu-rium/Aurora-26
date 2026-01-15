@@ -1,40 +1,55 @@
-import { useState } from 'react';
-import { Search, Filter, UserPlus, UserMinus, Check, X, Shield, Trophy, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+import { useState } from "react";
+import {
+  Search,
+  Filter,
+  UserPlus,
+  UserMinus,
+  Check,
+  X,
+  Shield,
+  Trophy,
+  Download,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { apiTogglePayment, apiAddUser, apiRemoveUser } from '@/api/admin';
+} from "@/components/ui/select";
+import { apiTogglePayment, apiAddUser, apiRemoveUser } from "@/api/admin";
 
-export default function RegistrationsManager({ users, setUsers, workshops, events }) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterPayment, setFilterPayment] = useState('all');
+export default function RegistrationsManager({
+  users,
+  setUsers,
+  workshops,
+  events,
+}) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterPayment, setFilterPayment] = useState("all");
   const [selectedUser, setSelectedUser] = useState(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
 
-  const filteredUsers = users.filter(user => {
+  const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.collegeId.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesPayment =
-      filterPayment === 'all' ||
-      (filterPayment === 'paid' && user.workshopPaid) ||
-      (filterPayment === 'unpaid' && !user.workshopPaid);
+      filterPayment === "all" ||
+      (filterPayment === "paid" && user.workshopPaid) ||
+      (filterPayment === "unpaid" && !user.workshopPaid);
 
     return matchesSearch && matchesPayment;
   });
@@ -46,18 +61,22 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
 
   const togglePaymentStatus = async (user) => {
     // Optimistic update
-    setUsers(users.map(u =>
-      u.id === user.id ? { ...u, workshopPaid: !u.workshopPaid } : u
-    ));
+    setUsers(
+      users.map((u) =>
+        u.id === user.id ? { ...u, workshopPaid: !u.workshopPaid } : u
+      )
+    );
 
     try {
       await apiTogglePayment(user.regNo);
     } catch (error) {
       console.error("Failed to toggle payment", error);
       // Revert on failure
-      setUsers(users.map(u =>
-        u.id === user.id ? { ...u, workshopPaid: !u.workshopPaid } : u
-      ));
+      setUsers(
+        users.map((u) =>
+          u.id === user.id ? { ...u, workshopPaid: !u.workshopPaid } : u
+        )
+      );
       alert("Failed to update payment status");
     }
   };
@@ -75,15 +94,17 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
     const backendEventName = `workshop${index}`;
 
     // Optimistic Update
-    setUsers(users.map(u => {
-      if (u.id !== user.id) return u;
-      return {
-        ...u,
-        workshops: isRegistered
-          ? u.workshops.filter(w => w !== workshopId)
-          : [...u.workshops, workshopId]
-      };
-    }));
+    setUsers(
+      users.map((u) => {
+        if (u.id !== user.id) return u;
+        return {
+          ...u,
+          workshops: isRegistered
+            ? u.workshops.filter((w) => w !== workshopId)
+            : [...u.workshops, workshopId],
+        };
+      })
+    );
 
     try {
       if (isRegistered) {
@@ -94,15 +115,17 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
     } catch (error) {
       console.error("Failed to toggle workshop", error);
       // Revert
-      setUsers(users.map(u => {
-        if (u.id !== user.id) return u;
-        return {
-          ...u,
-          workshops: isRegistered
-            ? [...u.workshops, workshopId] // Re-add if removed
-            : u.workshops.filter(w => w !== workshopId) // Remove if added
-        };
-      }));
+      setUsers(
+        users.map((u) => {
+          if (u.id !== user.id) return u;
+          return {
+            ...u,
+            workshops: isRegistered
+              ? [...u.workshops, workshopId] // Re-add if removed
+              : u.workshops.filter((w) => w !== workshopId), // Remove if added
+          };
+        })
+      );
       alert("Failed to update workshop registration");
     }
   };
@@ -110,17 +133,19 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
   const toggleEventRegistration = async (user, eventType) => {
     // eventType is 'ctf' or 'hackathon' from frontend state
     // Backend expects 'ctf_only' or 'hackathon'
-    const backendEventName = eventType === 'ctf' ? 'ctf_only' : eventType;
+    const backendEventName = eventType === "ctf" ? "ctf_only" : eventType;
     const isRegistered = user[eventType];
 
     // Optimistic Update
-    setUsers(users.map(u => {
-      if (u.id !== user.id) return u;
-      return {
-        ...u,
-        [eventType]: !u[eventType]
-      };
-    }));
+    setUsers(
+      users.map((u) => {
+        if (u.id !== user.id) return u;
+        return {
+          ...u,
+          [eventType]: !u[eventType],
+        };
+      })
+    );
 
     try {
       if (isRegistered) {
@@ -131,13 +156,15 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
     } catch (error) {
       console.error("Failed to toggle event", error);
       // Revert
-      setUsers(users.map(u => {
-        if (u.id !== user.id) return u;
-        return {
-          ...u,
-          [eventType]: !u[eventType] // Flip back
-        };
-      }));
+      setUsers(
+        users.map((u) => {
+          if (u.id !== user.id) return u;
+          return {
+            ...u,
+            [eventType]: !u[eventType], // Flip back
+          };
+        })
+      );
       alert("Failed to update event registration");
     }
   };
@@ -149,23 +176,25 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
         return;
       }
 
-      const dataToExport = filteredUsers.map(user => {
+      const dataToExport = filteredUsers.map((user) => {
         // Map workshop IDs (ws-1) to Titles
-        const userWorkshopTitles = user.workshops.map(wsId => {
-          const ws = workshops.find(w => w.id === wsId);
-          return ws ? ws.title : wsId;
-        }).join(", ");
+        const userWorkshopTitles = user.workshops
+          .map((wsId) => {
+            const ws = workshops.find((w) => w.id === wsId);
+            return ws ? ws.title : wsId;
+          })
+          .join(", ");
 
         return {
           "College ID": user.collegeId,
           "Full Name": user.fullName,
-          "Reg No": user.regNo || "N/A",  // Added regNo as it's useful
-          "Email": user.email,
+          "Reg No": user.regNo || "N/A", // Added regNo as it's useful
+          Email: user.email,
           "Workshops Registered": userWorkshopTitles || "None",
           "Workshops Count": user.workshops.length,
-          "Paid": user.workshopPaid ? "Yes" : "No",
+          Paid: user.workshopPaid ? "Yes" : "No",
           "CTF Registered": user.ctf ? "Yes" : "No",
-          "Hackathon Registered": user.hackathon ? "Yes" : "No"
+          "Hackathon Registered": user.hackathon ? "Yes" : "No",
         };
       });
 
@@ -181,17 +210,25 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
         { wch: 10 }, // Count
         { wch: 10 }, // Paid
         { wch: 10 }, // CTF
-        { wch: 10 }  // Hackathon
+        { wch: 10 }, // Hackathon
       ];
-      worksheet['!cols'] = wscols;
+      worksheet["!cols"] = wscols;
 
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Registrations");
 
-      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const data = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+      const data = new Blob([excelBuffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+      });
 
-      saveAs(data, `registrations_export_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      saveAs(
+        data,
+        `registrations_export_${new Date().toISOString().slice(0, 10)}.xlsx`
+      );
     } catch (error) {
       console.error("Export error:", error);
       alert("Failed to export.");
@@ -203,13 +240,20 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-sm font-bold text-zinc-100 font-sans tracking-wide uppercase">User Registrations</h2>
-          <p className="text-[10px] text-zinc-500 mt-1 font-sans">Manage user registrations and payment status</p>
+          <h2 className="text-sm font-bold text-zinc-100 font-sans tracking-wide uppercase">
+            User Registrations
+          </h2>
+          <p className="text-[10px] text-zinc-500 mt-1 font-sans">
+            Manage user registrations and payment status
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="text-[10px] text-zinc-500 font-sans bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
-            TOTAL: <strong className="text-zinc-200 text-sm ml-1">{filteredUsers.length}</strong>
+            TOTAL:{" "}
+            <strong className="text-zinc-200 text-sm ml-1">
+              {filteredUsers.length}
+            </strong>
           </div>
           <Button
             onClick={handleExportCodes}
@@ -252,13 +296,27 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
           <table className="w-full">
             <thead>
               <tr className="border-b border-white/5 bg-white/5">
-                <th className="text-left px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">User</th>
-                <th className="text-left px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden md:table-cell">College ID</th>
-                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">Workshops</th>
-                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden sm:table-cell">CTF</th>
-                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden sm:table-cell">Hackathon</th>
-                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">Payment</th>
-                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">Actions</th>
+                <th className="text-left px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">
+                  User
+                </th>
+                <th className="text-left px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden md:table-cell">
+                  College ID
+                </th>
+                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">
+                  Workshops
+                </th>
+                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden sm:table-cell">
+                  CTF
+                </th>
+                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase hidden sm:table-cell">
+                  Hackathon
+                </th>
+                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">
+                  Payment
+                </th>
+                <th className="text-center px-6 py-4 text-[10px] font-sans text-zinc-500 tracking-widest uppercase">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -266,7 +324,10 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
                 <tr
                   key={user.id}
                   className="hover:bg-white/5 transition-colors opacity-0 animate-fade-in group"
-                  style={{ animationDelay: `${index * 0.05}s`, animationFillMode: 'forwards' }}
+                  style={{
+                    animationDelay: `${index * 0.05}s`,
+                    animationFillMode: "forwards",
+                  }}
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
@@ -274,8 +335,12 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
                         {user.fullName.charAt(0)}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-zinc-200">{user.fullName}</p>
-                        <p className="text-[10px] text-zinc-500 font-sans">{user.email}</p>
+                        <p className="text-sm font-bold text-zinc-200">
+                          {user.fullName}
+                        </p>
+                        <p className="text-[10px] text-zinc-500 font-sans">
+                          {user.email}
+                        </p>
                       </div>
                     </div>
                   </td>
@@ -304,12 +369,13 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
                   <td className="px-6 py-4 text-center">
                     <button
                       onClick={() => togglePaymentStatus(user)}
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border transition-all ${user.workshopPaid
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20'
-                        }`}
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border transition-all ${
+                        user.workshopPaid
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
+                          : "bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20"
+                      }`}
                     >
-                      {user.workshopPaid ? 'Paid' : 'Pending'}
+                      {user.workshopPaid ? "Paid" : "Pending"}
                     </button>
                   </td>
                   <td className="px-6 py-4 text-center">
@@ -330,7 +396,9 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
 
         {filteredUsers.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-zinc-500 font-sans text-sm">No users found matching your criteria</p>
+            <p className="text-zinc-500 font-sans text-sm">
+              No users found matching your criteria
+            </p>
           </div>
         )}
       </div>
@@ -347,35 +415,60 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
             <div className="p-6 space-y-6">
               {/* User Info */}
               <div className="p-4 bg-white/5 rounded-xl border border-white/5 space-y-2">
-                <p className="text-sm text-zinc-300 font-sans"><span className="text-zinc-500 uppercase tracking-wider text-[10px] mr-2">Email:</span> {selectedUser.email}</p>
-                <p className="text-sm text-zinc-300 font-sans"><span className="text-zinc-500 uppercase tracking-wider text-[10px] mr-2">ID:</span> {selectedUser.collegeId}</p>
+                <p className="text-sm text-zinc-300 font-sans">
+                  <span className="text-zinc-500 uppercase tracking-wider text-[10px] mr-2">
+                    Email:
+                  </span>{" "}
+                  {selectedUser.email}
+                </p>
+                <p className="text-sm text-zinc-300 font-sans">
+                  <span className="text-zinc-500 uppercase tracking-wider text-[10px] mr-2">
+                    ID:
+                  </span>{" "}
+                  {selectedUser.collegeId}
+                </p>
               </div>
 
               {/* Workshop Registrations */}
               <div>
-                <h4 className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest mb-3">Workshops</h4>
+                <h4 className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest mb-3">
+                  Workshops
+                </h4>
                 <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-2">
-                  {workshops.map(workshop => {
-                    const isRegistered = selectedUser.workshops.includes(workshop.id);
+                  {workshops.map((workshop) => {
+                    const isRegistered = selectedUser.workshops.includes(
+                      workshop.id
+                    );
                     return (
                       <div
                         key={workshop.id}
-                        className={`flex items-center justify-between p-3 rounded-xl border transition-all ${isRegistered
-                          ? 'bg-indigo-500/10 border-indigo-500/20'
-                          : 'bg-white/5 border-transparent hover:border-white/10'
-                          }`}
+                        className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
+                          isRegistered
+                            ? "bg-indigo-500/10 border-indigo-500/20"
+                            : "bg-white/5 border-transparent hover:border-white/10"
+                        }`}
                       >
-                        <span className={`text-xs font-bold ${isRegistered ? 'text-indigo-200' : 'text-zinc-400'}`}>
+                        <span
+                          className={`text-xs font-bold ${
+                            isRegistered ? "text-indigo-200" : "text-zinc-400"
+                          }`}
+                        >
                           {workshop.title}
                         </span>
                         <Button
                           size="sm"
                           variant={isRegistered ? "destructive" : "default"}
-                          onClick={() => toggleWorkshopRegistration(selectedUser, workshop.id)}
-                          className={`h-7 text-[10px] uppercase tracking-wider ${isRegistered
-                            ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300'
-                            : 'bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 hover:text-indigo-200'
-                            }`}
+                          onClick={() =>
+                            toggleWorkshopRegistration(
+                              selectedUser,
+                              workshop.id
+                            )
+                          }
+                          className={`h-7 text-[10px] uppercase tracking-wider ${
+                            isRegistered
+                              ? "bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                              : "bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 hover:text-indigo-200"
+                          }`}
                         >
                           {isRegistered ? (
                             <>
@@ -397,38 +490,74 @@ export default function RegistrationsManager({ users, setUsers, workshops, event
 
               {/* Event Registrations */}
               <div>
-                <h4 className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest mb-3">Events</h4>
+                <h4 className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest mb-3">
+                  Events
+                </h4>
                 <div className="grid grid-cols-2 gap-3">
                   <button
-                    onClick={() => toggleEventRegistration(selectedUser, 'ctf')}
-                    className={`p-4 rounded-xl border transition-all text-left ${selectedUser.ctf
-                      ? 'border-emerald-500/30 bg-emerald-500/10'
-                      : 'border-white/5 bg-white/5 hover:border-emerald-500/30'
-                      }`}
+                    onClick={() => toggleEventRegistration(selectedUser, "ctf")}
+                    className={`p-4 rounded-xl border transition-all text-left ${
+                      selectedUser.ctf
+                        ? "border-emerald-500/30 bg-emerald-500/10"
+                        : "border-white/5 bg-white/5 hover:border-emerald-500/30"
+                    }`}
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <Shield className={`h-5 w-5 ${selectedUser.ctf ? 'text-emerald-400' : 'text-zinc-500'}`} />
-                      {selectedUser.ctf && <Check className="h-4 w-4 text-emerald-400" />}
+                      <Shield
+                        className={`h-5 w-5 ${
+                          selectedUser.ctf
+                            ? "text-emerald-400"
+                            : "text-zinc-500"
+                        }`}
+                      />
+                      {selectedUser.ctf && (
+                        <Check className="h-4 w-4 text-emerald-400" />
+                      )}
                     </div>
-                    <p className={`text-sm font-bold ${selectedUser.ctf ? 'text-emerald-200' : 'text-zinc-400'}`}>CTF</p>
+                    <p
+                      className={`text-sm font-bold ${
+                        selectedUser.ctf ? "text-emerald-200" : "text-zinc-400"
+                      }`}
+                    >
+                      CTF
+                    </p>
                     <p className="text-[10px] text-zinc-500 mt-1 font-sans uppercase tracking-wider">
-                      {selectedUser.ctf ? 'Registered' : 'Not registered'}
+                      {selectedUser.ctf ? "Registered" : "Not registered"}
                     </p>
                   </button>
                   <button
-                    onClick={() => toggleEventRegistration(selectedUser, 'hackathon')}
-                    className={`p-4 rounded-xl border transition-all text-left ${selectedUser.hackathon
-                      ? 'border-cyan-500/30 bg-cyan-500/10'
-                      : 'border-white/5 bg-white/5 hover:border-cyan-500/30'
-                      }`}
+                    onClick={() =>
+                      toggleEventRegistration(selectedUser, "hackathon")
+                    }
+                    className={`p-4 rounded-xl border transition-all text-left ${
+                      selectedUser.hackathon
+                        ? "border-cyan-500/30 bg-cyan-500/10"
+                        : "border-white/5 bg-white/5 hover:border-cyan-500/30"
+                    }`}
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <Trophy className={`h-5 w-5 ${selectedUser.hackathon ? 'text-cyan-400' : 'text-zinc-500'}`} />
-                      {selectedUser.hackathon && <Check className="h-4 w-4 text-cyan-400" />}
+                      <Trophy
+                        className={`h-5 w-5 ${
+                          selectedUser.hackathon
+                            ? "text-cyan-400"
+                            : "text-zinc-500"
+                        }`}
+                      />
+                      {selectedUser.hackathon && (
+                        <Check className="h-4 w-4 text-cyan-400" />
+                      )}
                     </div>
-                    <p className={`text-sm font-bold ${selectedUser.hackathon ? 'text-cyan-200' : 'text-zinc-400'}`}>Hackathon</p>
+                    <p
+                      className={`text-sm font-bold ${
+                        selectedUser.hackathon
+                          ? "text-cyan-200"
+                          : "text-zinc-400"
+                      }`}
+                    >
+                      Hackathon
+                    </p>
                     <p className="text-[10px] text-zinc-500 mt-1 font-sans uppercase tracking-wider">
-                      {selectedUser.hackathon ? 'Registered' : 'Not registered'}
+                      {selectedUser.hackathon ? "Registered" : "Not registered"}
                     </p>
                   </button>
                 </div>

@@ -1,19 +1,28 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Calendar, Trophy, Users, LogOut,
-  Menu, X, TrendingUp, UserCheck, DollarSign, Layers
-} from 'lucide-react';
-import { mockWorkshops, mockEvents } from '@/data/mockData';
-import { Button } from '@/components/ui/button';
-import DashboardOverview from '@/components/admin/DashboardOverview';
-import EventDashboard from '@/components/admin/EventDashboard';
-import RegistrationsManager from '@/components/admin/RegistrationsManager';
-import { fetchAllUsers } from '@/api/admin';
+  LayoutDashboard,
+  Calendar,
+  Trophy,
+  Users,
+  LogOut,
+  Menu,
+  X,
+  TrendingUp,
+  UserCheck,
+  DollarSign,
+  Layers,
+} from "lucide-react";
+import { mockWorkshops, mockEvents } from "@/data/mockData";
+import { Button } from "@/components/ui/button";
+import DashboardOverview from "@/components/admin/DashboardOverview";
+import EventDashboard from "@/components/admin/EventDashboard";
+import RegistrationsManager from "@/components/admin/RegistrationsManager";
+import { fetchAllUsers } from "@/api/admin";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [workshops, setWorkshops] = useState(mockWorkshops);
   const [events, setEvents] = useState(mockEvents);
@@ -21,11 +30,12 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const isAdmin = sessionStorage.getItem('adminAuth');
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const isAdmin = sessionStorage.getItem("adminAuth");
+    const token =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
 
     if (!isAdmin || !token) {
-      navigate('/admin');
+      navigate("/admin");
       return;
     }
 
@@ -35,18 +45,18 @@ export default function AdminDashboard() {
         const rawUsers = await fetchAllUsers();
 
         // Transform backend users to match frontend component expectations
-        const transformedUsers = rawUsers.map(user => {
+        const transformedUsers = rawUsers.map((user) => {
           const userWorkshops = [];
-          if (user.workshop1) userWorkshops.push('ws-1');
-          if (user.workshop2) userWorkshops.push('ws-2');
-          if (user.workshop3) userWorkshops.push('ws-3');
-          if (user.workshop4) userWorkshops.push('ws-4');
-          if (user.workshop5) userWorkshops.push('ws-5');
-          if (user.workshop6) userWorkshops.push('ws-6');
-          if (user.workshop7) userWorkshops.push('ws-7');
-          if (user.workshop8) userWorkshops.push('ws-8');
-          if (user.workshop9) userWorkshops.push('ws-9');
-          if (user.workshop10) userWorkshops.push('ws-10');
+          if (user.workshop1) userWorkshops.push("ws-1");
+          if (user.workshop2) userWorkshops.push("ws-2");
+          if (user.workshop3) userWorkshops.push("ws-3");
+          if (user.workshop4) userWorkshops.push("ws-4");
+          if (user.workshop5) userWorkshops.push("ws-5");
+          if (user.workshop6) userWorkshops.push("ws-6");
+          if (user.workshop7) userWorkshops.push("ws-7");
+          if (user.workshop8) userWorkshops.push("ws-8");
+          if (user.workshop9) userWorkshops.push("ws-9");
+          if (user.workshop10) userWorkshops.push("ws-10");
 
           return {
             ...user,
@@ -55,7 +65,7 @@ export default function AdminDashboard() {
             workshops: userWorkshops,
             // Ensure camelCase consistency if backend sends different casing (though backend is camelCase)
             workshopPaid: user.workshops_paid,
-            fullName: user.fullname // Backend is fullname, frontend often expects fullName
+            fullName: user.fullname, // Backend is fullname, frontend often expects fullName
           };
         });
 
@@ -66,11 +76,11 @@ export default function AdminDashboard() {
           // Provide a mechanism to map workshop definitions to backend flags
           // Since we don't have explicit IDs in backend, we map by index 1-10
           const workshopKey = `workshop${index + 1}`;
-          const count = transformedUsers.filter(u => u[workshopKey]).length;
+          const count = transformedUsers.filter((u) => u[workshopKey]).length;
           return {
             ...ws,
             id: ws.id || `ws-${index + 1}`, // Ensure ID exists
-            registrations: count
+            registrations: count,
           };
         });
         setWorkshops(updatedWorkshops);
@@ -79,20 +89,22 @@ export default function AdminDashboard() {
         // Assuming events[0] is CTF and events[1] is Hackathon (based on mockData order or type)
         // Better to map by type if possible, but mockEvents might not have type field explicit in the array.
         // Let's assume standard structure or check type.
-        const updatedEvents = mockEvents.map(ev => {
+        const updatedEvents = mockEvents.map((ev) => {
           let count = 0;
-          if (ev.type === 'ctf' || ev.title.toLowerCase().includes('ctf')) {
-            count = transformedUsers.filter(u => u.ctf).length;
-          } else if (ev.type === 'hackathon' || ev.title.toLowerCase().includes('hackathon')) {
-            count = transformedUsers.filter(u => u.hackathon).length;
+          if (ev.type === "ctf" || ev.title.toLowerCase().includes("ctf")) {
+            count = transformedUsers.filter((u) => u.ctf).length;
+          } else if (
+            ev.type === "hackathon" ||
+            ev.title.toLowerCase().includes("hackathon")
+          ) {
+            count = transformedUsers.filter((u) => u.hackathon).length;
           }
           return {
             ...ev,
-            registrations: count // Note: EventsManager calculates this itself usually, but good to have here.
+            registrations: count, // Note: EventsManager calculates this itself usually, but good to have here.
           };
         });
         setEvents(updatedEvents);
-
       } catch (error) {
         console.error("Failed to load admin data", error);
         // handle logout or error state
@@ -105,49 +117,56 @@ export default function AdminDashboard() {
   }, [navigate]);
 
   const handleLogout = () => {
-    sessionStorage.removeItem('adminAuth');
-    sessionStorage.removeItem('token');
-    localStorage.removeItem('token');
-    navigate('/admin');
+    sessionStorage.removeItem("adminAuth");
+    sessionStorage.removeItem("token");
+    localStorage.removeItem("token");
+    navigate("/admin");
   };
 
   const tabs = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'events-management', label: 'Manage Events', icon: Calendar },
-    { id: 'registrations', label: 'Registrations', icon: Users },
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "events-management", label: "Manage Events", icon: Calendar },
+    { id: "registrations", label: "Registrations", icon: Users },
   ];
 
   const stats = [
     {
-      label: 'Total Users',
+      label: "Total Users",
       value: users.length,
       icon: Users,
-      color: 'from-primary to-[hsl(var(--purple-light))]'
+      color: "from-primary to-[hsl(var(--purple-light))]",
     },
     {
-      label: 'Paid Users',
-      value: users.filter(u => u.workshops_paid || u.hackathon_paid || u.ctf_paid).length, // approximate check
+      label: "Paid Users",
+      value: users.filter(
+        (u) => u.workshops_paid || u.hackathon_paid || u.ctf_paid
+      ).length, // approximate check
       icon: DollarSign,
-      color: 'from-[hsl(var(--success))] to-[hsl(142,76%,46%)]'
+      color: "from-[hsl(var(--success))] to-[hsl(142,76%,46%)]",
     },
     {
-      label: 'Workshops',
+      label: "Workshops",
       value: workshops.length,
       icon: Calendar,
-      color: 'from-[hsl(var(--cyan-accent))] to-[hsl(187,85%,43%)]'
+      color: "from-[hsl(var(--cyan-accent))] to-[hsl(187,85%,43%)]",
     },
     {
-      label: 'Total Registrations',
-      value: workshops.reduce((acc, w) => acc + w.registrations, 0) +
-        users.filter(u => u.ctf).length +
-        users.filter(u => u.hackathon).length,
+      label: "Total Registrations",
+      value:
+        workshops.reduce((acc, w) => acc + w.registrations, 0) +
+        users.filter((u) => u.ctf).length +
+        users.filter((u) => u.hackathon).length,
       icon: TrendingUp,
-      color: 'from-[hsl(var(--warning))] to-[hsl(38,92%,40%)]'
+      color: "from-[hsl(var(--warning))] to-[hsl(38,92%,40%)]",
     },
   ];
 
   if (loading) {
-    return <div className="min-h-screen bg-[#050505] flex items-center justify-center text-zinc-400 font-pixel">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center text-zinc-400 font-pixel">
+        Loading...
+      </div>
+    );
   }
 
   return (
@@ -159,7 +178,7 @@ export default function AdminDashboard() {
           backgroundImage: `url(/starsbg.jpg)`,
           backgroundSize: "cover",
           backgroundPosition: "center",
-          opacity: 0.8
+          opacity: 0.8,
         }}
       />
       <div className="fixed inset-0 bg-black/40 pointer-events-none z-0"></div>
@@ -203,12 +222,14 @@ export default function AdminDashboard() {
 
       {/* Sidebar */}
       {/* Sidebar */}
-      <aside className={`
+      <aside
+        className={`
   fixed lg:static inset-y-0 left-0 z-50
   w-72 bg-white/5 backdrop-blur-2xl border-r border-blue-500/20
   transform transition-transform duration-500 ease-in-out
-  ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-`}>
+  ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+`}
+      >
         <div className="flex flex-col h-full">
           {/* Logo / Branding */}
           <div className="p-8 border-b border-white/5">
@@ -218,8 +239,12 @@ export default function AdminDashboard() {
                   <Layers className="h-6 w-6 text-blue-400" />
                 </div>
                 <div>
-                  <span className="block font-['Instrument_Serif'] text-2xl text-white leading-none">Aurora</span>
-                  <span className="text-[10px] text-blue-400 tracking-[0.3em] uppercase font-bold">Admin</span>
+                  <span className="block font-['Instrument_Serif'] text-2xl text-white leading-none">
+                    Aurora
+                  </span>
+                  <span className="text-[10px] text-blue-400 tracking-[0.3em] uppercase font-bold">
+                    Admin
+                  </span>
                 </div>
               </div>
               <button
@@ -244,10 +269,11 @@ export default function AdminDashboard() {
                   }}
                   className={`
               w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group relative overflow-hidden
-              ${isActive
-                      ? 'bg-blue-600/80 text-white shadow-[0_8px_20px_rgba(37,99,235,0.3)] border-t border-blue-400/50'
-                      : 'text-blue-100/50 hover:bg-white/5 hover:text-white'
-                    }
+              ${
+                isActive
+                  ? "bg-blue-600/80 text-white shadow-[0_8px_20px_rgba(37,99,235,0.3)] border-t border-blue-400/50"
+                  : "text-blue-100/50 hover:bg-white/5 hover:text-white"
+              }
             `}
                 >
                   {/* Active Glow Effect */}
@@ -255,8 +281,14 @@ export default function AdminDashboard() {
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 to-transparent pointer-events-none" />
                   )}
 
-                  <tab.icon className={`h-5 w-5 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
-                  <span className="text-sm font-medium tracking-wide relative z-10">{tab.label}</span>
+                  <tab.icon
+                    className={`h-5 w-5 transition-transform duration-300 ${
+                      isActive ? "scale-110" : "group-hover:scale-110"
+                    }`}
+                  />
+                  <span className="text-sm font-medium tracking-wide relative z-10">
+                    {tab.label}
+                  </span>
 
                   {/* Selection Indicator */}
                   {isActive && (
@@ -275,7 +307,9 @@ export default function AdminDashboard() {
               className="w-full justify-start gap-4 px-5 py-6 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-2xl transition-all duration-300"
             >
               <LogOut className="h-5 w-5" />
-              <span className="text-xs font-bold tracking-[0.15em] uppercase">Sign Out</span>
+              <span className="text-xs font-bold tracking-[0.15em] uppercase">
+                Sign Out
+              </span>
             </Button>
           </div>
         </div>
@@ -295,7 +329,7 @@ export default function AdminDashboard() {
               </button>
               <div>
                 <h1 className="font-['Instrument_Serif'] text-2xl text-white tracking-wide">
-                  {tabs.find(t => t.id === activeTab)?.label}
+                  {tabs.find((t) => t.id === activeTab)?.label}
                 </h1>
                 <p className="text-xs text-blue-200/70 mt-1 font-mono tracking-widest uppercase">
                   Manage your events and registrations
@@ -312,7 +346,7 @@ export default function AdminDashboard() {
 
         {/* Content */}
         <div className="p-4 lg:p-8">
-          {activeTab === 'overview' && (
+          {activeTab === "overview" && (
             <DashboardOverview
               stats={stats}
               workshops={workshops}
@@ -320,10 +354,8 @@ export default function AdminDashboard() {
               users={users}
             />
           )}
-          {activeTab === 'events-management' && (
-            <EventDashboard />
-          )}
-          {activeTab === 'registrations' && (
+          {activeTab === "events-management" && <EventDashboard />}
+          {activeTab === "registrations" && (
             <RegistrationsManager
               users={users}
               setUsers={setUsers}
@@ -336,4 +368,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-

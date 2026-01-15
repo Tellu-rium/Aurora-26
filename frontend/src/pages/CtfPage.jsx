@@ -106,10 +106,12 @@ const CtfHomeContent = () => {
   const buttonLabel = !isAuthenticated
     ? "Register"
     : user?.ctf === true
-      ? "CTF link will be shared soon"
-      : user?.ctf_paid === true
-        ? (isRegistering ? "Registering..." : "Register")
-        : "Pay to Access";
+    ? "CTF link will be shared soon"
+    : user?.ctf_paid === true
+    ? isRegistering
+      ? "Registering..."
+      : "Register"
+    : "Pay to Access";
 
   // Intro View (Radar)
   if (view === "intro") {
@@ -380,27 +382,30 @@ const CtfHomeContent = () => {
                 animationFillMode: "forwards",
               }}
             >
-            <button
-              onClick={handleProceed}
-              disabled={authLoading || isRegistering || (isAuthenticated && user?.ctf === true)}
-              className="group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)]"
-            >
-              <span className="relative text-cyan-50 font-bold tracking-widest group-hover:text-cyan-200 uppercase">
-                {buttonLabel}
-              </span>
-            </button>
+              <button
+                onClick={handleProceed}
+                disabled={
+                  authLoading ||
+                  isRegistering ||
+                  (isAuthenticated && user?.ctf === true)
+                }
+                className="group relative px-10 py-3 rounded-full bg-gradient-to-b from-blue-900 to-black border border-cyan-500 hover:border-cyan-400 transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.7)]"
+              >
+                <span className="relative text-cyan-50 font-bold tracking-widest group-hover:text-cyan-200 uppercase">
+                  {buttonLabel}
+                </span>
+              </button>
             </div>
 
-          {/* Back Button */}
-          <div className="absolute top-8 left-8">
-            <button
-              onClick={() => setView("intro")}
-              className="text-gray-500 hover:text-white transition-colors flex items-center gap-2 text-sm"
-            >
-              ← Back to Radar
-            </button>
-          </div>
-
+            {/* Back Button */}
+            <div className="absolute top-8 left-8">
+              <button
+                onClick={() => setView("intro")}
+                className="text-gray-500 hover:text-white transition-colors flex items-center gap-2 text-sm"
+              >
+                ← Back to Radar
+              </button>
+            </div>
           </div>
         </div>
         <Footer />

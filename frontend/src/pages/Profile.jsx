@@ -176,36 +176,36 @@ export default function Profile() {
   const registeredEvents = [
     ...(user?.hackathon
       ? [
-        {
-          id: "hackathon",
-          kind: "event",
-          icon: Users,
-          title: "Hackathon",
-          subtitle: user?.team ? "Team registered" : "Registered",
-        },
-      ]
+          {
+            id: "hackathon",
+            kind: "event",
+            icon: Users,
+            title: "Hackathon",
+            subtitle: user?.team ? "Team registered" : "Registered",
+          },
+        ]
       : []),
     ...(user?.ctf
       ? [
-        {
-          id: "ctf",
-          kind: "event",
-          icon: Shield,
-          title: "CTF",
-          subtitle: "Team (1-2 members)",
-        },
-      ]
+          {
+            id: "ctf",
+            kind: "event",
+            icon: Shield,
+            title: "CTF",
+            subtitle: "Team (1-2 members)",
+          },
+        ]
       : []),
     ...(user?.speaker === true
       ? [
-        {
-          id: "speaker",
-          kind: "event",
-          icon: Mic,
-          title: "Speaker Session",
-          subtitle: "Registered",
-        },
-      ]
+          {
+            id: "speaker",
+            kind: "event",
+            icon: Mic,
+            title: "Speaker Session",
+            subtitle: "Registered",
+          },
+        ]
       : []),
     ...registeredWorkshopEvents,
   ];
@@ -227,7 +227,6 @@ export default function Profile() {
 
   return (
     <>
-
       <div className="relative w-full min-h-screen overflow-x-hidden text-white font-['Inter'] flex flex-col items-center">
         {/* --- BACKGROUND LAYERS --- */}
         <div
@@ -317,7 +316,9 @@ export default function Profile() {
                   Join the Community
                 </h3>
                 <div className="flex flex-col gap-3">
-                  <p className="text-sm text-gray-300">Join the Whatsapp Group for Doubts and Updates</p>
+                  <p className="text-sm text-gray-300">
+                    Join the Whatsapp Group for Doubts and Updates
+                  </p>
                   <a
                     href="https://chat.whatsapp.com/KjN9FfGLtZd4uuT4vqJoMU"
                     target="_blank"
@@ -413,17 +414,19 @@ export default function Profile() {
                           onClick={() =>
                             isWorkshop && setSelectedWorkshop(ev.raw)
                           }
-                          className={`px-8 py-6 flex items-center justify-between transition-colors ${isWorkshop
+                          className={`px-8 py-6 flex items-center justify-between transition-colors ${
+                            isWorkshop
                               ? "hover:bg-white/5 cursor-pointer group"
                               : ""
-                            }`}
+                          }`}
                         >
                           <div className="flex items-center gap-5">
                             <div
-                              className={`p-3 rounded-xl ${isWorkshop
+                              className={`p-3 rounded-xl ${
+                                isWorkshop
                                   ? "bg-purple-500/20 text-purple-400"
                                   : "bg-blue-500/20 text-blue-400"
-                                }`}
+                              }`}
                             >
                               <Icon size={20} />
                             </div>
@@ -470,7 +473,6 @@ export default function Profile() {
             </div>
           </div>
         </div>
-
       </div>
 
       {/* Workshop Modal */}
@@ -565,9 +567,10 @@ function PriceRow({ title, price, onPay, badge, verified, pending }) {
         onClick={onPay}
         disabled={state !== "pay"}
         className={`px-5 py-2 rounded-lg text-xs font-bold tracking-wider uppercase transition-all shadow-lg
-          ${state === "verified"
-            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default"
-            : state === "pending"
+          ${
+            state === "verified"
+              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default"
+              : state === "pending"
               ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 cursor-default"
               : "bg-blue-600 text-white hover:bg-blue-500 shadow-blue-900/20 hover:-translate-y-0.5"
           }`}
@@ -575,8 +578,8 @@ function PriceRow({ title, price, onPay, badge, verified, pending }) {
         {state === "verified"
           ? "Verified"
           : state === "pending"
-            ? "Pending"
-            : "Pay Now"}
+          ? "Pending"
+          : "Pay Now"}
       </button>
     </div>
   );

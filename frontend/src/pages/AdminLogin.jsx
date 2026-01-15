@@ -1,55 +1,55 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeClosed, Info, Shield, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import axios from 'axios';
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Eye, EyeClosed, Info, Shield, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import axios from "axios";
 import Footer from "@/components/Footer.jsx";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassIcon, setShowPassIcon] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
-      const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      console.log('Attempting login to:', `${BASE_URL}/api/users/login`); // Debug log
+      const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+      console.log("Attempting login to:", `${BASE_URL}/api/users/login`); // Debug log
       const response = await axios.post(`${BASE_URL}/api/users/login`, {
         email,
-        password
+        password,
       });
 
       const { token, user } = response.data;
 
       if (user.isAdmin) {
-        sessionStorage.setItem('adminAuth', 'true');
-        sessionStorage.setItem('token', token);
-        localStorage.setItem('token', token); // reliable storage
-        navigate('/admin/dashboard');
+        sessionStorage.setItem("adminAuth", "true");
+        sessionStorage.setItem("token", token);
+        localStorage.setItem("token", token); // reliable storage
+        navigate("/admin/dashboard");
       } else {
-        setError('Access denied. Admin privileges required.');
+        setError("Access denied. Admin privileges required.");
       }
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || 'Invalid credentials or server error');
+      setError(
+        err.response?.data?.message || "Invalid credentials or server error"
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-
   return (
     <>
       <div className="min-h-screen w-full relative flex lg:flex-row flex-col text-white overflow-hidden pb-10 font-['Inter']">
-
         {/* FULL SCREEN STARS BG IMAGE */}
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -80,7 +80,8 @@ export default function AdminLogin() {
             </h1>
 
             <p className="mt-4 text-blue-100/80 max-w-lg">
-              Authorized personnel only. Manage events, registrations, and system settings.
+              Authorized personnel only. Manage events, registrations, and
+              system settings.
             </p>
           </div>
         </div>
@@ -185,7 +186,10 @@ export default function AdminLogin() {
               </div>
 
               <p className="text-center text-white/60 text-sm">
-                <Link to="/" className="text-blue-400 hover:text-blue-300 transition flex items-center justify-center gap-2">
+                <Link
+                  to="/"
+                  className="text-blue-400 hover:text-blue-300 transition flex items-center justify-center gap-2"
+                >
                   ← Back to Home
                 </Link>
               </p>

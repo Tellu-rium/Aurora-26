@@ -1,30 +1,37 @@
-import { useState } from 'react';
-import { Plus, Edit2, Trash2, Users, X, Save } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useState } from "react";
+import { Plus, Edit2, Trash2, Users, X, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 
 export default function WorkshopsManager({ workshops, setWorkshops, users }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingWorkshop, setEditingWorkshop] = useState(null);
   const [viewingRegistrations, setViewingRegistrations] = useState(null);
   const [formData, setFormData] = useState({
-    title: '',
-    date: '',
-    time: '',
-    speaker: '',
+    title: "",
+    date: "",
+    time: "",
+    speaker: "",
     capacity: 50,
-    description: '',
+    description: "",
   });
 
   const openAddDialog = () => {
     setEditingWorkshop(null);
-    setFormData({ title: '', date: '', time: '', speaker: '', capacity: 50, description: '' });
+    setFormData({
+      title: "",
+      date: "",
+      time: "",
+      speaker: "",
+      capacity: 50,
+      description: "",
+    });
     setIsDialogOpen(true);
   };
 
@@ -43,11 +50,11 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
 
   const handleSave = () => {
     if (editingWorkshop) {
-      setWorkshops(workshops.map(w =>
-        w.id === editingWorkshop.id
-          ? { ...w, ...formData }
-          : w
-      ));
+      setWorkshops(
+        workshops.map((w) =>
+          w.id === editingWorkshop.id ? { ...w, ...formData } : w
+        )
+      );
     } else {
       const newWorkshop = {
         id: `ws-${Date.now()}`,
@@ -60,11 +67,11 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
   };
 
   const handleDelete = (id) => {
-    setWorkshops(workshops.filter(w => w.id !== id));
+    setWorkshops(workshops.filter((w) => w.id !== id));
   };
 
   const getWorkshopRegistrants = (workshopId) => {
-    return users.filter(u => u.workshops.includes(workshopId));
+    return users.filter((u) => u.workshops.includes(workshopId));
   };
 
   return (
@@ -72,8 +79,12 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-bold text-zinc-100 font-pixel tracking-wide uppercase">All Workshops</h2>
-          <p className="text-[10px] text-zinc-500 mt-1 font-mono">Manage workshop sessions and registrations</p>
+          <h2 className="text-sm font-bold text-zinc-100 font-pixel tracking-wide uppercase">
+            All Workshops
+          </h2>
+          <p className="text-[10px] text-zinc-500 mt-1 font-mono">
+            Manage workshop sessions and registrations
+          </p>
         </div>
         <Button
           onClick={openAddDialog}
@@ -90,12 +101,19 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
           <div
             key={workshop.id}
             className="bg-zinc-900/40 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/5 hover:border-indigo-500/30 transition-all duration-300 opacity-0 animate-scale-in group"
-            style={{ animationDelay: `${index * 0.1}s`, animationFillMode: 'forwards' }}
+            style={{
+              animationDelay: `${index * 0.1}s`,
+              animationFillMode: "forwards",
+            }}
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h3 className="font-bold text-zinc-100 text-lg tracking-tight">{workshop.title}</h3>
-                <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{workshop.description}</p>
+                <h3 className="font-bold text-zinc-100 text-lg tracking-tight">
+                  {workshop.title}
+                </h3>
+                <p className="text-xs text-zinc-400 mt-1 line-clamp-2">
+                  {workshop.description}
+                </p>
               </div>
               <div className="flex gap-2">
                 <button
@@ -116,19 +134,26 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
             <div className="space-y-3 text-xs">
               <div className="flex justify-between items-center py-2 border-b border-white/5">
                 <span className="text-zinc-500 font-mono">Date & Time</span>
-                <span className="text-zinc-200 font-medium">{workshop.date} • {workshop.time}</span>
+                <span className="text-zinc-200 font-medium">
+                  {workshop.date} • {workshop.time}
+                </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-white/5">
                 <span className="text-zinc-500 font-mono">Speaker</span>
-                <span className="text-zinc-200 font-medium">{workshop.speaker}</span>
+                <span className="text-zinc-200 font-medium">
+                  {workshop.speaker}
+                </span>
               </div>
               <div className="flex justify-between items-center py-2">
                 <span className="text-zinc-500 font-mono">Registrations</span>
                 <div className="flex items-center gap-3">
-                  <span className={`font-bold font-mono ${workshop.registrations >= workshop.capacity
-                    ? 'text-red-400'
-                    : 'text-emerald-400'
-                    }`}>
+                  <span
+                    className={`font-bold font-mono ${
+                      workshop.registrations >= workshop.capacity
+                        ? "text-red-400"
+                        : "text-emerald-400"
+                    }`}
+                  >
                     {workshop.registrations}/{workshop.capacity}
                   </span>
                   <button
@@ -145,7 +170,12 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
             <div className="mt-4 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500 relative"
-                style={{ width: `${Math.min((workshop.registrations / workshop.capacity) * 100, 100)}%` }}
+                style={{
+                  width: `${Math.min(
+                    (workshop.registrations / workshop.capacity) * 100,
+                    100
+                  )}%`,
+                }}
               >
                 <div className="absolute inset-0 bg-white/20 animate-pulse" />
               </div>
@@ -159,34 +189,46 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
         <DialogContent className="bg-zinc-900/95 backdrop-blur-xl border-white/10 text-zinc-100 sm:rounded-3xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-6 border-b border-white/10 bg-white/5">
             <DialogTitle className="font-pixel text-xs text-zinc-100 tracking-widest uppercase">
-              {editingWorkshop ? 'Edit Workshop' : 'New Workshop'}
+              {editingWorkshop ? "Edit Workshop" : "New Workshop"}
             </DialogTitle>
           </DialogHeader>
           <div className="p-6 space-y-4">
             <div>
-              <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Title</label>
+              <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                Title
+              </label>
               <Input
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, title: e.target.value })
+                }
                 className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                 placeholder="Workshop Name"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Date</label>
+                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                  Date
+                </label>
                 <Input
                   type="date"
                   value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, date: e.target.value })
+                  }
                   className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Time</label>
+                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                  Time
+                </label>
                 <Input
                   value={formData.time}
-                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, time: e.target.value })
+                  }
                   className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                   placeholder="10:00 AM"
                 />
@@ -194,34 +236,52 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Speaker</label>
+                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                  Speaker
+                </label>
                 <Input
                   value={formData.speaker}
-                  onChange={(e) => setFormData({ ...formData, speaker: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, speaker: e.target.value })
+                  }
                   className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                   placeholder="Speaker Name"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Capacity</label>
+                <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                  Capacity
+                </label>
                 <Input
                   type="number"
                   value={formData.capacity}
-                  onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      capacity: parseInt(e.target.value),
+                    })
+                  }
                   className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                 />
               </div>
             </div>
             <div>
-              <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">Description</label>
+              <label className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5 block">
+                Description
+              </label>
               <Input
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
                 className="bg-zinc-950/50 border-white/10 text-zinc-200 focus:border-indigo-500/50 rounded-xl"
                 placeholder="Brief description"
               />
             </div>
-            <Button onClick={handleSave} className="w-full h-10 mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold tracking-wider rounded-xl">
+            <Button
+              onClick={handleSave}
+              className="w-full h-10 mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold tracking-wider rounded-xl"
+            >
               <Save className="h-4 w-4 mr-2" />
               SAVE CHANGES
             </Button>
@@ -230,7 +290,10 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
       </Dialog>
 
       {/* View Registrations Dialog */}
-      <Dialog open={!!viewingRegistrations} onOpenChange={() => setViewingRegistrations(null)}>
+      <Dialog
+        open={!!viewingRegistrations}
+        onOpenChange={() => setViewingRegistrations(null)}
+      >
         <DialogContent className="bg-zinc-900/95 backdrop-blur-xl border-white/10 text-zinc-100 sm:rounded-3xl p-0 overflow-hidden max-w-md">
           <DialogHeader className="px-6 py-6 border-b border-white/10 bg-white/5">
             <DialogTitle className="font-pixel text-xs text-zinc-100 tracking-widest uppercase">
@@ -238,7 +301,8 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
             </DialogTitle>
           </DialogHeader>
           <div className="p-0 max-h-[60vh] overflow-y-auto custom-scrollbar">
-            {viewingRegistrations && getWorkshopRegistrants(viewingRegistrations).length > 0 ? (
+            {viewingRegistrations &&
+            getWorkshopRegistrants(viewingRegistrations).length > 0 ? (
               <div className="divide-y divide-white/5">
                 {getWorkshopRegistrants(viewingRegistrations).map((user) => (
                   <div
@@ -246,8 +310,12 @@ export default function WorkshopsManager({ workshops, setWorkshops, users }) {
                     className="flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
                   >
                     <div>
-                      <p className="text-sm font-bold text-zinc-200">{user.fullName}</p>
-                      <p className="text-xs text-zinc-500 font-mono">{user.email}</p>
+                      <p className="text-sm font-bold text-zinc-200">
+                        {user.fullName}
+                      </p>
+                      <p className="text-xs text-zinc-500 font-mono">
+                        {user.email}
+                      </p>
                     </div>
                     <span className="text-[10px] bg-white/5 px-2 py-1 rounded text-zinc-400 font-mono border border-white/5">
                       {user.collegeId}

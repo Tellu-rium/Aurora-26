@@ -1,34 +1,36 @@
-import React, { useState, useEffect } from 'react';
-
+import React, { useState, useEffect } from "react";
 
 const events = [
-  { 
-    id: 1, 
-    date: "19th Jan", 
-    title: "Aparna Debnath - Speaker Session", 
+  {
+    id: 1,
+    date: "19th Jan",
+    title: "Aparna Debnath - Speaker Session",
     desc: "A real journey from engineering to global finance — skills, mindset, and career clarity.",
-    image: "https://www.freeiconspng.com/uploads/earth-png-33.png" // Earth
+    image: "https://www.freeiconspng.com/uploads/earth-png-33.png", // Earth
   },
-  { 
-    id: 2, 
-    date: "20th Jan - 24th Jan", 
-    title: "Workshops", 
+  {
+    id: 2,
+    date: "20th Jan - 24th Jan",
+    title: "Workshops",
     desc: "Hands-on workshops led by experts to build practical, industry-ready skills.",
-    image: "https://www.pngplay.com/wp-content/uploads/13/Neptune-PNG-Pic-Background.png"
+    image:
+      "https://www.pngplay.com/wp-content/uploads/13/Neptune-PNG-Pic-Background.png",
   },
-  { 
-    id: 3, 
-    date: "21st Jan - 22nd Jan", 
-    title: "AuroraCTF", 
+  {
+    id: 3,
+    date: "21st Jan - 22nd Jan",
+    title: "AuroraCTF",
     desc: "30 hours. Your objective: pwn everything. Cryptography, Reverse Engineering, Web Exploitation.",
-    image: "https://www.pngplay.com/wp-content/uploads/13/Saturn-PNG-Clipart-Background.png" 
+    image:
+      "https://www.pngplay.com/wp-content/uploads/13/Saturn-PNG-Clipart-Background.png",
   },
-  { 
-    id: 4, 
-    date: "25th Jan", 
-    title: "DevSprint Hackathon", 
+  {
+    id: 4,
+    date: "25th Jan",
+    title: "DevSprint Hackathon",
     desc: "12-hour coding marathon begins. May the best win!",
-    image: "https://www.pngplay.com/wp-content/uploads/13/Uranus-Transparent-File.png" 
+    image:
+      "https://www.pngplay.com/wp-content/uploads/13/Uranus-Transparent-File.png",
   },
 ];
 
@@ -46,18 +48,18 @@ const Timeline = () => {
   // Helper to determine the visual position of a planet based on the active index
   const getPosition = (index) => {
     const total = events.length;
-    
+
     // We calculate the "distance" from the active index, handling the array wrap-around
     // If active is 0, index 4 is "Left" (-1), index 1 is "Right" (+1)
-    
+
     // Normalize index relative to active (Imagine array is circular)
     let diff = (index - activeIndex + total) % total;
 
-    if (diff === 0) return 'center';
-    if (diff === 1) return 'right'; // Next item
-    if (diff === total - 1) return 'left'; // Previous item (last item in array when 0 is active)
-    
-    return 'hidden'; // Everything else hides behind
+    if (diff === 0) return "center";
+    if (diff === 1) return "right"; // Next item
+    if (diff === total - 1) return "left"; // Previous item (last item in array when 0 is active)
+
+    return "hidden"; // Everything else hides behind
   };
 
   return (
@@ -68,10 +70,9 @@ const Timeline = () => {
 
       {/* 3D Orbit Container */}
       <div className="relative w-full max-w-5xl h-[500px] flex justify-center items-center perspective-1000">
-        
         {events.map((event, index) => {
           const position = getPosition(index);
-          
+
           // CSS Logic for the 3 Positions
           // Using Tailwind arbitrary values for precise 3D transforms
           let styles = "";
@@ -79,19 +80,19 @@ const Timeline = () => {
           let zIndex = "";
           let contentOpacity = ""; // For the text below
 
-          if (position === 'center') {
+          if (position === "center") {
             // Front & Center: Big, Bright, Text Visible
             styles = "translate-x-0 scale-100";
             opacity = "opacity-100 blur-0";
             zIndex = "z-20";
             contentOpacity = "opacity-100 translate-y-0 delay-300"; // Text fades in slightly later
-          } else if (position === 'left') {
+          } else if (position === "left") {
             // Left & Back: Small, Dim, No Text
             styles = "-translate-x-[120%] scale-50"; // Moved far left
             opacity = "opacity-40 blur-sm";
             zIndex = "z-10";
             contentOpacity = "opacity-0 translate-y-10";
-          } else if (position === 'right') {
+          } else if (position === "right") {
             // Right & Back: Small, Dim, No Text
             styles = "translate-x-[120%] scale-50"; // Moved far right
             opacity = "opacity-40 blur-sm";
@@ -99,14 +100,14 @@ const Timeline = () => {
             contentOpacity = "opacity-0 translate-y-10";
           } else {
             // Hidden: Parked behind the center to wait for its turn
-            styles = "translate-x-0 scale-0"; 
+            styles = "translate-x-0 scale-0";
             opacity = "opacity-0";
             zIndex = "z-0";
             contentOpacity = "opacity-0";
           }
 
           return (
-            <div 
+            <div
               key={event.id}
               className={`
                 absolute transition-all duration-1000 ease-in-out
@@ -115,26 +116,30 @@ const Timeline = () => {
               `}
             >
               {/* PLANET IMAGE CIRCLE */}
-              <div className={`
+              <div
+                className={`
                 relative w-64 h-64 md:w-80 md:h-80 rounded-full 
                 shadow-[0_0_50px_rgba(59,130,246,0.5)] 
                 ${opacity} transition-all duration-1000
-              `}>
-                <img 
-                  src={event.image} 
+              `}
+              >
+                <img
+                  src={event.image}
                   alt={event.title}
-                  className="w-full h-full object-cover rounded-full animate-[spin_60s_linear_infinite]" 
+                  className="w-full h-full object-cover rounded-full animate-[spin_60s_linear_infinite]"
                 />
-                
+
                 {/* Glow Ring Overlay */}
                 <div className="absolute inset-0 rounded-full border-2 border-blue-400/30"></div>
               </div>
 
               {/* EVENT DETAILS (Only visible when in center) */}
-              <div className={`
+              <div
+                className={`
                 mt-8 text-center max-w-md transition-all duration-500 ease-in-out
                 ${contentOpacity}
-              `}>
+              `}
+              >
                 <span className="inline-block py-1 px-4 rounded-full bg-blue-900/50 border border-blue-500/30 text-blue-300 text-sm font-bold mb-4 font-['Inter']">
                   {event.date}
                 </span>
@@ -149,14 +154,18 @@ const Timeline = () => {
           );
         })}
       </div>
-      
+
       {/* Optional: Navigation Dots */}
       <div className="flex gap-3 mt-12 relative z-20">
         {events.map((_, i) => (
-          <button 
+          <button
             key={i}
             onClick={() => setActiveIndex(i)}
-            className={`w-3 h-3 rounded-full transition-all duration-300 ${i === activeIndex ? 'bg-blue-500 w-8' : 'bg-white/20 hover:bg-white/50'}`}
+            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              i === activeIndex
+                ? "bg-blue-500 w-8"
+                : "bg-white/20 hover:bg-white/50"
+            }`}
           />
         ))}
       </div>

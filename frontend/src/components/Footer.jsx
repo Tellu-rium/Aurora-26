@@ -41,9 +41,9 @@ function Footer() {
 
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2">
             {footerLinks.map((link) => (
-              <Link 
-                to={link.path} 
-                className="hover:text-white transition" 
+              <Link
+                to={link.path}
+                className="hover:text-white transition"
                 key={link.name}
               >
                 {link.name}

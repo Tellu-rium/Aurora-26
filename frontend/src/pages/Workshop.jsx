@@ -170,8 +170,7 @@ const Workshops = () => {
       date: "21st -22nd Jan 2026",
       club: "AWS Cloud Club",
       img: partners[5],
-      description:
-        "Building a Face-Based Photo Organizer",
+      description: "Building a Face-Based Photo Organizer",
     },
     {
       title: "AI-Driven Generative Design System Using StyleGAN3",
