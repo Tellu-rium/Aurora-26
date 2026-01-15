@@ -60,6 +60,8 @@ import HackathonInfo from './pages/HackathonInfo';
 import HackathonTeamPage from './pages/HackathonTeamPage';
 import path from 'path';
 import Chatbot from './components/Chatbot.jsx';
+import AdminLogin from "./pages/AdminLogin.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
 
 // Layout component with Header and Footer
 const Layout = () => {
@@ -119,12 +121,12 @@ const router = createBrowserRouter([
     element: <ForgotPass />
   },
   {
-    path: "/reset-password/:token", 
+    path: "/reset-password/:token",
     element: <ResetPassword />
   },
   {
     path: "/ctf",
-    element: <CTF /> 
+    element: <CTF />
   },
   {
     path: "/ctf/register",
@@ -157,6 +159,14 @@ const router = createBrowserRouter([
   {
     path: "/sponsors",
     element: <SponserPage />
+  },
+  {
+    path: "/admin",
+    element: <AdminLogin />
+  },
+  {
+    path: "/admin/dashboard",
+    element: <AdminDashboard />
   },
   {
     path: "*",

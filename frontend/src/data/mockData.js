@@ -94,6 +94,28 @@ export const mockUser = []
 
 
 
+// Mock Events (Hackathon & CTF)
+export const mockEvents = [
+  {
+    id: "evt-001",
+    title: "Capture The Flag (CTF)",
+    date: "24th Jan 2026",
+    type: "ctf",
+    maxCapacity: 100,
+    registrations: 45,
+    description: "A cybersecurity competition where participants solve security challenges to find 'flags'.",
+  },
+  {
+    id: "evt-002",
+    title: "Aurora Hackathon",
+    date: "25th - 26th Jan 2026",
+    type: "hackathon",
+    maxCapacity: 200,
+    registrations: 120,
+    description: "A 24-hour coding marathon to build innovative solutions for real-world problems.",
+  },
+];
+
 // Mock speakers
 export const mockSpeakers = [
   {
