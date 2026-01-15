@@ -22,7 +22,10 @@ export const getUsersByEvent = async (req, res) => {
     const limit = Math.max(1, Math.min(1000, parseInt(req.query.limit || '100', 10))); // cap limit
     const skip = (page - 1) * limit;
 
-    const filter = { [event]: true };
+    let dbField = event;
+    if (event === 'ctf_only') dbField = 'ctf';
+
+    const filter = { [dbField]: true };
 
     const [total, users] = await Promise.all([
       User.countDocuments(filter),
@@ -61,24 +64,32 @@ export const adminAddUserToEvent = async (req, res) => {
       return res.status(400).json({ message: "Invalid event name" });
     }
 
-    const regNoNum = Number(regNo);
-    if (!Number.isFinite(regNoNum)) {
-      return res.status(400).json({ message: "regNo must be a number" });
-    }
+    // const regNoNum = Number(regNo);
+    // if (!Number.isFinite(regNoNum)) {
+    //   return res.status(400).json({ message: "regNo must be a number" });
+    // }
 
-    const user = await User.findOne({ regNo: regNoNum });
+    const user = await User.findOne({ regNo });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
     // Idempotent check
-    if (user[event] === true) {
+    let dbField = event;
+    if (event === 'ctf_only') dbField = 'ctf';
+
+    if (user[dbField] === true) {
       return res.status(400).json({
         message: `User already registered for ${event}`
       });
     }
 
-    user[event] = true;
+    user[dbField] = true;
+
+    // Auto-verify payment for specific events
+    if (event === 'hackathon') user.hackathon_paid = true;
+    if (event === 'ctf_only') user.ctf_paid = true;
+
     await user.save();
 
     const userObj = user.toObject();
@@ -109,23 +120,31 @@ export const adminRemoveUserFromEvent = async (req, res) => {
       return res.status(400).json({ message: "Invalid event name" });
     }
 
-    const regNoNum = Number(regNo);
-    if (!Number.isFinite(regNoNum)) {
-      return res.status(400).json({ message: "regNo must be a number" });
-    }
+    // const regNoNum = Number(regNo);
+    // if (!Number.isFinite(regNoNum)) {
+    //   return res.status(400).json({ message: "regNo must be a number" });
+    // }
 
-    const user = await User.findOne({ regNo: regNoNum });
+    const user = await User.findOne({ regNo });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    if (user[event] === false) {
+    let dbField = event;
+    if (event === 'ctf_only') dbField = 'ctf';
+
+    if (user[dbField] === false) {
       return res.status(400).json({
         message: `User is not registered for ${event}`
       });
     }
 
-    user[event] = false;
+    user[dbField] = false;
+
+    // Auto-remove payment status
+    if (event === 'hackathon') user.hackathon_paid = false;
+    if (event === 'ctf_only') user.ctf_paid = false;
+
     await user.save();
 
     const userObj = user.toObject();
@@ -142,3 +161,37 @@ export const adminRemoveUserFromEvent = async (req, res) => {
   }
 };
 
+
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find({})
+      .select('-password -__v') // exclude sensitive fields
+      .lean();
+
+    res.status(200).json(users);
+  } catch (error) {
+    console.error("getAllUsers error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const adminTogglePayment = async (req, res) => {
+  try {
+    const { regNo } = req.body;
+    if (!regNo) return res.status(400).json({ message: "regNo is required" });
+
+    const user = await User.findOne({ regNo });
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.workshops_paid = !user.workshops_paid;
+    await user.save();
+
+    res.status(200).json({ 
+        message: `Payment status toggled to ${user.workshops_paid}`, 
+        workshops_paid: user.workshops_paid 
+    });
+  } catch (error) {
+    console.error("adminTogglePayment error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Shield, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
-import { ADMIN_CREDENTIALS } from '@/data/mockData';
-import { Input } from '@/components/ui/input';
+import { useNavigate, Link } from 'react-router-dom';
+import { Eye, EyeClosed, Info, Shield, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import axios from 'axios';
+import Footer from "@/components/Footer.jsx";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -11,139 +12,188 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassIcon, setShowPassIcon] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    // Simulate loading
-    await new Promise(resolve => setTimeout(resolve, 800));
+    try {
+      const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      console.log('Attempting login to:', `${BASE_URL}/api/users/login`); // Debug log
+      const response = await axios.post(`${BASE_URL}/api/users/login`, {
+        email,
+        password
+      });
 
-    if (email === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
-      sessionStorage.setItem('adminAuth', 'true');
-      navigate('/admin/dashboard');
-    } else {
-      setError('Invalid admin credentials');
+      const { token, user } = response.data;
+
+      if (user.isAdmin) {
+        sessionStorage.setItem('adminAuth', 'true');
+        sessionStorage.setItem('token', token);
+        localStorage.setItem('token', token); // reliable storage
+        navigate('/admin/dashboard');
+      } else {
+        setError('Access denied. Admin privileges required.');
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.message || 'Invalid credentials or server error');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
+
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#050505] text-zinc-100 font-pixel selection:bg-indigo-500/30 flex items-center justify-center p-4">
-      {/* Animated Background Layers */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 via-purple-900/20 to-cyan-900/20 animate-gradient-xy opacity-50" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/40 via-[#050505] to-[#050505]" />
-        <div className="absolute inset-0 bg-noise opacity-[0.03] mix-blend-overlay" />
+    <>
+      <div className="min-h-screen w-full relative flex lg:flex-row flex-col text-white overflow-hidden pb-10 font-['Inter']">
 
-        {/* Floating Orbs */}
-        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] animate-float" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px] animate-float" style={{ animationDelay: '2s' }} />
-      </div>
+        {/* FULL SCREEN STARS BG IMAGE */}
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url(/starsbg.jpg)`,
+          }}
+        />
 
-      <div className="w-full max-w-md relative z-10 opacity-0 animate-scale-in">
-        <div className="bg-zinc-900/40 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/10 relative group">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        {/* DARK OVERLAY ON BG (to make text readable) */}
+        <div className="absolute inset-0 bg-black/40" />
 
-          {/* Header */}
-          <div className="px-8 py-8 bg-gradient-to-r from-indigo-900/50 to-purple-900/50 border-b border-white/5 text-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-noise opacity-10 mix-blend-overlay" />
-            <div className="inline-flex p-4 bg-white/5 rounded-2xl backdrop-blur-md mb-4 shadow-lg border border-white/10 animate-float relative z-10">
+        {/* LEFT PANEL */}
+        <div className="lg:w-1/2 lg:h-screen w-full h-[45vh] md:h-[35vh] relative flex flex-col justify-center px-8 md:px-10">
+          {/* subtle overlay for left panel contrast */}
+          <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+
+          <div className="relative z-10">
+            <div className="inline-flex p-3 bg-white/5 rounded-2xl backdrop-blur-md mb-6 shadow-lg border border-white/10">
               <Shield className="h-8 w-8 text-indigo-400" />
             </div>
-            <h1 className="text-sm font-bold text-white tracking-widest relative z-10">
-              ADMIN PORTAL
+
+            <p className="text-blue-200 tracking-widest uppercase text-sm mb-2">
+              Aurora • Secured Access
+            </p>
+
+            <h1 className="text-4xl md:text-6xl font-extrabold font-['Instrument_Serif'] leading-tight">
+              Admin <br /> <span className="text-blue-300">Portal</span>
             </h1>
-            <p className="text-zinc-400 text-[10px] mt-2 tracking-wide relative z-10">
-              SECURE EVENT MANAGEMENT
+
+            <p className="mt-4 text-blue-100/80 max-w-lg">
+              Authorized personnel only. Manage events, registrations, and system settings.
             </p>
           </div>
+        </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="px-8 py-8 space-y-6">
-            {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-[10px] animate-scale-in">
-                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                {error}
-              </div>
-            )}
+        {/* RIGHT PANEL */}
+        <div className="lg:w-1/2 w-full lg:h-full flex items-center justify-center px-4 md:px-10 py-3 relative">
+          {/* glass card */}
+          <div
+            className="
+           z-10
+          w-full max-w-xl
+            mt-10 md:mt-0
+        //   overflow-hidden
+           bg-white/10 backdrop-blur-md border border-white/40    shadow-[10px_10px_15px_rgba(103,99,255,0.45)] rounded-3xl p-8 lg:p-10 
+        "
+          >
+            {/* shine */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent pointer-events-none" />
+            {/* inner border */}
+            <div className="absolute inset-0 rounded-3xl shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] pointer-events-none" />
 
-            <div className="space-y-4">
-              <div className="opacity-0 animate-slide-up stagger-1">
-                <label className="text-[10px] text-zinc-400 mb-2 block tracking-widest uppercase">
-                  Email Address
-                </label>
-                <div className="relative group/input">
-                  <div className="absolute inset-0 bg-indigo-500/20 rounded-xl blur opacity-0 group-focus-within/input:opacity-100 transition-opacity duration-300" />
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within/input:text-indigo-400 transition-colors z-10" />
-                  <Input
+            <div className="relative z-10 p-2 lg:p-4">
+              <h2 className="text-blue-400 text-3xl md:text-4xl font-['Instrument_Serif'] font-semibold text-center mb-8">
+                Admin Login
+              </h2>
+
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {error && (
+                  <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300 text-xs">
+                    <Info className="h-4 w-4 flex-shrink-0" />
+                    {error}
+                  </div>
+                )}
+
+                {/* Email */}
+                <div>
+                  <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@events.com"
-                    className="pl-10 h-12 bg-zinc-950/50 border-white/10 text-zinc-200 placeholder:text-zinc-600 focus:border-indigo-500/50 focus:ring-indigo-500/20 rounded-xl text-xs relative z-10 transition-all"
+                    placeholder="Admin Email"
+                    className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
                     required
                   />
                 </div>
-              </div>
 
-              <div className="opacity-0 animate-slide-up stagger-2">
-                <label className="text-[10px] text-zinc-400 mb-2 block tracking-widest uppercase">
-                  Password
-                </label>
-                <div className="relative group/input">
-                  <div className="absolute inset-0 bg-indigo-500/20 rounded-xl blur opacity-0 group-focus-within/input:opacity-100 transition-opacity duration-300" />
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within/input:text-indigo-400 transition-colors z-10" />
-                  <Input
-                    type="password"
+                {/* Password */}
+                <div className="relative">
+                  <input
+                    type={showPassIcon ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="pl-10 h-12 bg-zinc-950/50 border-white/10 text-zinc-200 placeholder:text-zinc-600 focus:border-indigo-500/50 focus:ring-indigo-500/20 rounded-xl text-xs relative z-10 transition-all font-sans tracking-widest"
+                    placeholder="Password"
+                    className="w-full p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
+                focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassIcon(!showPassIcon)}
+                    className="absolute right-3 top-3.5 text-white/60 hover:text-white transition"
+                  >
+                    {showPassIcon ? <Eye size={20} /> : <EyeClosed size={20} />}
+                  </button>
                 </div>
+
+                {/* Login Button */}
+                <div className="mt-8">
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="
+                  w-full p-3 rounded-xl font-bold
+                  bg-gradient-to-r from-blue-600 to-indigo-600
+                  hover:from-blue-500 hover:to-indigo-500
+                  transition-all duration-300
+                  shadow-[0_10px_25px_rgba(59,130,246,0.25)]
+                  hover:shadow-[0_15px_35px_rgba(99,102,241,0.35)]
+                  flex items-center justify-center gap-2
+                  disabled:opacity-70 disabled:cursor-not-allowed
+                "
+                  >
+                    {isLoading ? (
+                      <>
+                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Authenticating...
+                      </>
+                    ) : (
+                      <>
+                        Access Dashboard
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+
+              <div className="flex items-center my-8">
+                <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent grow"></div>
+                <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent grow"></div>
               </div>
+
+              <p className="text-center text-white/60 text-sm">
+                <Link to="/" className="text-blue-400 hover:text-blue-300 transition flex items-center justify-center gap-2">
+                  ← Back to Home
+                </Link>
+              </p>
             </div>
-
-            <div className="opacity-0 animate-slide-up stagger-3 pt-2">
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold tracking-wider rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/20 group relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-                {isLoading ? (
-                  <div className="flex items-center gap-2 relative z-10">
-                    <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    AUTHENTICATING...
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 relative z-10">
-                    ACCESS DASHBOARD
-                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                )}
-              </Button>
-            </div>
-
-            <p className="text-[10px] text-center text-zinc-500 font-mono opacity-0 animate-fade-in stagger-4">
-              Credentials: admin@events.com / admin123
-            </p>
-          </form>
-        </div>
-
-        {/* Back link */}
-        <div className="text-center mt-8 opacity-0 animate-fade-in stagger-5">
-          <button
-            onClick={() => navigate('/')}
-            className="text-[10px] text-zinc-500 hover:text-indigo-400 transition-colors uppercase tracking-widest flex items-center justify-center gap-2 mx-auto"
-          >
-            ← RETURN TO HOME
-          </button>
+          </div>
         </div>
       </div>
-    </div>
+      <Footer />
+    </>
   );
 }
