@@ -16,8 +16,8 @@ const createAdmin = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('MongoDB Connected');
 
-    const adminEmail = 'administe@aurora.com';
-    const adminPassword = 'aurora123admin#.'; // Change this!
+    const adminEmail = 'admin@aurora.com';
+    const adminPassword = 'adminpassword123'; // Change this!
     const adminRegNo = '999999999';
 
     let admin = await User.findOne({ email: adminEmail });
