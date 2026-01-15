@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Refers to public/logos/aurora_logo.png
-const partners = [
+export const partners = [
   "/logos/astro.jpeg",
   "/logos/mist.jpeg",
   "/logos/rugved.jpeg",
