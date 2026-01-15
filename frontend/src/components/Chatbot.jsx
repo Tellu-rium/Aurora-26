@@ -33,7 +33,7 @@ export default function Chatbot() {
           </div>
           <iframe
             title="Aurora Chatbot"
-            src="http://159.89.161.81/"
+            src="/assistant/"
             style={{ flex: 1, border: "none", width: "100%", height: "100%" }}
           />
         </div>

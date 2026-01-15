@@ -1,74 +1,87 @@
+import { partners } from "../components/PartnersCarousel";
+
 export const mockWorkshops = [
     {
       title: "Inside Spotify Wrapped: Data Visualization & ML in Action",
       date: "20th - 21st Jan 2026",
       club: "ISTE",
-      img: "https://picsum.photos/id/1011/400/250",
-      description: "Ever wondered how Spotify understands your music taste so well? This workshop explores the Machine Learning and Data Visualization techniques behind personalized platforms like Spotify." 
+      img: partners[9],
+      description:
+        "Ever wondered how Spotify understands your music taste so well? This workshop explores the Machine Learning and Data Visualization techniques behind personalized platforms like Spotify.",
     },
     {
-      title: "XR Forge: VR Game Development",
+      title: "VR Bowling Game",
       date: "20th - 21st Jan 2026",
       club: "Project VARISE",
-      img: "https://picsum.photos/id/1025/400/250",
-      description: "Build an interactive VR mini-game using Unity and XR tooling."
+      img: partners[8],
+      description:
+        "Participants will work on a premade VR bowling game developed in Unity using the XR Interaction Toolkit. The project focuses on implementing and refining physics-based interactions, and realistic object response. By the end of the workshop, participants will have a functional VR bowling experience demonstrating their understanding of Unity VR fundamentals.",
     },
     {
       title: "The Reward Loop - The key to intelligence",
       date: "20th Jan 2026",
       club: "Project MANAS",
-      img: "https://picsum.photos/id/1005/400/250",
-      description: "Explore reinforcement learning principles and practical experiments." 
-    },
-    {
-      title: "AI-Driven Generative Design System Using StyleGAN3",
-      date: "22nd - 23rd Jan 2026",
-      club: "ACM Manipal",
-      img: "https://picsum.photos/id/1039/400/250",
-      description: "Generate high-fidelity designs with StyleGAN3 and refine pipelines." 
-    },
-    {
-      title: "Introduction to Cloud through AWS",
-      date: "21st - 22nd Jan 2026",
-      club: "AWS Cloud Club",
-      img: "https://picsum.photos/id/1043/400/250",
-      description: "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns." 
-    },
-    {
-      title: "MarketMind-AI-Powered Market Intelligence",
-      date: "22nd - 23rd Jan 2026",
-      club: "Finova",
-      img: "https://picsum.photos/id/1050/400/250",
-      description: "Use AI to extract insights from market data and build dashboards." 
-    },
-    {
-      title: "App Dev in Flutter",
-      date: "23rd Jan - 24th Jan 2026",
-      club: "ISTExADG",
-      img: "https://picsum.photos/id/1062/400/250",
-      description: "Create cross-platform UI and state management with Flutter." 
-    },
-    {
-      title: "OpenCV Workshop",
-      date: "24th Jan 2026",
-      club: "RUGVED",
-      img: "https://picsum.photos/id/1074/400/250",
-      description: "Hands-on image processing and simple CV pipelines with OpenCV." 
+      img: partners[7],
+      description:
+        "This hands-on workshop covers everything from basic control algorithms to state-of-the-art robot learning. It explains how robots can learn complex behaviors through trial and error, just like humans do.",
     },
     {
       title: "Docker and Kubernetes",
       date: "20th - 21st Jan 2026",
       club: "MIST",
-      img: "https://picsum.photos/id/1084/400/250",
-      description: "Build and connect embedded prototypes; sensors, actuators, and cloud." 
+      img: partners[1],
+      description:
+        "Build and connect embedded prototypes; sensors, actuators, and cloud.",
+    },
+    {
+      title: "Introduction to Cloud through AWS",
+      date: "21st -22nd Jan 2026",
+      club: "AWS Cloud Club",
+      img: partners[5],
+      description:
+        "Building a Face-Based Photo Organizer",
+    },
+    {
+      title: "AI-Driven Generative Design System Using StyleGAN3",
+      date: "22nd - 23rd Jan 2026",
+      club: "ACM Manipal",
+      img: partners[6],
+      description:
+        "Deep Canvas: An interactive AI design webapp that lets you sculpt, morph, and remix infinite photorealistic concepts in real-time with ease.",
+    },
+
+    {
+      title: "Sentiment to Signal: An AI-Based Trading Decision System",
+      date: "22nd - 23rd Jan 2026",
+      club: "Finova",
+      img: partners[4],
+      description:
+        "Build a prototype trading analytics system that ingests market prices and related news for a stock or crypto asset, applies sentiment analysis and technical indicators, and visualizes trends on a dashboard.",
+    },
+    {
+      title: "App Dev in Flutter",
+      date: "23rd Jan - 24th Jan 2026",
+      club: "ISTExADG",
+      img: partners[3],
+      description:
+        "SAFEHAVEN is an offline-first Flutter mobile app that provides critical emergency contacts, first-aid guidance, and safety checklists without internet access. It showcases robust offline data handling, dynamic UI state management, and crisis-focused UX design.",
+    },
+    {
+      title: "OpenCV Workshop",
+      date: "24th Jan 2026",
+      club: "RUGVED",
+      img: partners[2],
+      description:
+        "An AI-driven computer vision suite that enhances visibility in foggy or hazy scenes, tracks people in real time, and extracts actionable analytics through an interactive dashboard. The system improves surveillance accuracy and situational awareness in low-visibility environments.",
     },
     {
       title: "Stargazing and Astronomy",
       date: "Soon to be announced",
       club: "Astronomy Club",
-      img: "https://picsum.photos/id/1084/400/250",
-      description: "Learn the basics of stargazing, constellations, and telescope usage." 
-    }
+      img: partners[0],
+      description:
+        "Learn the basics of stargazing, constellations, and telescope usage.",
+    },
   ];
 
 // ----------------- Compatibility exports -----------------

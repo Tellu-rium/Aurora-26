@@ -95,6 +95,17 @@ const TEAM_MEMBERS = {
       line: "I find sustenance in a little bit of solitude each day",
       image: "/abouts/arkadeep.jpeg",
     },
+    {
+      name: "Viraj Rahul Gupta",
+      line: "Ya toh win hai ya toh learn hai",
+      image: "/abouts/viraj.jpeg",
+    },
+    {
+      name: "Prayatshu",
+      line: "Sultan ka ghee khatam hochuka hai",
+      image: "/abouts/prayatshu.jpeg",
+    },
+
   ],
   design: [
     {

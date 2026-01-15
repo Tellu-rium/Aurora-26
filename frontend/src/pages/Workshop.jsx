@@ -261,7 +261,6 @@ const Workshops = () => {
                   src={workshop.img}
                   alt={workshop.title}
                 />
-
                 <div className="font-['Instrument_Serif'] text-3xl text-white mb-2">
                   {workshop.title}
                 </div>
