@@ -134,20 +134,20 @@ const Workshops = () => {
 
   const workshopsContainers = [
     {
-      title: "Machine Learning",
+      title: "Inside Spotify Wrapped: Data Visualization & ML in Action",
       date: "20th - 21st Jan 2026",
       club: "ISTE",
       img: partners[9],
       description:
-        "Hands-on ML workflows: data prep, model training, and deployment.",
+        "Ever wondered how Spotify understands your music taste so well? This workshop explores the Machine Learning and Data Visualization techniques behind personalized platforms like Spotify.",
     },
     {
-      title: "XR Forge: VR Game Development",
+      title: "VR Bowling Game",
       date: "20th - 21st Jan 2026",
       club: "Project VARISE",
       img: partners[8],
       description:
-        "Build an interactive VR mini-game using Unity and XR tooling.",
+        "Participants will work on a premade VR bowling game developed in Unity using the XR Interaction Toolkit. The project focuses on implementing and refining physics-based interactions, and realistic object response. By the end of the workshop, participants will have a functional VR bowling experience demonstrating their understanding of Unity VR fundamentals.",
     },
     {
       title: "The Reward Loop - The key to intelligence",
@@ -155,7 +155,7 @@ const Workshops = () => {
       club: "Project MANAS",
       img: partners[7],
       description:
-        "Explore reinforcement learning principles and practical experiments.",
+        "This hands-on workshop covers everything from basic control algorithms to state-of-the-art robot learning. It explains how robots can learn complex behaviors through trial and error, just like humans do.",
     },
     {
       title: "Docker and Kubernetes",
@@ -171,7 +171,7 @@ const Workshops = () => {
       club: "AWS Cloud Club",
       img: partners[5],
       description:
-        "Fundamentals of AWS: EC2, S3, IAM, and simple deployment patterns.",
+        "Building a Face-Based Photo Organizer",
     },
     {
       title: "AI-Driven Generative Design System Using StyleGAN3",
@@ -179,16 +179,16 @@ const Workshops = () => {
       club: "ACM Manipal",
       img: partners[6],
       description:
-        "Generate high-fidelity designs with StyleGAN3 and refine pipelines.",
+        "Deep Canvas: An interactive AI design webapp that lets you sculpt, morph, and remix infinite photorealistic concepts in real-time with ease.",
     },
 
     {
-      title: "MarketMind-AI-Powered Market Intelligence",
+      title: "Sentiment to Signal: An AI-Based Trading Decision System",
       date: "22nd - 23rd Jan 2026",
       club: "Finova",
       img: partners[4],
       description:
-        "Use AI to extract insights from market data and build dashboards.",
+        "Build a prototype trading analytics system that ingests market prices and related news for a stock or crypto asset, applies sentiment analysis and technical indicators, and visualizes trends on a dashboard.",
     },
     {
       title: "App Dev in Flutter",
@@ -196,7 +196,7 @@ const Workshops = () => {
       club: "ISTExADG",
       img: partners[3],
       description:
-        "Create cross-platform UI and state management with Flutter.",
+        "SAFEHAVEN is an offline-first Flutter mobile app that provides critical emergency contacts, first-aid guidance, and safety checklists without internet access. It showcases robust offline data handling, dynamic UI state management, and crisis-focused UX design.",
     },
     {
       title: "OpenCV Workshop",
@@ -204,7 +204,7 @@ const Workshops = () => {
       club: "RUGVED",
       img: partners[2],
       description:
-        "Hands-on image processing and simple CV pipelines with OpenCV.",
+        "An AI-driven computer vision suite that enhances visibility in foggy or hazy scenes, tracks people in real time, and extracts actionable analytics through an interactive dashboard. The system improves surveillance accuracy and situational awareness in low-visibility environments.",
     },
     {
       title: "Stargazing and Astronomy",

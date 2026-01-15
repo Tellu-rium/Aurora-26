@@ -132,7 +132,7 @@ export default function SpeakerPage(props) {
             <h1 className="flex font-['Instrument_Serif'] text-6xl text-white mb-24 mt-10 text-center font-bold">
               Career beyond the syllabus
             </h1>
-            <div className="flex lg:w-[45%] md:w-[60%] lg:h-[45vh] w-full xl:flex-row flex-col max-w-6xl relative justify-center items-center text-white gap-8 lg:gap-12 p-6 animate-fade-up">
+            <div className="flex lg:w-[50%] md:w-[60%] lg:h-[45vh] w-full xl:flex-row flex-col max-w-6xl relative justify-center items-center text-white gap-8 lg:gap-12 p-6 animate-fade-up">
               <div className="absolute inset-0 bg-transparent backdrop-blur-md rounded-xl pointer-events-none border border-white/10"></div>
               <div className="flex flex-col items-center gap-4 relative z-10">
                 <img
@@ -143,8 +143,8 @@ export default function SpeakerPage(props) {
                 <h3 className="text-4xl font-semibold">Aparna Debnath</h3>
               </div>
 
-              <div className="flex flex-col items-center flex-1 h-full gap-6 relative z-10">
-                <ul className="flex-1 flex-col justify-center flex text-xl gap-2 lg:gap-0">
+              <div className="flex flex-col items-center flex-1 h-full gap-8 relative z-10">
+                <ul className="flex-1 flex-col justify-center flex text-2xl gap-2 lg:gap-0">
                   <li>
                     Assistant Vice President at <strong>Barclays</strong>
                   </li>

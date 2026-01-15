@@ -1,10 +1,10 @@
 export const mockWorkshops = [
     {
-      title: "Machine Learning",
+      title: "Inside Spotify Wrapped: Data Visualization & ML in Action",
       date: "20th - 21st Jan 2026",
       club: "ISTE",
       img: "https://picsum.photos/id/1011/400/250",
-      description: "Hands-on ML workflows: data prep, model training, and deployment." 
+      description: "Ever wondered how Spotify understands your music taste so well? This workshop explores the Machine Learning and Data Visualization techniques behind personalized platforms like Spotify." 
     },
     {
       title: "XR Forge: VR Game Development",
@@ -61,6 +61,13 @@ export const mockWorkshops = [
       club: "MIST",
       img: "https://picsum.photos/id/1084/400/250",
       description: "Build and connect embedded prototypes; sensors, actuators, and cloud." 
+    },
+    {
+      title: "Stargazing and Astronomy",
+      date: "Soon to be announced",
+      club: "Astronomy Club",
+      img: "https://picsum.photos/id/1084/400/250",
+      description: "Learn the basics of stargazing, constellations, and telescope usage." 
     }
   ];
 
