@@ -158,12 +158,12 @@ const Workshops = () => {
         "This hands-on workshop covers everything from basic control algorithms to state-of-the-art robot learning. It explains how robots can learn complex behaviors through trial and error, just like humans do.",
     },
     {
-      title: "Docker and Kubernetes",
+      title: "Bruteforcing Workshop: How Hackers Bruteforce your password",
       date: "20th - 21st Jan 2026",
       club: "MIST",
       img: partners[1],
       description:
-        "Build and connect embedded prototypes; sensors, actuators, and cloud.",
+        "An interactive workshop that demonstrates how passwords are cracked from naive brute force to advanced tools like Hashcat and John the Ripper by progressively building a smarter password-cracking script. Participants learn the theory behind attacks, leaked-password intelligence, and modern optimization techniques while creating their own cracking tool.",
     },
     {
       title: "Introduction to Cloud through AWS",
