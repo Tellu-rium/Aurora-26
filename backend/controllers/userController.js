@@ -17,15 +17,15 @@ export const registerUser = async (req, res) => {
         }
 
         // Check if email exists
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
         if (existingUser) {
             return res.status(400).json({ message: "Email already registered" });
         }
 
         // Create new user
         const user = await User.create({
-            email,
-            regNo,
+            email: email.trim().toLowerCase(),
+            regNo: regNo.trim(),
             fullname,
             password,
             year,
@@ -51,7 +51,7 @@ export const loginUser = async (req, res) => {
         if (!email || !password)
             return res.status(400).json({ message: "Email and password required" });
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email.trim().toLowerCase() });
 
         if (!user)
             return res.status(400).json({ message: "Invalid credentials" });
