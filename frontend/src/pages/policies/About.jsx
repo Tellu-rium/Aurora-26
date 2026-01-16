@@ -21,7 +21,7 @@ const TEAM_MEMBERS = {
     {
       name: "Abhinav Kumar",
       line: "Salut! Bonjour",
-      image: "/abouts/abhinav.jpeg", 
+      image: "/abouts/abhinav.jpeg",
     },
     {
       name: "Pranav Kumar",
@@ -39,61 +39,41 @@ const TEAM_MEMBERS = {
       image: "/abouts/hrithiq.jpeg",
     },
     {
-        name: "Mayank Kejariwal",
-        line: "I dont have my single pictures",
-        image: "/abouts/mayank.jpeg",
+      name: "Mayank Kejariwal",
+      line: "I dont have my single pictures",
+      image: "/abouts/mayank.jpeg",
     },
     {
-        name: "Pranav Kasliwal",
-        line: "Chill hai bro",
-        image: "/abouts/kasliwal.jpeg",
+      name: "Pranav Kasliwal",
+      line: "Chill hai bro",
+      image: "/abouts/kasliwal.jpeg",
     },
     {
-        name: "Vasavi A Saralaya",
-        line: "Quiet outside, storm inside - but we keep going",
-        image: "/abouts/vasavi.jpeg",
+      name: "Vasavi A Saralaya",
+      line: "Quiet outside, storm inside - but we keep going",
+      image: "/abouts/vasavi.jpeg",
     },
     {
-        name: "Sonaksh Jain",
-        line: "Good ideas, better execution.",
-        image: "/abouts/sonaksh.jpeg",
+      name: "Sonaksh Jain",
+      line: "Good ideas, better execution.",
+      image: "/abouts/sonaksh.jpeg",
     },
   ],
   dev: [
     {
-        name: "Sumeet",
-        line: "Full-Stack Tester",
-        image: "/abouts/sumeet.jpeg",
-      },
-      {
-        name: "Mohammad Arsh",
-        line: "I tried to git commit to her, but she put me in .gitignore",
-        image: "/abouts/arsh.jpeg",
-      },
-    {
-        name: "Pravar Singh",
-        line: "git push origin main",
-        image: "/abouts/pravar.jpeg",
-      },
-      {
-        name: "Divij Manchanda",
-        line: "I solve DSA in C++, wrestle Git branches daily, and still wonder why my Tailwind div is full-width",
-        image: "/abouts/divij.jpeg",
-      },
-    {
-      name: "Tanseer Ahmad",
-      line: "Used to play Minecraft Java on pentium",
-      image: "/abouts/tanseer.jpg",
+      name: "Sumeet",
+      line: "Full-Stack Tester",
+      image: "/abouts/sumeet.jpeg",
     },
     {
-        name: "Powel Lawrence Lewis",
-        line: "Tea-powered tech vigilante",
-        image: "/abouts/powel.jpeg",
-      },
+      name: "Mohammad Arsh",
+      line: "I tried to git commit to her, but she put me in .gitignore",
+      image: "/abouts/arsh.jpeg",
+    },
     {
-      name: "Arkadeep Das",
-      line: "I find sustenance in a little bit of solitude each day",
-      image: "/abouts/arkadeep.jpeg",
+      name: "Pravar Singh",
+      line: "git push origin main",
+      image: "/abouts/pravar.jpeg",
     },
     {
       name: "Viraj Rahul Gupta",
@@ -101,28 +81,47 @@ const TEAM_MEMBERS = {
       image: "/abouts/viraj.jpeg",
     },
     {
-      name: "Prayatshu",
+      name: "Prayatshu Misra",
       line: "Sultan ka ghee khatam hochuka hai",
       image: "/abouts/prayatshu.jpeg",
     },
-
+    {
+      name: "Divij Manchanda",
+      line: "I solve DSA in C++, wrestle Git branches daily, and still wonder why my Tailwind div is full-width",
+      image: "/abouts/divij.jpeg",
+    },
+    {
+      name: "Tanseer Ahmad",
+      line: "Used to play Minecraft Java on pentium",
+      image: "/abouts/tanseer.jpg",
+    },
+    {
+      name: "Powel Lawrence Lewis",
+      line: "Tea-powered tech vigilante",
+      image: "/abouts/powel.jpeg",
+    },
+    {
+      name: "Arkadeep Das",
+      line: "I find sustenance in a little bit of solitude each day",
+      image: "/abouts/arkadeep.jpeg",
+    },
   ],
   design: [
     {
-        name: "Samyak Jain",
-        line: "We are Charlie Kirk",
-        image: "/abouts/samyak.jpeg",
-      },
+      name: "Samyak Jain",
+      line: "We are Charlie Kirk",
+      image: "/abouts/samyak.jpeg",
+    },
     {
       name: "Aarav Sadhu",
       line: "Not a mossad agent",
       image: "/abouts/aarav.jpeg",
     },
     {
-        name: "Rohit Nema",
-        line: "Brain tabs: too many open",
-        image: "/abouts/rohit.jpeg",
-      },
+      name: "Rohit Nema",
+      line: "Brain tabs: too many open",
+      image: "/abouts/rohit.jpeg",
+    },
   ],
   ml: [
     {
@@ -157,7 +156,6 @@ const AboutUs = () => {
 
   return (
     <>
-
       <div className="relative w-full min-h-screen overflow-x-hidden text-white font-['Inter'] flex flex-col items-center">
         {/* --- BACKGROUND LAYERS --- */}
         <div
@@ -181,7 +179,6 @@ const AboutUs = () => {
 
         {/* --- MAIN CONTENT --- */}
         <div className="relative z-10 w-full max-w-7xl px-4 py-24 pt-40 flex flex-col items-center gap-20">
-          
           {/* Header */}
           <div className="text-center animate-fade-up">
             <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight drop-shadow-lg">
@@ -336,11 +333,11 @@ function TeamCategory({ title, icon, members }) {
                   className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
-              
+
               <h4 className="text-2xl font-bold text-white group-hover:text-blue-300 transition-colors mb-3">
                 {member.name}
               </h4>
-              
+
               {/* Quirky Line */}
               <div className="relative">
                 <p className="text-base text-gray-300 italic font-medium leading-relaxed">
