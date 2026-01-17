@@ -22,6 +22,16 @@ export const registerUser = async (req, res) => {
             return res.status(400).json({ message: "Email already registered" });
         }
 
+        const existingUser_reg = await User.findOne({ regNo: regNo.trim() });
+        if (existingUser_reg) {
+            return res.status(400).json({ message: "registration number already registered" });
+        }
+
+        const existingUser_num = await User.findOne({ phone: phone.trim() });
+        if (existingUser_num) {
+            return res.status(400).json({ message: "phone number already registered" });
+        }
+
         // Create new user
         const user = await User.create({
             email: email.trim().toLowerCase(),

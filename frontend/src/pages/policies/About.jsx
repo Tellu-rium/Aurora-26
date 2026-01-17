@@ -176,7 +176,7 @@ const TEAM_MEMBERS = {
       image: "/abouts/aayush.jpeg",
     },
     {
-      name: "Medhavi Jain",
+      name: "Medhavi Mehta",
       line: "Minions Tonight We Steal The Moon",
       image: "/abouts/medhavii.jpeg",
     }

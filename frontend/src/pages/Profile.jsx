@@ -356,8 +356,8 @@ export default function Profile() {
                 <div className="space-y-4">
                   <PriceRow
                     title="Workshops + Stargazing + CTF"
-                    price={isEarlyBird ? "₹200 (Early Bird)" : "₹250"}
-                    badge={isEarlyBird ? "Today Only" : "Best Value"}
+                    price="₹250"
+                    badge="Best Value"
                     verified={user.workshops_paid && user.ctf_paid}
                     pending={
                       !user.workshops_paid || !user.ctf_paid
