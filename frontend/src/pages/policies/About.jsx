@@ -39,9 +39,14 @@ const TEAM_MEMBERS = {
       image: "/abouts/hrithiq.jpeg",
     },
     {
-      name: "Mayank Kejariwal",
-      line: "I dont have my single pictures",
-      image: "/abouts/mayank.jpeg",
+      name: "Tanvi Gupta",
+      line: "1k common group chats is the goal",
+      image: "/abouts/tanvi.jpeg",
+    },
+    {
+        name: "Mayank Kejariwal",
+        line: "I dont have my single pictures",
+        image: "/abouts/mayank.jpeg",
     },
     {
       name: "Pranav Kasliwal",
@@ -49,15 +54,25 @@ const TEAM_MEMBERS = {
       image: "/abouts/kasliwal.jpeg",
     },
     {
-      name: "Vasavi A Saralaya",
-      line: "Quiet outside, storm inside - but we keep going",
-      image: "/abouts/vasavi.jpeg",
+      name: "Mohammed Danish Uppin",
+      line: "I like shawarma",
+      image: "/abouts/danish.jpeg",
+  },
+    {
+        name: "Vasavi A Saralaya",
+        line: "Quiet outside, storm inside - but we keep going",
+        image: "/abouts/vasavi.jpeg",
     },
     {
       name: "Sonaksh Jain",
       line: "Good ideas, better execution.",
       image: "/abouts/sonaksh.jpeg",
     },
+    {
+      name: "Hansika Abhiraj",
+      line: "Running on coffee",
+      image: "/abouts/hansika.jpeg",
+  },
   ],
   dev: [
     {
@@ -86,10 +101,15 @@ const TEAM_MEMBERS = {
       image: "/abouts/tanseer.jpg",
     },
     {
-      name: "Powel Lawrence Lewis",
-      line: "Tea-powered tech vigilante",
-      image: "/abouts/powel.jpeg",
-    },
+        name: "Powel Lawrence Lewis",
+        line: "Tea-powered tech vigilante",
+        image: "/abouts/powel.jpeg",
+      },
+      {
+        name: "M Md Muizz Ahmed",
+        line: "Football and Programming are alike, everyone remembers the goal, but it’s the build-up that makes it special",
+        image: "/abouts/muiz.jpeg",
+      },
     {
       name: "Arkadeep Das",
       line: "I find sustenance in a little bit of solitude each day",
@@ -101,7 +121,7 @@ const TEAM_MEMBERS = {
       image: "/abouts/viraj.jpeg",
     },
     {
-      name: "Prayatshu",
+      name: "Prayatshu Misra",
       line: "Sultan ka ghee khatam hochuka hai",
       image: "/abouts/prayatshu.jpeg",
     },
@@ -118,10 +138,25 @@ const TEAM_MEMBERS = {
       image: "/abouts/aarav.jpeg",
     },
     {
-      name: "Rohit Nema",
-      line: "Brain tabs: too many open",
-      image: "/abouts/rohit.jpeg",
-    },
+        name: "Rohit Nema",
+        line: "Brain tabs: too many open",
+        image: "/abouts/rohit.jpeg",
+      },
+      {
+        name: "Trusha Sohoni",
+        line: "Surviving, but at what cost",
+        image: "/abouts/trusha.jpeg",
+      },
+      {
+        name: "Vibha Bhat",
+        line: "Trusting the process (and Chatgpt)",
+        image: "/abouts/vibha.jpeg",
+      },
+      {
+        name: "Aaryadurga Bhat",
+        line: "Confunded",
+        image: "/abouts/aaryad.jpeg",
+      },
   ],
   ml: [
     {
@@ -134,6 +169,16 @@ const TEAM_MEMBERS = {
       line: "Was it .length, .length() or len()?",
       image: "/abouts/bhuvi.jpeg",
     },
+    {
+      name: "Aayush Kumar Singh",
+      line: "Constantly training myself like an ML model…with occasional overfitting to coffee",
+      image: "/abouts/aayush.jpeg",
+    },
+    {
+      name: "Medhavi Mehta",
+      line: "Minions Tonight We Steal The Moon",
+      image: "/abouts/medhavii.jpeg",
+    }
   ],
 };
 

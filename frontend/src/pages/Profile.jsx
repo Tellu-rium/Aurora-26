@@ -218,7 +218,8 @@ export default function Profile() {
   // Style constants
   const glassCard =
     "rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl transition-all hover:border-blue-400/30";
-  const isEarlyBird = new Date() <= new Date().setHours(23, 59, 59, 999);
+  // const isEarlyBird = new Date() <= new Date().setHours(23, 59, 59, 999);
+  const isEarlyBird=false;
 
   // Get User Initial
   const userInitial = (user.fullname || user.fullName || user.username || "?")

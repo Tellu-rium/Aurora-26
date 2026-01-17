@@ -42,9 +42,12 @@ export default function RegistrationsManager({
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
-      user.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.collegeId.toLowerCase().includes(searchTerm.toLowerCase());
+      user.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      false ||
+      user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      false ||
+      user.collegeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      false;
 
     const matchesPayment =
       filterPayment === "all" ||
