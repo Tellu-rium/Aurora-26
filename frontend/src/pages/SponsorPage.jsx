@@ -6,6 +6,39 @@ const SPACE_BG = "starsbg.jpg";
 
 const sponsors = [
   {
+    id: "noch",
+    name: "Noch",
+    image: "/noch.jpeg",
+    description:
+      "Noch brings you the best in class experiences. As a key partner, Noch is dedicated to supporting student initiatives and adding value to the community through its premium offerings.",
+    highlights: ["Premium Experience", "Student Support", "Community Value"],
+    location: "Manipal",
+    contact: "Contact for details",
+    delivery: "Services available",
+  },
+  {
+    id: "sab",
+    name: "SAB Consultancy Services",
+    image: "/SAB_LOGO.png",
+    description:
+      "SAB Consultancy Services supports university students through personalised online tutoring, academic guidance, and outcome-driven workshops. Our approach bridges academic learning with real-world applications.",
+    highlights: ["Online Tutoring", "Academic Guidance", "Career-Focused Learning"],
+    location: "Chennai",
+    contact: "Contact SAB",
+    delivery: "Campus-wide",
+  },
+  {
+    id: "shashi",
+    name: "Shashikala Sounds and Lights",
+    image: "/SHASHI.jpg",
+    description:
+      "Shashikala Sounds and Lights offer audio systems, decorative lighting, and setup support for functions, parties, and celebrations.",
+    highlights: ["Sound & Lighting Services", "Event Setup & Support"],
+    location: "MIT Manipal",
+    contact: "Contact Shashikala Electronics",
+    delivery: "Campus-wide",
+  },
+  {
     id: "burger",
     name: "Burger Shack",
     image: "/burger-shack.jpg",
@@ -26,28 +59,6 @@ const sponsors = [
     location: "Manipal",
     contact: "Contact for details",
     delivery: "Dine-in available",
-  },
-  {
-    id: "noch",
-    name: "Noch",
-    image: "/noch.jpeg",
-    description:
-      "Noch brings you the best in class experiences. As a key partner, Noch is dedicated to supporting student initiatives and adding value to the community through its premium offerings.",
-    highlights: ["Premium Experience", "Student Support", "Community Value"],
-    location: "Manipal",
-    contact: "Contact for details",
-    delivery: "Services available",
-  },
-  {
-    id: "sab",
-    name: "SAB Consultancy Services",
-    image: "/SAB_LOGO.png",
-    description:
-      "The Student Advisory Board (SAB) is the apex student body of Manipal Institute of Technology. We bridge the gap between the administration and the students, ensuring a vibrant and inclusive campus life.",
-    highlights: ["Student Body", "Campus Life", "Leadership"],
-    location: "MIT Manipal",
-    contact: "Contact SAB",
-    delivery: "Campus-wide",
   },
 ];
 

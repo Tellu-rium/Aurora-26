@@ -245,7 +245,7 @@ function Register() {
                   className="p-3 rounded-xl bg-white/10 text-white outline-none border border-white/10
               focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/20 transition placeholder:text-white/40"
                   type="number"
-                  placeholder="Year (e.g. 2026)"
+                  placeholder=" Graduating Year (e.g. 2028)"
                 />
 
                 {/* Branch */}
