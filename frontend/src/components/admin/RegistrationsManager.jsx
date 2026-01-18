@@ -193,6 +193,7 @@ export default function RegistrationsManager({
           "Full Name": user.fullName,
           "Reg No": user.regNo || "N/A", // Added regNo as it's useful
           Email: user.email,
+          "Contact Number": user.phone || "N/A",
           "Workshops Registered": userWorkshopTitles || "None",
           "Workshops Count": user.workshops.length,
           Paid: user.workshopPaid ? "Yes" : "No",
@@ -209,6 +210,7 @@ export default function RegistrationsManager({
         { wch: 20 }, // Full Name
         { wch: 15 }, // Reg No
         { wch: 25 }, // Email
+        { wch: 15 }, // Contact Number
         { wch: 50 }, // Workshops Registered (wider)
         { wch: 10 }, // Count
         { wch: 10 }, // Paid
@@ -372,11 +374,10 @@ export default function RegistrationsManager({
                   <td className="px-6 py-4 text-center">
                     <button
                       onClick={() => togglePaymentStatus(user)}
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border transition-all ${
-                        user.workshopPaid
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border transition-all ${user.workshopPaid
                           ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
                           : "bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20"
-                      }`}
+                        }`}
                     >
                       {user.workshopPaid ? "Paid" : "Pending"}
                     </button>
@@ -445,16 +446,14 @@ export default function RegistrationsManager({
                     return (
                       <div
                         key={workshop.id}
-                        className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-                          isRegistered
+                        className={`flex items-center justify-between p-3 rounded-xl border transition-all ${isRegistered
                             ? "bg-indigo-500/10 border-indigo-500/20"
                             : "bg-white/5 border-transparent hover:border-white/10"
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`text-xs font-bold ${
-                            isRegistered ? "text-indigo-200" : "text-zinc-400"
-                          }`}
+                          className={`text-xs font-bold ${isRegistered ? "text-indigo-200" : "text-zinc-400"
+                            }`}
                         >
                           {workshop.title}
                         </span>
@@ -467,11 +466,10 @@ export default function RegistrationsManager({
                               workshop.id
                             )
                           }
-                          className={`h-7 text-[10px] uppercase tracking-wider ${
-                            isRegistered
+                          className={`h-7 text-[10px] uppercase tracking-wider ${isRegistered
                               ? "bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300"
                               : "bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 hover:text-indigo-200"
-                          }`}
+                            }`}
                         >
                           {isRegistered ? (
                             <>
@@ -499,28 +497,25 @@ export default function RegistrationsManager({
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => toggleEventRegistration(selectedUser, "ctf")}
-                    className={`p-4 rounded-xl border transition-all text-left ${
-                      selectedUser.ctf
+                    className={`p-4 rounded-xl border transition-all text-left ${selectedUser.ctf
                         ? "border-emerald-500/30 bg-emerald-500/10"
                         : "border-white/5 bg-white/5 hover:border-emerald-500/30"
-                    }`}
+                      }`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <Shield
-                        className={`h-5 w-5 ${
-                          selectedUser.ctf
+                        className={`h-5 w-5 ${selectedUser.ctf
                             ? "text-emerald-400"
                             : "text-zinc-500"
-                        }`}
+                          }`}
                       />
                       {selectedUser.ctf && (
                         <Check className="h-4 w-4 text-emerald-400" />
                       )}
                     </div>
                     <p
-                      className={`text-sm font-bold ${
-                        selectedUser.ctf ? "text-emerald-200" : "text-zinc-400"
-                      }`}
+                      className={`text-sm font-bold ${selectedUser.ctf ? "text-emerald-200" : "text-zinc-400"
+                        }`}
                     >
                       CTF
                     </p>
@@ -532,30 +527,27 @@ export default function RegistrationsManager({
                     onClick={() =>
                       toggleEventRegistration(selectedUser, "hackathon")
                     }
-                    className={`p-4 rounded-xl border transition-all text-left ${
-                      selectedUser.hackathon
+                    className={`p-4 rounded-xl border transition-all text-left ${selectedUser.hackathon
                         ? "border-cyan-500/30 bg-cyan-500/10"
                         : "border-white/5 bg-white/5 hover:border-cyan-500/30"
-                    }`}
+                      }`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <Trophy
-                        className={`h-5 w-5 ${
-                          selectedUser.hackathon
+                        className={`h-5 w-5 ${selectedUser.hackathon
                             ? "text-cyan-400"
                             : "text-zinc-500"
-                        }`}
+                          }`}
                       />
                       {selectedUser.hackathon && (
                         <Check className="h-4 w-4 text-cyan-400" />
                       )}
                     </div>
                     <p
-                      className={`text-sm font-bold ${
-                        selectedUser.hackathon
+                      className={`text-sm font-bold ${selectedUser.hackathon
                           ? "text-cyan-200"
                           : "text-zinc-400"
-                      }`}
+                        }`}
                     >
                       Hackathon
                     </p>
