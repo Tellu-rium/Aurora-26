@@ -7,7 +7,8 @@ const sponsorData = [
   { name: "Burger Shack", image: "/burger-shack.jpg" },
   { name: "Cafe Story", image: "/cafe-story.jpeg" },
   { name: "Noch", image: "/noch.jpeg" },
-  { name: "SAB Consultancy Services", image: "/SAB_LOGO.png" }
+  { name: "SAB Consultancy Services", image: "/SAB_LOGO.png" },
+  { name: "Shashikala Sounds and Lights", image: "/SHASHI.jpg"}
 ];
 
 const SponsorsCarousel = () => {
