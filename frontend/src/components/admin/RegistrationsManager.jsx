@@ -191,6 +191,7 @@ export default function RegistrationsManager({
         return {
           "College ID": user.collegeId,
           "Full Name": user.fullName,
+          "Phone": user.phone || "N/A",
           "Reg No": user.regNo || "N/A", // Added regNo as it's useful
           Email: user.email,
           "Workshops Registered": userWorkshopTitles || "None",

@@ -57,7 +57,7 @@ const TEAM_MEMBERS = {
       name: "Mohammed Danish Uppin",
       line: "I like shawarma",
       image: "/abouts/danish.jpeg",
-  },
+    },
     {
         name: "Vasavi A Saralaya",
         line: "Quiet outside, storm inside - but we keep going",
@@ -72,7 +72,18 @@ const TEAM_MEMBERS = {
       name: "Hansika Abhiraj",
       line: "Running on coffee",
       image: "/abouts/hansika.jpeg",
-  },
+    },
+    {
+      name: "Mehul Kaushik",
+      line: "Im Batman",
+      image: "/abouts/mehul.jpeg",
+    },
+    {
+      name: "Atharv Sharma",
+      line: "Yehi lagade phir",
+      image: "/abouts/atharv.jpeg",
+    }
+
   ],
   dev: [
     {
