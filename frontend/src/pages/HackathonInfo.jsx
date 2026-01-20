@@ -170,7 +170,7 @@ function HackathonInfo() {
             Learn. Build. Compete.
           </p>
 
-          <div className="relative flex items-center justify-center my-12">
+          <div className="relative flex flex-col items-center justify-center my-12">
             <button
               onClick={handleJoinClick}
               className="group relative z-20 px-12 py-4 rounded-full
@@ -186,8 +186,16 @@ function HackathonInfo() {
             >
               Manage Team
             </button>
+            <div className="mt-4 flex flex-col items-center">
+              <div className="inline-block px-4 py-2 rounded-full bg-blue-900/80 text-white text-xl font-medium">
+                Registration Deadline: 23rd Jan 11:59 PM 
+              </div>
+              <div className="mt-1 text-xs text-gray-300">Please complete your team registration before the deadline.</div>
+            </div>
           </div>
         </div>
+        {/* --- ADDITIONAL INFO SECTION --- */} 
+        
 
         <div className="relative z-10 w-full flex justify-center">
           <PrizePodium />

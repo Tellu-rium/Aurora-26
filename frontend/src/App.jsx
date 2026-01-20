@@ -58,6 +58,7 @@ import { AuthProvider } from './utils/AuthContext';
 import { CtfProvider } from './utils/CtfContext';
 import HackathonInfo from './pages/HackathonInfo';
 import HackathonTeamPage from './pages/HackathonTeamPage';
+import Brochure from './pages/Brochure';
 import path from 'path';
 import Chatbot from './components/Chatbot.jsx';
 import AdminLogin from "./pages/AdminLogin.jsx";
@@ -151,6 +152,10 @@ const router = createBrowserRouter([
   {
     path: "/hackathon-team",
     element: <HackathonTeamPage />
+  },
+  {
+    path: "/brochure",
+    element: <Brochure />
   },
   {
     path: "/speakers",

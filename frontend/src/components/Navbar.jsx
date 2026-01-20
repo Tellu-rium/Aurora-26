@@ -43,6 +43,7 @@ function Navbar() {
     { label: "Hackathon", path: "/hackathon" },
     { label: "Workshops", path: "/workshops" },
     { label: "About Us", path: "/about" },
+    { label: "Brochure", path: "/brochure" }
   ];
 
   // Helper to get the first letter of the name safely

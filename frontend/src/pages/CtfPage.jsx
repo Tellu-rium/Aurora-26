@@ -334,7 +334,14 @@ const CtfHomeContent = () => {
                   </div>
                   {/* Date Range */}
                   <div className="mt-6 px-4 py-1 bg-blue-900/20 rounded text-blue-200 text-sm font-medium">
-                    21st Jan 6:00 PM - 22nd Jan 11:59 PM
+                    Event Duration: 21st Jan 6:00 PM - 22nd Jan 11:59 PM 
+                  </div>
+                  {/* Registration Deadline Badge */}
+                  <div className="mt-3 flex flex-col items-center">
+                    <div className="inline-block px-4 py-2 rounded-full bg-blue-900/80 text-white text-xl font-medium">
+                       Registration Deadline: 21st Jan 12:00 PM 
+                    </div>
+                    <div className="mt-2 text-xs text-gray-400">Please complete registration before the deadline.</div>
                   </div>
                 </div>
 
@@ -370,8 +377,7 @@ const CtfHomeContent = () => {
                 </div>
               </div>
             </div>
-
-            {/* Dynamic Action Button */}
+            {/* Dynamic Action Button */}        
             <div
               className="mt-12 relative z-20 animate-slide-up"
               style={{
@@ -389,7 +395,9 @@ const CtfHomeContent = () => {
                 {buttonLabel}
               </span>
             </button>
+            
             </div>
+            
 
           {/* Back Button */}
           <div className="absolute top-8 left-8">

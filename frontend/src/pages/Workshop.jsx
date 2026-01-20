@@ -24,6 +24,7 @@ const Workshops = () => {
   const bgRef = useRef(null);
   const [loading, setLoading] = useState({});
   const [registered, setRegistered] = useState({});
+  const [isPastDeadline, setIsPastDeadline] = useState(false);
 
   // Get current user details to namespace the storage
   const user = getCurrentUser();
@@ -42,6 +43,19 @@ const Workshops = () => {
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Registration deadline: 20th Jan 2026 12:00 PM
+  useEffect(() => {
+    const deadline = new Date("2026-01-20T12:00:00").getTime();
+
+    const checkDeadline = () => {
+      setIsPastDeadline(Date.now() > deadline);
+    };
+
+    checkDeadline();
+    const t = setInterval(checkDeadline, 60 * 1000); // update every minute
+    return () => clearInterval(t);
   }, []);
 
   /* ----------------- LOAD STATE LOGIC (FIXED) ----------------- */
@@ -159,7 +173,7 @@ const Workshops = () => {
     },
     {
       title: "Bruteforcing Workshop: How Hackers Bruteforce your password",
-      date: "20th - 21st Jan 2026",
+      date: "24th Jan 2026",
       club: "MIST",
       img: partners[1],
       description:
@@ -243,6 +257,14 @@ const Workshops = () => {
           <h1 className="text-white font-['Instrument_Serif'] text-6xl my-2">
             Workshops
           </h1>
+          <div className="mt-2">
+            <div className="inline-block px-4 py-2 rounded-full bg-blue-900/80 text-white text-sm font-medium">
+              Registration Deadline: 20th Jan 12:00 PM
+            </div>
+            {isPastDeadline && (
+              <div className="mt-2 text-sm text-rose-400">Registration is closed.</div>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto px-6 mb-20">
@@ -277,7 +299,7 @@ const Workshops = () => {
 
                   <button
                     onClick={() => handleRegister(idx)}
-                    disabled={isLoading}
+                    disabled={isLoading || (isPastDeadline && !isAlreadyRegistered)}
                     className={`
                       px-8 py-2 rounded-full text-white font-medium transition-all duration-300
                       ${
@@ -286,10 +308,13 @@ const Workshops = () => {
                           : "bg-blue-600 hover:bg-blue-500 shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)]"
                       }
                       ${isLoading ? "opacity-50 cursor-wait" : ""}
+                      ${(isPastDeadline && !isAlreadyRegistered) ? "opacity-60 cursor-not-allowed bg-gray-600/40 hover:shadow-none" : ""}
                     `}
                   >
                     {isLoading
                       ? "..."
+                      : (isPastDeadline && !isAlreadyRegistered)
+                      ? "Registration Closed"
                       : isUserLoggedIn && isAlreadyRegistered
                       ? "✓ Selected — Unselect"
                       : "Select"}

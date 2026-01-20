@@ -169,6 +169,11 @@ const TEAM_MEMBERS = {
         line: "Confunded",
         image: "/abouts/aaryad.jpeg",
       },
+      {
+        name: "Yana Agarwal",
+        line: "Death by Canva",
+        image: "/abouts/yana.jpeg",
+      }
   ],
   ml: [
     {
