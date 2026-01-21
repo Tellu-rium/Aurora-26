@@ -108,7 +108,9 @@ const EventDashboard = () => {
       const allUsers = await fetchAllUsers();
 
       // Filter for selected event
-      const eventUsers = allUsers.filter((u) => u[selectedEvent] === true);
+      // Fix: Map ctf_only to ctf property on user object
+      const filterKey = selectedEvent === "ctf_only" ? "ctf" : selectedEvent;
+      const eventUsers = allUsers.filter((u) => u[filterKey] === true);
 
       if (eventUsers.length === 0) {
         alert("No users to export for this event.");
@@ -171,10 +173,23 @@ const EventDashboard = () => {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
       });
 
+      // Determine friendly filename
+      let fileNamePrefix = selectedEvent;
+      if (selectedEvent.startsWith("workshop")) {
+        const index = parseInt(selectedEvent.replace("workshop", "")) - 1;
+        fileNamePrefix = mockWorkshops[index]?.title || selectedEvent;
+      } else if (selectedEvent === "hackathon") {
+        fileNamePrefix = "Aurora_Hackathon";
+      } else if (selectedEvent === "ctf_only") {
+        fileNamePrefix = "Capture_The_Flag";
+      } else if (selectedEvent === "speaker") {
+        fileNamePrefix = "Speaker_Sessions";
+      }
+
       // Save File
       saveAs(
         data,
-        `${selectedEvent}_participants_${new Date()
+        `${fileNamePrefix}_participants_${new Date()
           .toISOString()
           .slice(0, 10)}.xlsx`
       );
