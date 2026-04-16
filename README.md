@@ -1,0 +1,1 @@
+This is a clone of the original Acumen's Hopeless Opus project, originally hosted by org-iste. I was one of the developers of the site, contributing to both the frontend and backend. It has been migrated here with permission.
